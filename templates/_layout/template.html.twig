@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>SIGCaiS: {% block title %}{% endblock %}</title>
+    <link rel="shortcut icon" href="{{ asset('images/favicon.png') }}" />
+
+    {% block styles %}
+      <link rel="stylesheet" href="{{ asset('styles/app.css') }}" />
+      <link rel="stylesheet" href="{{ asset('styles/typicons.font/font/typicons.css') }}" />
+      <link rel="stylesheet" href="{{ asset('styles/vendor.bundle.base.css') }}" />
+      <link rel="stylesheet" href="{{ asset('styles/vertical-layout-light/style.css') }}" />
+    {% endblock %}
+    
+  </head>
+  <body>
+
+    <!-- Page principale -->
+    <div class="container-scroller">
+
+      <!-- Barre de navigation -->
+      {% include '_partials/_navbar.html.twig' %}
+      <!-- Fin de la barre de navigation -->
+ 
+      <!-- Début de la page centrale -->
+      <div class="container-fluid page-body-wrapper">
+
+        <!-- Début de la section de paramètre des couleur du thème -->
+        <div class="theme-setting-wrapper">
+          <div id="settings-trigger"><i class="typcn typcn-cog-outline"></i></div>
+          <div id="theme-settings" class="settings-panel">
+            <i class="settings-close typcn typcn-delete-outline"></i>
+            <p class="settings-heading">SIDEBAR SKINS</p>
+            <div class="sidebar-bg-options" id="sidebar-light-theme">
+              <div class="img-ss rounded-circle bg-light border mr-3"></div>
+              Light
+            </div>
+            <div class="sidebar-bg-options selected" id="sidebar-dark-theme">
+              <div class="img-ss rounded-circle bg-dark border mr-3"></div>
+              Dark
+            </div>
+            <p class="settings-heading mt-2">HEADER SKINS</p>
+            <div class="color-tiles mx-0 px-4">
+              <div class="tiles success"></div>
+              <div class="tiles warning"></div>
+              <div class="tiles danger"></div>
+              <div class="tiles primary"></div>
+              <div class="tiles info"></div>
+              <div class="tiles dark"></div>
+              <div class="tiles default border"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Fin de la section de paramètre des couleur du thème -->
+
+        <!-- Début du menu latéral -->
+        <nav class="sidebar sidebar-offcanvas" id="sidebar">
+            <ul class="nav">
+                <li class="nav-item">
+                    <div class="d-flex sidebar-profile">
+                    <div class="sidebar-profile-image">
+                        <img src="assets/images/faces/face29.png" alt="image">
+                        <span class="sidebar-status-indicator"></span>
+                    </div>
+                    <div class="sidebar-profile-name">
+                        <p class="sidebar-name">
+                        Tano Fabien
+                        </p>
+                        <p class="sidebar-designation">
+                        Admin
+                        </p>
+                    </div>
+                    </div>                
+                    <p class="sidebar-menu-title">Menu</p>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('app_tableaudebord') }}">
+                    <i class="typcn typcn-device-desktop menu-icon"></i>
+                    <span class="menu-title">Tableau de bord</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
+                    <i class="typcn typcn-briefcase menu-icon"></i>
+                    <span class="menu-title">Gestion</span>
+                    <i class="typcn typcn-chevron-right menu-arrow"></i>
+                    </a>
+                    <div class="collapse" id="ui-basic">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"> <a class="nav-link" href="#">Versement</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="#">Opération</a></li>
+                    </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="collapse" href="#form-elements" aria-expanded="false" aria-controls="form-elements">
+                    <i class="typcn typcn-film menu-icon"></i>
+                    <span class="menu-title">Edition</span>
+                    <i class="menu-arrow"></i>
+                    </a>
+                    <div class="collapse" id="form-elements">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"><a class="nav-link" href="#">Frais scolaire</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#">Réduction</a></li>
+                    </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="collapse" href="#charts" aria-expanded="false" aria-controls="charts">
+                    <i class="typcn typcn-chart-pie-outline menu-icon"></i>
+                    <span class="menu-title">SMS</span>
+                    <i class="menu-arrow"></i>
+                    </a>
+                    <div class="collapse" id="charts">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"> <a class="nav-link" href="#">Type</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="#">Statut</a></li>
+                    </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="collapse" href="#tables" aria-expanded="false" aria-controls="tables">
+                    <i class="typcn typcn-th-small-outline menu-icon"></i>
+                    <span class="menu-title">Paramètre</span>
+                    <i class="menu-arrow"></i>
+                    </a>
+                    <div class="collapse" id="tables">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"> <a class="nav-link" href="{{path('app_anneescolaire')}}">Année scolaire</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="#">Classe</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="#">Catégorie opération</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="#">Type opération</a></li>
+                    </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="collapse" href="#icons" aria-expanded="false" aria-controls="icons">
+                    <i class="typcn typcn-compass menu-icon"></i>
+                    <span class="menu-title">Admin</span>
+                    <i class="menu-arrow"></i>
+                    </a>
+                    <div class="collapse" id="icons">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"> <a class="nav-link" href="#">Utilisateur</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="#">Configuration</a></li>
+                    </ul>
+                    </div>
+                </li>            
+            </ul>
+        </nav>
+        <!-- Fin du menu latéral -->
+
+        <!-- Début du body -->
+        <div class="main-panel">
+
+          <!-- Début du contenu -->
+          {% block body %}         
+          {% endblock %}
+          <!-- Fin du contenu -->
+
+          <!-- Début Pied de page -->
+          {% include '_partials/_piedpage.html.twig' %}
+          <!-- Fin du pied de page -->
+
+        </div>
+        <!-- Fin du body -->
+
+      </div>
+      <!-- Fin de la page centrale -->
+
+    </div>
+    <!-- Fin Page principale -->
+
+
+    <!-- Javascript principale de toutes les pages -->
+    <script src="{{ asset('js/vendor.bundle.base.js')}}"></script>
+      <script src="{{ asset('js/off-canvas.js')}}"></script>
+      <script src="{{ asset('js/hoverable-collapse.js')}}"></script>
+      <script src="{{ asset('js/template.js')}}"></script>
+      <script src="{{ asset('js/settings.js')}}"></script>
+      <script src="{{ asset('js/todolist.js')}}"></script>
+
+    {% block scripts %}
+    {% endblock %}
+
+  </body>
+</html>

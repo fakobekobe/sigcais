@@ -1,10 +1,23 @@
-import './bootstrap.js';
-/*
- * Welcome to your app's main JavaScript file!
- *
- * This file will be included onto the page via the importmap() Twig function,
- * which should already be in your base.html.twig.
- */
+//import 'bootstrap/dist/css/bootstrap.min.css';
+
 import './styles/app.css';
 
-console.log('This log comes from assets/app.js - welcome to AssetMapper! 🎉');
+import './styles/typicons.font/font/typicons.css';
+import './styles/vendor.bundle.base.css';
+import './styles/vertical-layout-light/style.css';
+
+//import $ from 'jquery';
+//window.$ = $;
+/*
+import './js/vendor.bundle.base.js';
+import './js/off-canvas.js';
+import './js/hoverable-collapse.js';
+import './js/template.js';
+import './js/settings.js';
+import './js/todolist.js';
+
+import './js/tableaudebord/progressbar.js/progressbar.min.js';
+import './js/tableaudebord/chart.js/Chart.min.js';
+import './js/tableaudebord/dashboard.js';
+
+*/
