@@ -19,19 +19,19 @@ class Anneescolaire
     #[ORM\Column(length: 9, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 9)]
-    private string $annee = "";
+    private ?string $annee = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getAnnee(): string
+    public function getAnnee(): ?string
     {
         return $this->annee;
     }
 
-    public function setAnnee(string $annee): static
+    public function setAnnee(?string $annee): static
     {
         $this->annee = $annee;
 

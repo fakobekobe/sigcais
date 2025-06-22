@@ -16,6 +16,11 @@ class AnneescolaireRepository extends ServiceEntityRepository
         parent::__construct($registry, Anneescolaire::class);
     }
 
+    public function new() : Anneescolaire
+    {
+        return new Anneescolaire;
+    }
+
 //    /**
 //     * @return Anneescolaire[] Returns an array of Anneescolaire objects
 //     */

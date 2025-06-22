@@ -13,10 +13,4 @@ final class TableaudebordController extends AbstractController
     {
         return $this->render('tableaudebord/index.html.twig');
     }
-
-    #[Route('/anneescolaire', name: 'app_anneescolaire')]
-    public function anneescolaire(): Response
-    {
-        return $this->render('tableaudebord/index.html.twig');
-    }
 }
