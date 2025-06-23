@@ -48,6 +48,7 @@ final class AnneescolaireController extends AbstractController
 
             return $this->redirectToRoute('app_tableaudebord');
         }
+
         return $this->render('anneescolaire/index.html.twig',[
             'form' => $form
         ]);
