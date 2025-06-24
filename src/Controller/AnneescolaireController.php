@@ -10,7 +10,7 @@ use App\Repository\AnneescolaireRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Form\AnneescolaireTypeForm;
 
-#[Route('/anneescolaire')]
+#[Route(path: '/anneescolaire')]
 final class AnneescolaireController extends AbstractController
 {
     public function __construct(
@@ -21,36 +21,47 @@ final class AnneescolaireController extends AbstractController
 
     }
 
-    #[Route('', name: 'app_anneescolaire')]
+    #[Route(path: '', name: 'app_anneescolaire', methods:["GET", "POST"])]
     public function index(Request $request): Response
     {
         $anneescolaire = $this->anneeRepo->new();
-        $form = $this->createForm(type: AnneescolaireTypeForm::class, data: $anneescolaire);
-        $form->handleRequest($request);
-
-        if($form->isSubmitted() && $form->isValid())
+        $form = $this->createForm(type: AnneescolaireTypeForm::class, data: $anneescolaire, options: [
+            'attr' => ['id' => 'form_annee']
+        ]);
+        $form->handleRequest(request: $request);
+       
+        if($form->isSubmitted() ) //&& $form->isValid()
         {
-            /*
+            
+            $erreurs = [];
             foreach ($form->all() as $e ) {
                 //dd($e->getName());
                 if(!$e->isValid())
                 {
+                    //$erreurs[$e->getName()] = [];
                     foreach($e->getErrors() as $erreur)
                     {
-                        dump($erreur->getMessage());
+                        $erreurs[$e->getName()] = $erreur->getMessage();
                     }
                 }
                 
             }  
-             */ 
-            $this->em->persist($anneescolaire);
-            $this->em->flush();
 
-            return $this->redirectToRoute('app_tableaudebord');
+            return $this->json(data: ['code' => 'Non Soulis', 'erreur' => $erreurs]);
+             
+            //$this->em->persist(object: $anneescolaire);
+            //$this->em->flush();
+
+            //return $this->redirectToRoute(route: 'app_tableaudebord');
         }
 
-        return $this->render('anneescolaire/index.html.twig',[
-            'form' => $form
+        if($request->isMethod(method: 'POST'))
+        {
+            return $this->json(data: ['code' => 'Non Valide']);
+        }
+
+        return $this->render(view: 'anneescolaire/index.html.twig',parameters: [
+            'form' => $form->createView()
         ]);
     }
 }
