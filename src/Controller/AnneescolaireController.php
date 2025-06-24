@@ -30,38 +30,37 @@ final class AnneescolaireController extends AbstractController
         ]);
         $form->handleRequest(request: $request);
        
-        if($form->isSubmitted() ) //&& $form->isValid()
+        if($form->isSubmitted()) 
         {
             
-            $erreurs = [];
-            foreach ($form->all() as $e ) {
-                //dd($e->getName());
-                if(!$e->isValid())
-                {
-                    //$erreurs[$e->getName()] = [];
-                    foreach($e->getErrors() as $erreur)
-                    {
-                        $erreurs[$e->getName()] = $erreur->getMessage();
-                    }
-                }
-                
-            }  
-
-            return $this->json(data: ['code' => 'Non Soulis', 'erreur' => $erreurs]);
-             
-            //$this->em->persist(object: $anneescolaire);
-            //$this->em->flush();
-
-            //return $this->redirectToRoute(route: 'app_tableaudebord');
-        }
-
-        if($request->isMethod(method: 'POST'))
-        {
-            return $this->json(data: ['code' => 'Non Valide']);
+            // On instancie un objet AnneescolaireTraitement pour gérer le traitement
+            $anneeTraitement = $this->anneeRepo->anneescolaireTraitement(formInterface: $form, entityManager: $this->em);
+            if($form->isValid())
+            {
+                return $anneeTraitement->traitementSucces();
+            }else{
+                return $anneeTraitement->traitementEchec();
+            }          
         }
 
         return $this->render(view: 'anneescolaire/index.html.twig',parameters: [
             'form' => $form->createView()
         ]);
     }
+
+    #[Route(path:'/liste', name:"app_anneescolaire_liste", methods:["POST"])]
+    public function liste(): Response
+    {
+        // On instancie un objet AnneescolaireTraitement pour gérer le traitement
+        $anneeTraitement = $this->anneeRepo->anneescolaireTraitement();
+        $liste = $this->anneeRepo->findBy(criteria: [], orderBy:['id' => "DESC"]);
+
+        if(count(value: $liste) > 0)
+        {
+            return $anneeTraitement->traitementListeSucces(liste: $liste);
+        }else{
+            return $anneeTraitement->traitementListeEchec();
+        }
+    }
+
 }

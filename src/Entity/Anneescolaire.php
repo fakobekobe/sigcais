@@ -19,6 +19,7 @@ class Anneescolaire
     #[ORM\Column(length: 9, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 9)]
+    //#[Assert\Email]
     private ?string $annee = null;
 
     public function getId(): ?int

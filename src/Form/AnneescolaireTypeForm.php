@@ -15,8 +15,13 @@ class AnneescolaireTypeForm extends AbstractType
     {
         $builder
             ->add(child: 'annee', type: TextType::class, options: [
-                'label' => "Année scolaire"
+                'label' => false,
+                'attr' => [
+                    'autofocus' => true,
+                    'placeholder' => 'Année scolaire. Ex: 2025-2026'
+                ]
             ])
+            //->add(child: 'Submit', type: SubmitType::class)
         ;
     }
 

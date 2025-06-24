@@ -6,11 +6,11 @@
     <title>SIGCaiS : {% block title %}{% endblock %}</title>
     <link rel="shortcut icon" href="{{ asset('images/favicon.png') }}" />
 
-    {% block styles %}
-      <link rel="stylesheet" href="{{ asset('styles/app.css') }}" />
+    {% block styles %}      
       <link rel="stylesheet" href="{{ asset('styles/typicons.font/font/typicons.css') }}" />
       <link rel="stylesheet" href="{{ asset('styles/vendor.bundle.base.css') }}" />
       <link rel="stylesheet" href="{{ asset('styles/vertical-layout-light/style.css') }}" />
+      <link rel="stylesheet" href="{{ asset('styles/app.css') }}" />
     {% endblock %}
     
   </head>
@@ -175,11 +175,13 @@
 
     <!-- Javascript principale de toutes les pages -->
     <script src="{{ asset('js/vendor.bundle.base.js')}}"></script>
-      <script src="{{ asset('js/off-canvas.js')}}"></script>
-      <script src="{{ asset('js/hoverable-collapse.js')}}"></script>
-      <script src="{{ asset('js/template.js')}}"></script>
-      <script src="{{ asset('js/settings.js')}}"></script>
-      <script src="{{ asset('js/todolist.js')}}"></script>
+    <script src="{{ asset('js/off-canvas.js')}}"></script>
+    <script src="{{ asset('js/hoverable-collapse.js')}}"></script>
+    <script src="{{ asset('js/template.js')}}"></script>
+    <script src="{{ asset('js/settings.js')}}"></script>
+    <script src="{{ asset('js/todolist.js')}}"></script>
+    <!-- SUITE ALERT -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     {% block scripts %}
     {% endblock %}
