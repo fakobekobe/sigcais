@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Anneescolaire;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
@@ -48,13 +49,13 @@ final class AnneescolaireController extends AbstractController
         ]);
     }
 
-    #[Route(path:'/liste', name:"app_anneescolaire_liste", methods:["POST"])]
+    #[Route(path:'/liste', name:"app_anneescolaire_liste", methods:["GET"])]
     public function liste(): Response
     {
         // On instancie un objet AnneescolaireTraitement pour gérer le traitement
         $anneeTraitement = $this->anneeRepo->anneescolaireTraitement();
         $liste = $this->anneeRepo->findBy(criteria: [], orderBy:['id' => "DESC"]);
-
+        
         if(count(value: $liste) > 0)
         {
             return $anneeTraitement->traitementListeSucces(liste: $liste);
@@ -62,5 +63,16 @@ final class AnneescolaireController extends AbstractController
             return $anneeTraitement->traitementListeEchec();
         }
     }
+
+
+    #[Route(path:'/supprimer/{id}', name: "app_anneescolaire_supprimer", methods: ["POST"], requirements: ['id'=> '[0-9]+'])]
+    public function supprimer(int $id): Response
+    {
+        // On instancie un objet AnneescolaireTraitement pour gérer le traitement
+        $anneeTraitement = $this->anneeRepo->anneescolaireTraitement(entityManager: $this->em, repo: $this->anneeRepo);
+        return $anneeTraitement->traitementSuppression(id: $id);
+    }
+
+
 
 }

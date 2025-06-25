@@ -31,10 +31,14 @@ class AppExtensionRuntime implements RuntimeExtensionInterface
 
           </div>
           <div class="modal-footer justify-content-center">
-            <button type="button" class="btn btn-primary" id="ajouter" name="ajouter">Ajouter
-              <i class="fas fa-plus"></i>
+            <button type="button" class="btn btn-secondary btn-sm" id="ajouter" name="ajouter">              
+              <i class="typcn typcn-plus"></i>
+              Ajouter
             </button>
-            <button type="button" class="btn btn-secondary" id="annulerajouter" data-dismiss="modal">Annuler</button>
+            <button type="button" class="btn btn-primary btn-sm" id="annulerajouter" data-dismiss="modal">
+              <i class="typcn typcn-delete"></i> 
+              Annuler
+            </button>
           </div>
         </div>
       </div>

@@ -25,4 +25,5 @@ abstract class Utilitaire
         }
         return $erreurs;
     }
+
 }
