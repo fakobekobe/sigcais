@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Entity\Anneescolaire;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,16 +31,13 @@ final class AnneescolaireController extends AbstractController
         $form->handleRequest(request: $request);
        
         if($form->isSubmitted()) 
-        {
-            
+        {            
             // On instancie un objet AnneescolaireTraitement pour gérer le traitement
-            $anneeTraitement = $this->anneeRepo->anneescolaireTraitement(formInterface: $form, entityManager: $this->em);
-            if($form->isValid())
-            {
-                return $anneeTraitement->traitementSucces();
-            }else{
-                return $anneeTraitement->traitementEchec();
-            }          
+            $this->anneeRepo->initAnneescolaireTraitement(formInterface: $form, entityManager: $this->em);
+
+            // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+            // Ensuite on appelle la méthode appropriée pour traiter l'action
+            return ($this->anneeRepo->getTraitement())->traitementActionAjouter(mixe: $form->isValid());         
         }
 
         return $this->render(view: 'anneescolaire/index.html.twig',parameters: [
@@ -53,26 +49,34 @@ final class AnneescolaireController extends AbstractController
     public function liste(): Response
     {
         // On instancie un objet AnneescolaireTraitement pour gérer le traitement
-        $anneeTraitement = $this->anneeRepo->anneescolaireTraitement();
+        $this->anneeRepo->initAnneescolaireTraitement();
         $liste = $this->anneeRepo->findBy(criteria: [], orderBy:['id' => "DESC"]);
-        
-        if(count(value: $liste) > 0)
-        {
-            return $anneeTraitement->traitementListeSucces(liste: $liste);
-        }else{
-            return $anneeTraitement->traitementListeEchec();
-        }
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($this->anneeRepo->getTraitement())->traitementActionLister(mixe: $liste); 
     }
 
+    #[Route(path: '/check/{id}', name: 'app_anneescolaire_check', methods: ["POST"] ,requirements: ['id' => '[0-9]+'])]
+    public function check(int $id) : Response
+    {
+        // On instancie un objet AnneescolaireTraitement pour gérer le traitement
+        $this->anneeRepo->initAnneescolaireTraitement(repo: $this->anneeRepo);
 
-    #[Route(path:'/supprimer/{id}', name: "app_anneescolaire_supprimer", methods: ["POST"], requirements: ['id'=> '[0-9]+'])]
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($this->anneeRepo->getTraitement())->traitementActionCheck(mixe: $id); 
+    }
+
+    #[Route(path:'/supprimer/{id}', name: "app_anneescolaire_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
     public function supprimer(int $id): Response
     {
         // On instancie un objet AnneescolaireTraitement pour gérer le traitement
-        $anneeTraitement = $this->anneeRepo->anneescolaireTraitement(entityManager: $this->em, repo: $this->anneeRepo);
-        return $anneeTraitement->traitementSuppression(id: $id);
+        $this->anneeRepo->initAnneescolaireTraitement(entityManager: $this->em, repo: $this->anneeRepo);
+        
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($this->anneeRepo->getTraitement())->traitementActionSupprimer(mixe: $id);;
     }
-
-
 
 }

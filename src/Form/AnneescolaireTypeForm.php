@@ -17,7 +17,7 @@ class AnneescolaireTypeForm extends AbstractType
             ->add(child: 'annee', type: TextType::class, options: [
                 'label' => false,
                 'attr' => [
-                    'autofocus' => true,
+                    'focus' => true,
                     'placeholder' => 'Année scolaire. Ex: 2025-2026'
                 ]
             ])

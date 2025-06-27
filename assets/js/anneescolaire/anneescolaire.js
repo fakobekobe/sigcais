@@ -1,5 +1,10 @@
+// Les variables globales
+let texteTitre = 'Ajouter une année scolaire';
+let texteBtn = '<i class="typcn typcn-plus"></i> Ajouter';
+let id_modifier = 0;
+
 // Action ajouter
-(function () {
+function action_ajouter() {
     // Les variables globales
     const NOM_FORMULAIRE = 'form_annee';
     const NOM_BTN_AJOUTER = 'ajouter';
@@ -45,7 +50,7 @@
         }
     };
 
-    const traitement_succes = function (erreurs) {
+    const traitement_succes = function () {
 
         let form = $('#' + NOM_FORMULAIRE);
         form[0].reset();
@@ -92,28 +97,18 @@
         cible.after(div);
     };
 
-    const suppressionErreurs = function () {
-        let div = $('.invalid-feedback');
-        div.each(function () {
-            $(this).remove();
-        });
-
-        let input = $('.is-invalid');
-        input.each(function () {
-            $(this).removeClass("is-invalid");
-        });
-    };
-
 
     const imageChargement = function (loader, css) {
         loader.css({
             display: css
         });
     };
-})();
+}
+// Exécution de la fonction de l'action ajouter
+action_ajouter();
 
 // Action liste
-function action_liste () {
+function action_liste() {
     // Les variables globales
     const NOM_TABLEAU = 'dataTable';
     const URL = "/anneescolaire/liste";
@@ -226,13 +221,12 @@ function action_liste () {
         });
     };
 
-};
-
+}
 // Exécution de la fonction de l'action liste
 action_liste();
 
 // Action supprimer
-(function () {
+function action_supprimer() {
     // Les variables globales
     const NOM_TABLEAU = 'dataTable';
     let table = $('#' + NOM_TABLEAU);
@@ -300,4 +294,135 @@ action_liste();
         });
     };
 
-})();
+}
+// Exécution de la fonction de l'action supprimer
+action_supprimer();
+
+// Action check
+function action_check() {
+    // Les variables globales
+    const NOM_TABLEAU = 'dataTable';
+    const NOM_TITRE = 'ajouterBackdropLabel';
+    const NOM_BTN = 'ajouter';
+    let table = $('#' + NOM_TABLEAU);
+
+    table.on('click', '.editBtn', function (e) {
+        e.preventDefault();
+
+        // On sauvegarde et on modifie le titre du formulaire
+        let titre = $('#' + NOM_TITRE);
+        texteTitre = titre.html();
+        titre.text("Modifier une année scolaire");
+
+        // On sauvegarde et on modifie le bouton du formulaire
+        let Btn = $('#' + NOM_BTN);
+        texteBtn = Btn.html();
+        Btn.html('<i class="typcn typcn-edit"></i> Modifier');
+
+        let $form = new FormData();
+        const id = this.dataset.id;
+        $form.append('id', id);
+        const URL = "/anneescolaire/check/" + id;
+
+        fetch(URL, {
+            method: 'POST',
+            body: $form
+        })
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json))
+            ;
+
+        const traitementJson = function (data) {
+            switch (data.code) {
+                case 'SUCCES':
+                    traitement_succes(data.objet);
+                    break;
+
+                case 'ECHEC':
+                    traitement_echec(data.message);
+                    break;
+            }
+        };
+
+        const traitement_succes = function (objet) {
+            // On sauvegarde l'id dans la variable globale pour la modification
+            id_modifier = objet.id;
+
+            // On initialise le champ avec la données
+            let annee = $('#anneescolaire_type_form_annee');
+            annee.val(objet.annee);
+            annee.focus();
+        };
+
+
+        const traitement_echec = function (message) {
+            Swal.fire({
+                title: "Traitement !",
+                text: message,
+                icon: "danger",
+                timer: 1500
+            });
+        };
+
+    });
+}
+// Exécution de la fonction de l'action check
+action_check();
+
+// BTN fermer le formulaire
+function fermer_formulaire() {
+    let btn = $('#annulerajouter');
+
+    btn.on('click', function (e) {
+        // On initialise le formulaire
+        initialiser();
+
+        // On supprime les erreurs du formulaire
+        suppressionErreurs()
+    });
+}
+// On exécute le traitement du bouton de fermeture
+fermer_formulaire();
+
+// BTN close formulaire
+function close_formulaire() {
+    let btn = $('#close-form');
+    btn.on('click', function (e) {
+        // On initialise le formulaire
+        initialiser();
+
+        // On supprime les erreurs du formulaire
+        suppressionErreurs()
+    });
+}
+// On exécute le traitement du bouton de close
+close_formulaire();
+
+// Fonction de suppression des erreurs du formulaire
+function suppressionErreurs() {
+    let div = $('.invalid-feedback');
+    div.each(function () {
+        $(this).remove();
+    });
+
+    let input = $('.is-invalid');
+    input.each(function () {
+        $(this).removeClass("is-invalid");
+    });
+}
+
+// Fonction d'initialisation du formulaire
+function initialiser() {
+    const NOM_TITRE = 'ajouterBackdropLabel';
+    const NOM_BTN = 'ajouter';
+
+    let titre = $('#' + NOM_TITRE);
+    titre.text(texteTitre);
+
+    let Btn = $('#' + NOM_BTN);
+    Btn.html(texteBtn);
+
+    // On initialise le champ avec la données
+    let annee = $('#anneescolaire_type_form_annee');
+    annee.val('');
+}

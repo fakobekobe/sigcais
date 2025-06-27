@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Traitement\Interface;
+
+use Symfony\Component\HttpFoundation\JsonResponse;
+
+interface TraitementInterface
+{
+    public const SUCCES = "SUCCES";
+    public const ECHEC = "ECHEC";
+    public function traitementActionAjouter(mixed $mixe = null) : JsonResponse;
+    public function traitementActionModifier(mixed $mixe = null) : JsonResponse;
+    public function traitementActionSupprimer(mixed $mixe = null) : JsonResponse;
+    public function traitementActionLister(mixed $mixe = null) : JsonResponse;
+    public function traitementActionCheck(mixed $mixe = null) : JsonResponse;
+}

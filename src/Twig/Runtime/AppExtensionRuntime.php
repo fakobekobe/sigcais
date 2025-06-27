@@ -14,14 +14,15 @@ class AppExtensionRuntime implements RuntimeExtensionInterface
 
   public function app_modal_btn(string $nomModal, FormView $form): string
   {
+    $nomBTN = ucfirst(string: $nomModal);
     return <<<HTML
     <!-- Modal -->
-    <div class="modal fade" id="{$nomModal}Backdrop" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="ajouterBackdropLabel" aria-hidden="true">
+    <div class="modal fade" id="{$nomModal}Backdrop" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="{$nomModal}BackdropLabel" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="ajouterBackdropLabel">Ajouter une année scolaire</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <h5 class="modal-title" id="{$nomModal}BackdropLabel">Ajouter une année scolaire</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="close-form">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
@@ -31,11 +32,11 @@ class AppExtensionRuntime implements RuntimeExtensionInterface
 
           </div>
           <div class="modal-footer justify-content-center">
-            <button type="button" class="btn btn-secondary btn-sm" id="ajouter" name="ajouter">              
+            <button type="button" class="btn btn-secondary btn-sm" id="{$nomModal}" name="{$nomModal}">              
               <i class="typcn typcn-plus"></i>
-              Ajouter
+              {$nomBTN}
             </button>
-            <button type="button" class="btn btn-primary btn-sm" id="annulerajouter" data-dismiss="modal">
+            <button type="button" class="btn btn-primary btn-sm" id="annuler{$nomModal}" data-dismiss="modal">
               <i class="typcn typcn-delete"></i> 
               Annuler
             </button>
