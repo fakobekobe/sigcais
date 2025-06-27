@@ -16,10 +16,7 @@ final class AnneescolaireController extends AbstractController
     public function __construct(
         private AnneescolaireRepository $anneeRepo,
         private EntityManagerInterface $em
-        )
-    {
-
-    }
+    ){}
 
     #[Route(path: '', name: 'app_anneescolaire', methods:["GET", "POST"])]
     public function index(Request $request): Response
@@ -67,6 +64,26 @@ final class AnneescolaireController extends AbstractController
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($this->anneeRepo->getTraitement())->traitementActionCheck(mixe: $id); 
     }
+
+    #[Route(path:'/modifier/{id}', name: "app_anneescolaire_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function modifier(Request $request, int $id) : Response
+    {
+
+        $anneescolaire = $this->anneeRepo->findOneBy(criteria: ['id' => $id]);
+        $form = $this->createForm(type: AnneescolaireTypeForm::class, data: $anneescolaire, options: [
+            'attr' => ['id' => 'form_annee']
+        ]);
+
+        $form->handleRequest(request: $request);
+
+        // On instancie un objet AnneescolaireTraitement pour gérer le traitement
+        $this->anneeRepo->initAnneescolaireTraitement(formInterface: $form, entityManager: $this->em);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($this->anneeRepo->getTraitement())->traitementActionModifier(mixe: $anneescolaire);        
+    }
+
 
     #[Route(path:'/supprimer/{id}', name: "app_anneescolaire_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
     public function supprimer(int $id): Response

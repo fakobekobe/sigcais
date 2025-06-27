@@ -10,6 +10,7 @@ function action_ajouter() {
     const NOM_BTN_AJOUTER = 'ajouter';
     const NOM_BTN_ANNULER = 'annulerajouter';
     const PREFIX_CHAMP = 'anneescolaire_type_form_';
+    const PREFIX_URL = '/anneescolaire/modifier/'
     let loader = $('#bloc-loader');
 
     let btn = $('#' + NOM_BTN_AJOUTER);
@@ -21,10 +22,15 @@ function action_ajouter() {
         imageChargement(loader, 'flex');
 
         let form = $('#' + NOM_FORMULAIRE);
+        let URL = form[0].action;
 
         let data = new FormData(form[0]);
+        if(id_modifier)
+        {
+            URL = PREFIX_URL + id_modifier;
+        }
 
-        fetch(form[0].action, {
+        fetch(URL, {
             method: 'POST',
             body: data,
         })
@@ -53,12 +59,22 @@ function action_ajouter() {
     const traitement_succes = function () {
 
         let form = $('#' + NOM_FORMULAIRE);
+        let title = 'Enregistrement !';
+        let text = 'Votre enregistrement a été effectué avec succès.';
+
+        // On modifie le titre et le texte lorsque c'est une modification
+        if(id_modifier)
+        {
+            title = 'Modification !';
+            text = 'Votre modification a été effectuée avec succès.';
+        }
+
         form[0].reset();
         $('#' + NOM_BTN_ANNULER).trigger('click');
 
         Swal.fire({
-            title: "Enregistrement !",
-            text: "Votre enregistrement a été effectué avec succès.",
+            title: title,
+            text: text,
             icon: "success",
             timer: 1500
         });
@@ -425,4 +441,7 @@ function initialiser() {
     // On initialise le champ avec la données
     let annee = $('#anneescolaire_type_form_annee');
     annee.val('');
+
+    // In initialise la variable pour la modification (On annulle la modification)
+    id_modifier = 0;
 }

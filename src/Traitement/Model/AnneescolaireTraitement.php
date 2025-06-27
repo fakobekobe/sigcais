@@ -34,48 +34,20 @@ final class AnneescolaireTraitement implements TraitementInterface
         }
     }
 
-    /**
-     * traitementActionModifier est une méthode héritée de TraitementInterface
-     * Elle traite l'action de modification d'un objet
-     * @param mixed $mixe
-     * @return JsonResponse
-     */
-    public function traitementActionModifier(mixed $mixe = null) : JsonResponse
+    public function traitementAjouterSucces(): JsonResponse
     {
-        return new JsonResponse(data: []);
+        $this->entityManager->persist(object: $this->form->getData());
+        $this->entityManager->flush();
+        return new JsonResponse(data: ['code' => static::SUCCES]);
     }
 
-    /**
-     * traitementActionSupprimer est une méthode héritée de TraitementInterface
-     * Elle traite l'action de la suppression d'un objet
-     * @param mixed $mixe est l'id de l'objet à supprimer
-     * @return JsonResponse
-     */
-    public function traitementActionSupprimer(mixed $mixe = null) : JsonResponse
+    public function traitementAjouterEchec(): JsonResponse
     {
-        $anneescolaire = $this->anneescolaireRepository->findOneBy(criteria: ['id' => $mixe]);
-        if($anneescolaire !== null)
-        {
-            return $this->traitementSuppressionSucces(anneescolaire: $anneescolaire);
-        }else{
-            return $this->traitementSuppressionEchec();
-        } 
-    }
-
-    /**
-     * traitementActionLister est une méthode héritée de TraitementInterface
-     * Elle traite l'action du chargement des objets dans le tableau
-     * @param mixed $mixe est une Liste des objets
-     * @return JsonResponse
-     */
-    public function traitementActionLister(mixed $mixe = null) : JsonResponse
-    {
-        if(count(value: $mixe) > 0)
-        {
-            return $this->traitementListeSucces(liste: $mixe);
-        }else{
-            return $this->traitementListeEchec();
-        }
+        $erreurs = Utilitaire::getErreur(form: $this->form);
+        return new JsonResponse(data: [
+            'code' => static::ECHEC,
+            'erreurs' => $erreurs,
+        ]);
     }
 
     /**
@@ -95,20 +67,117 @@ final class AnneescolaireTraitement implements TraitementInterface
         } 
     }
 
-    public function traitementAjouterSucces(): JsonResponse
+    private function traitementCheckSucces(Anneescolaire $anneescolaire) : JsonResponse
     {
-        $this->entityManager->persist(object: $this->form->getData());
+        $objet['id'] = $anneescolaire->getId();
+        $objet['annee'] = $anneescolaire->getAnnee();
+
+        return new JsonResponse(data: [
+            'code' => static::SUCCES,
+            'objet' => $objet
+        ]);
+    }
+
+    private function traitementCheckEchec() : JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => static::ECHEC,
+            'message' => "Impossible de référencer cette données."
+        ]);
+    }
+
+    /**
+     * traitementActionModifier est une méthode héritée de TraitementInterface
+     * Elle traite l'action de modification d'un objet
+     * @param mixed $mixe est un objet annéescolaire ou null
+     * @return JsonResponse
+     */
+    public function traitementActionModifier(mixed $mixe = null) : JsonResponse
+    {
+        if($this->form->isSubmitted()) 
+        {            
+            if($mixe)
+            {
+                $erreurs = Utilitaire::getErreur(form: $this->form);
+                if(!count(value: $erreurs))
+                {
+                    return $this->traitementModifierSucces(objet: $mixe);
+                }else{
+                    return $this->traitementModifierEchec();
+                }
+
+            }  else{
+                return $this->traitementModifierEchec();
+            }    
+        }else{
+            return $this->traitementModifierEchec();
+        }
+    }
+
+    public function traitementModifierSucces(Anneescolaire $objet): JsonResponse
+    {
         $this->entityManager->flush();
         return new JsonResponse(data: ['code' => static::SUCCES]);
     }
 
-    public function traitementAjouterEchec(): JsonResponse
+    public function traitementModifierEchec(): JsonResponse
     {
         $erreurs = Utilitaire::getErreur(form: $this->form);
         return new JsonResponse(data: [
             'code' => static::ECHEC,
             'erreurs' => $erreurs,
         ]);
+    }
+
+    /**
+     * traitementActionSupprimer est une méthode héritée de TraitementInterface
+     * Elle traite l'action de la suppression d'un objet
+     * @param mixed $mixe est l'id de l'objet à supprimer
+     * @return JsonResponse
+     */
+    public function traitementActionSupprimer(mixed $mixe = null) : JsonResponse
+    {
+        $anneescolaire = $this->anneescolaireRepository->findOneBy(criteria: ['id' => $mixe]);
+        if($anneescolaire !== null)
+        {
+            return $this->traitementSuppressionSucces(anneescolaire: $anneescolaire);
+        }else{
+            return $this->traitementSuppressionEchec();
+        } 
+    }
+
+    private function traitementSuppressionSucces(Anneescolaire $anneescolaire) : JsonResponse
+    {
+        $this->entityManager->remove(object: $anneescolaire);
+        $this->entityManager->flush();
+        return new JsonResponse(data: [
+            'code' => static::SUCCES,
+            'message' => "Votre données a bien été supprimée."
+        ]);
+    }
+
+    private function traitementSuppressionEchec() : JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => static::ECHEC,
+            'message' => "Impossible de supprimer cette données."
+        ]);
+    }
+
+    /**
+     * traitementActionLister est une méthode héritée de TraitementInterface
+     * Elle traite l'action du chargement des objets dans le tableau
+     * @param mixed $mixe est une Liste des objets
+     * @return JsonResponse
+     */
+    public function traitementActionLister(mixed $mixe = null) : JsonResponse
+    {
+        if(count(value: $mixe) > 0)
+        {
+            return $this->traitementListeSucces(liste: $mixe);
+        }else{
+            return $this->traitementListeEchec();
+        }
     }
 
     public function traitementListeSucces(array $liste) : JsonResponse
@@ -153,41 +222,10 @@ final class AnneescolaireTraitement implements TraitementInterface
 HTML;
     }
 
-    private function traitementSuppressionSucces(Anneescolaire $anneescolaire) : JsonResponse
-    {
-        $this->entityManager->remove(object: $anneescolaire);
-        $this->entityManager->flush();
-        return new JsonResponse(data: [
-            'code' => static::SUCCES,
-            'message' => "Votre données a bien été supprimée."
-        ]);
-    }
+    
 
-    private function traitementSuppressionEchec() : JsonResponse
-    {
-        return new JsonResponse(data: [
-            'code' => static::ECHEC,
-            'message' => "Impossible de supprimer cette données."
-        ]);
-    }
+    
 
-    private function traitementCheckSucces(Anneescolaire $anneescolaire) : JsonResponse
-    {
-        $objet['id'] = $anneescolaire->getId();
-        $objet['annee'] = $anneescolaire->getAnnee();
-
-        return new JsonResponse(data: [
-            'code' => static::SUCCES,
-            'objet' => $objet
-        ]);
-    }
-
-    private function traitementCheckEchec() : JsonResponse
-    {
-        return new JsonResponse(data: [
-            'code' => static::ECHEC,
-            'message' => "Impossible de référencer cette données."
-        ]);
-    }
+    
 
 }
