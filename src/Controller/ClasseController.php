@@ -18,7 +18,7 @@ final class ClasseController extends AbstractController
         private EntityManagerInterface $em
     ){}
 
-    #[Route(path: '', name: 'app_classe')]
+    #[Route(path: '', name: "app_classe")]
     public function index(): Response
     {
         return $this->render(view: 'classe/index.html.twig', parameters: [
