@@ -84,7 +84,6 @@ final class AnneescolaireController extends AbstractController
         return ($this->anneeRepo->getTraitement())->traitementActionModifier(mixe: $anneescolaire);        
     }
 
-
     #[Route(path:'/supprimer/{id}', name: "app_anneescolaire_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
     public function supprimer(int $id): Response
     {

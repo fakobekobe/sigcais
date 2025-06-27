@@ -8,7 +8,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: AnneescolaireRepository::class)]
-#[UniqueEntity('annee')]
+#[UniqueEntity(fields: 'annee')]
 class Anneescolaire
 {
     #[ORM\Id]
@@ -19,7 +19,6 @@ class Anneescolaire
     #[ORM\Column(length: 9, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 9)]
-    //#[Assert\Email]
     private ?string $annee = null;
 
     public function getId(): ?int

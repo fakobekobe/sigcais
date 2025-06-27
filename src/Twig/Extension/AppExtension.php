@@ -15,14 +15,14 @@ class AppExtension extends AbstractExtension
             // If your filter generates SAFE HTML, you should add a third
             // parameter: ['is_safe' => ['html']]
             // Reference: https://twig.symfony.com/doc/3.x/advanced.html#automatic-escaping
-            new TwigFilter('filter_name', [AppExtensionRuntime::class, 'doSomething']),
+            new TwigFilter(name: 'filter_name', callable: [AppExtensionRuntime::class, 'doSomething']),
         ];
     }
 
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('app_modal_btn', [AppExtensionRuntime::class, 'app_modal_btn']),
+            new TwigFunction(name: 'app_modal_btn', callable: [AppExtensionRuntime::class, 'app_modal_btn']),
         ];
     }
 }
