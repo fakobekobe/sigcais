@@ -5,39 +5,31 @@ namespace App\Repository;
 use App\Entity\Classe;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Traitement\Model\ClasseTraitement;
+use Symfony\Component\Form\FormInterface;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Trait\TraitementTrait;
 
 /**
  * @extends ServiceEntityRepository<Classe>
  */
 class ClasseRepository extends ServiceEntityRepository
 {
+    use TraitementTrait;
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Classe::class);
+        parent::__construct(registry: $registry, entityClass: Classe::class);
     }
 
-//    /**
-//     * @return Classe[] Returns an array of Classe objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('c.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    public function new() : Classe
+    {
+        return new Classe;
+    }
 
-//    public function findOneBySomeField($value): ?Classe
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    public function initTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?ClasseRepository $repo = null) : void
+    {
+        $classeT = new ClasseTraitement(form: $formInterface, entityManager: $entityManager, classeRepository: $repo);
+        $this->setTraitement(traitement: $classeT);
+    }
+
 }

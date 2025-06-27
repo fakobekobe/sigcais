@@ -6,7 +6,7 @@ let id_modifier = 0;
 // Action ajouter
 function action_ajouter() {
     // Les variables globales
-    const NOM_FORMULAIRE = 'form_annee';
+    const NOM_FORMULAIRE = 'form_type';
     const NOM_BTN_AJOUTER = 'ajouter';
     const NOM_BTN_ANNULER = 'annulerajouter';
     const PREFIX_CHAMP = 'anneescolaire_type_form_';

@@ -6,16 +6,16 @@ use App\Entity\Anneescolaire;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Traitement\Model\AnneescolaireTraitement;
-use App\Traitement\Interface\TraitementInterface;
 use Symfony\Component\Form\FormInterface;
 use Doctrine\ORM\EntityManagerInterface;
+use App\Trait\TraitementTrait;
 
 /**
  * @extends ServiceEntityRepository<Anneescolaire>
  */
 class AnneescolaireRepository extends ServiceEntityRepository
 {
-    private TraitementInterface $traitement;
+    use TraitementTrait;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -27,44 +27,10 @@ class AnneescolaireRepository extends ServiceEntityRepository
         return new Anneescolaire;
     }
 
-    public function initAnneescolaireTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?AnneescolaireRepository $repo = null) : void
+    public function initTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?AnneescolaireRepository $repo = null) : void
     {
         $anneesT = new AnneescolaireTraitement(form: $formInterface, entityManager: $entityManager, anneescolaireRepository: $repo);
         $this->setTraitement(traitement: $anneesT);
     }
 
-    public function setTraitement(TraitementInterface $traitement) : void
-    {
-        $this->traitement = $traitement;
-    }
-
-    public function getTraitement() : TraitementInterface
-    {
-        return $this->traitement;
-    }
-
-//    /**
-//     * @return Anneescolaire[] Returns an array of Anneescolaire objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('a')
-//            ->andWhere('a.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('a.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?Anneescolaire
-//    {
-//        return $this->createQueryBuilder('a')
-//            ->andWhere('a.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
 }
