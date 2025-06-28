@@ -21,6 +21,10 @@
     <!-- Page principale -->
     <div class="container-scroller">
 
+      <!-- Loader -->
+      {% include '_includes/_include.html.twig' %}
+      <!-- Fin de Loader -->
+
       <!-- Barre de navigation -->
       {% include '_partials/_navbar.html.twig' %}
       <!-- Fin de la barre de navigation -->
@@ -130,7 +134,7 @@
                     <div class="collapse" id="tables">
                     <ul class="nav flex-column sub-menu">
                         <li class="nav-item"> <a class="nav-link" href="{{path('app_anneescolaire')}}">Année scolaire</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="#">Classe</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{{path('app_classe')}}">Classe</a></li>
                         <li class="nav-item"> <a class="nav-link" href="#">Catégorie opération</a></li>
                         <li class="nav-item"> <a class="nav-link" href="#">Type opération</a></li>
                     </ul>

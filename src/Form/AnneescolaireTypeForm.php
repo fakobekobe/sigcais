@@ -18,7 +18,8 @@ class AnneescolaireTypeForm extends AbstractType
                 'label' => false,
                 'attr' => [
                     'autofocus' => true,
-                    'placeholder' => 'Année scolaire. Ex: 2025-2026'
+                    'placeholder' => 'Année scolaire. Ex: 2025-2026',
+                    'autocomplete' => 'off',
                 ]
             ])
         ;
@@ -26,7 +27,7 @@ class AnneescolaireTypeForm extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Anneescolaire::class,
         ]);
     }

@@ -12,7 +12,7 @@ class AppExtensionRuntime implements RuntimeExtensionInterface
     private TwigE $twig,
   ) {}
 
-  public function app_modal_btn(string $nomModal, FormView $form): string
+  public function app_modal_btn(string $nomModal, FormView $form, string $titre): string
   {
     $nomBTN = ucfirst(string: $nomModal);
     return <<<HTML
@@ -21,7 +21,7 @@ class AppExtensionRuntime implements RuntimeExtensionInterface
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="{$nomModal}BackdropLabel">Ajouter une année scolaire</h5>
+            <h5 class="modal-title" id="{$nomModal}BackdropLabel">$titre</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="close-form">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -51,7 +51,7 @@ HTML;
 
   private function getForm(FormView $form): string
   {
-    return $this->twig->render(name: "anneescolaire/form.html.twig", context: ["form" => $form]);
+    return $this->twig->render(name: "_includes/form.html.twig", context: ["form" => $form]);
   }
 
 }

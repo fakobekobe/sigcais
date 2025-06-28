@@ -6,19 +6,27 @@ use App\Entity\Classe;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 
-class ClasseFormTypeForm extends AbstractType
+class ClasseTypeForm extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('classe')
+            ->add(child: 'classe', type: TextType::class, options: [
+                'label' => false,
+                'attr' => [
+                    'autofocus' => true,
+                    'placeholder' => 'Classe. Ex: 6ème',
+                    'autocomplete' => 'off',
+                ]
+            ])
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Classe::class,
         ]);
     }

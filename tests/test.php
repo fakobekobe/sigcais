@@ -1,3 +1,8 @@
 <?php
-$tableau = ["papa","maman","Enfant"];
-echo in_array(needle: "enfant", haystack: $tableau, strict: true);
+function ok(): string
+{
+    return "Bonjour";
+}
+
+$f = 'ok';
+echo $f();

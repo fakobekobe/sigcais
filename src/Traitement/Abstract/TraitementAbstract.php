@@ -1,0 +1,231 @@
+<?php
+
+namespace App\Traitement\Abstract;
+
+use App\Entity\Classe;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use App\Traitement\Utilitaire\Utilitaire;
+use App\Traitement\Interface\TraitementInterface;
+
+abstract class TraitementAbstract implements TraitementInterface
+{
+    protected string $propriete;
+
+    public function __construct(
+        protected ?FormInterface $form = null,
+        protected ?EntityManagerInterface $entityManager = null,
+        protected ?ServiceEntityRepository $objetRepository = null
+    ) {}
+
+    /**
+     * traitementActionAjouter est une méthode héritée de TraitementInterface
+     * Elle traite l'action d'ajout d'un objet
+     * @param mixed $mixe est un booléen qui indique si le formulaire est valide
+     * @return JsonResponse
+     */
+    public function traitementActionAjouter(mixed $mixe = null) : JsonResponse
+    {
+        if($mixe)
+        {
+            return $this->traitementAjouterSucces();
+        }else{
+            return $this->traitementAjouterEchec();
+        }
+    }
+
+    public function traitementAjouterSucces(): JsonResponse
+    {
+        $this->entityManager->persist(object: $this->form->getData());
+        $this->entityManager->flush();
+        return new JsonResponse(data: ['code' => self::SUCCES]);
+    }
+
+    public function traitementAjouterEchec(): JsonResponse
+    {
+        $erreurs = Utilitaire::getErreur(form: $this->form);
+        return new JsonResponse(data: [
+            'code' => self::ECHEC,
+            'erreurs' => $erreurs,
+        ]);
+    }
+
+    /**
+     * traitementActionCheck est une méthode héritée de TraitementInterface
+     * Elle traite l'action du chargement des données du formulaire de modification
+     * @param mixed $mixe est un id
+     * @return JsonResponse
+     */
+    public function traitementActionCheck(mixed $mixe = null) : JsonResponse
+    {
+        $entity = $this->objetRepository->findOneBy(criteria: ['id' => $mixe]);
+        if($entity !== null)
+        {
+            return $this->traitementCheckSucces(entity: $entity, propriete: $this->propriete);
+        }else{
+            return $this->traitementCheckEchec();
+        } 
+    }
+
+    protected function traitementCheckSucces(mixed $entity, string $propriete) : JsonResponse
+    {
+        $labelle = $propriete;
+        $propriete = "get" . ucfirst(string: $propriete);
+
+        $objet['id'] = $entity->getId();
+        $objet[$labelle] = $entity->$propriete();
+
+        return new JsonResponse(data: [
+            'code' => static::SUCCES,
+            'objet' => $objet
+        ]);
+    }
+
+    protected function traitementCheckEchec() : JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => self::ECHEC,
+            'message' => "Impossible de référencer cette données."
+        ]);
+    }
+
+    /**
+     * traitementActionModifier est une méthode héritée de TraitementInterface
+     * Elle traite l'action de modification d'un objet
+     * @param mixed $mixe est un objet annéescolaire ou null
+     * @return JsonResponse
+     */
+    public function traitementActionModifier(mixed $mixe = null) : JsonResponse
+    {
+        if($this->form->isSubmitted()) 
+        {            
+            if($mixe)
+            {
+                $erreurs = Utilitaire::getErreur(form: $this->form);
+                if(!count(value: $erreurs))
+                {
+                    return $this->traitementModifierSucces(objet: $mixe);
+                }else{
+                    return $this->traitementModifierEchec();
+                }
+
+            }  else{
+                return $this->traitementModifierEchec();
+            }    
+        }else{
+            return $this->traitementModifierEchec();
+        }
+    }
+
+    public function traitementModifierSucces(mixed $objet): JsonResponse
+    {
+        $this->entityManager->flush();
+        return new JsonResponse(data: ['code' => self::SUCCES]);
+    }
+
+    public function traitementModifierEchec(): JsonResponse
+    {
+        $erreurs = Utilitaire::getErreur(form: $this->form);
+        return new JsonResponse(data: [
+            'code' => self::ECHEC,
+            'erreurs' => $erreurs,
+        ]);
+    }
+
+    /**
+     * traitementActionSupprimer est une méthode héritée de TraitementInterface
+     * Elle traite l'action de la suppression d'un objet
+     * @param mixed $mixe est l'id de l'objet à supprimer
+     * @return JsonResponse
+     */
+    public function traitementActionSupprimer(mixed $mixe = null) : JsonResponse
+    {
+        $objet = $this->objetRepository->findOneBy(criteria: ['id' => $mixe]);
+        if($objet !== null)
+        {
+            return $this->traitementSuppressionSucces(objet: $objet);
+        }else{
+            return $this->traitementSuppressionEchec();
+        } 
+    }
+
+    protected function traitementSuppressionSucces(mixed $objet) : JsonResponse
+    {
+        $this->entityManager->remove(object: $objet);
+        $this->entityManager->flush();
+        return new JsonResponse(data: [
+            'code' => self::SUCCES,
+            'message' => "Votre données a bien été supprimée."
+        ]);
+    }
+
+    protected function traitementSuppressionEchec() : JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => self::ECHEC,
+            'message' => "Impossible de supprimer cette données."
+        ]);
+    }
+
+    /**
+     * traitementActionLister est une méthode héritée de TraitementInterface
+     * Elle traite l'action du chargement des objets dans le tableau
+     * @param mixed $mixe est une Liste des objets
+     * @return JsonResponse
+     */
+    public function traitementActionLister(mixed $mixe = null) : JsonResponse
+    {
+        if(count(value: $mixe) > 0)
+        {
+            return $this->traitementListeSucces(liste: $mixe, propriete: $this->propriete);
+        }else{
+            return $this->traitementListeEchec();
+        }
+    }
+
+    public function traitementListeSucces(array $liste, string $propriete) : JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => self::SUCCES,
+            'html' => $this->chaine_data(tableau: $liste, propriete: $propriete)
+        ]);
+    }
+
+    public function traitementListeEchec() : JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => self::ECHEC,
+            'html' => false
+        ]);
+    }
+
+    protected function chaine_data(array $tableau, string $propriete): string
+    {
+        $propriete = "get" . ucfirst(string: $propriete);
+        $tab = "";
+        $i = 0;
+        $separateur = ';x;';
+        $nb = count(value: $tableau);
+        foreach($tableau as $data)
+        {
+            $i++;
+            $v = ($i != $nb) ? '!x!':'';
+            $tab .=  $i . $separateur . 
+            htmlentities(string: $data->$propriete()) . $separateur . 
+            $this->lien_a(id: $data->getId(), nom: htmlentities(string: $data->$propriete())) . $v;
+        }
+
+        return $tab;
+    }
+
+    protected function lien_a(int $id, string $nom): string
+    {
+        return <<<HTML
+    <a href="#" class="text-white mr-3 btn btn-success btn-sm editBtn" title="Modifier" data-id="$id" data-toggle="modal" data-target="#ajouterBackdrop"><i class="typcn typcn-edit"></i> Modifier</a>
+    <a href="#" class="text-white btn btn-danger btn-sm  deleteBtn" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i> Supprimer</a>
+HTML;
+    }
+
+}

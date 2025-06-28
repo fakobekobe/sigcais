@@ -445,3 +445,11 @@ function initialiser() {
     // In initialise la variable pour la modification (On annulle la modification)
     id_modifier = 0;
 }
+
+
+function ok()
+{
+    alert("Bonjour");
+}
+
+export {ok};

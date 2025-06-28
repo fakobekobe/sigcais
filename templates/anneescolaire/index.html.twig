@@ -6,13 +6,7 @@
 {% block body %}
 	<div
 		class="content-wrapper">
-
-		<!-- bloc de chargement -->
-		<div id="bloc-loader">
-			<div class="loader"></div>
-		</div>
-		<!-- Fin du block de chargement -->
-
+		
 		<div class="row">
 			<div class="col-sm-6">
 				<h5 class="mb-0 font-weight-bold">Paramètre > Année scolaire</h5>
@@ -41,7 +35,7 @@
 								</button>
 
 								<!-- Appel de la fonction d'extension de twig -->
-								{{app_modal_btn(nomModal: 'ajouter', form: form) | raw }}
+								{{app_modal_btn(nomModal: 'ajouter', form: form, titre: 'Ajouter une année scolaire') | raw }}
 								<!-- -->
 
 							</div>
@@ -70,5 +64,5 @@
 {% endblock %}
 
 {% block scripts %}
-	<script src="{{ asset('js/anneescolaire/anneescolaire.js') }}"></script>
+	<script src="{{ asset('js/view/anneescolaire.js') }}"></script>
 {% endblock %}
