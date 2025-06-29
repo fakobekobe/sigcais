@@ -19,7 +19,7 @@ class StatutSMSRepository extends ServiceEntityRepository
 
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, StatutSMS::class);
+        parent::__construct(registry: $registry, entityClass: StatutSMS::class);
     }
 
     public function new() : StatutSMS

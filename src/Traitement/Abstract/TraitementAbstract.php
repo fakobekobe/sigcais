@@ -223,7 +223,7 @@ abstract class TraitementAbstract implements TraitementInterface
                 );
 
             }else{
-                $valeur = ucfirst(string: htmlentities(string: $valeur));
+                $valeur = nl2br(string: ucfirst(string: htmlentities(string: $valeur)));
             }
 
             $i++;
