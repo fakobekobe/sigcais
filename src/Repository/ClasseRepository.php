@@ -16,6 +16,7 @@ use App\Trait\TraitementTrait;
 class ClasseRepository extends ServiceEntityRepository
 {
     use TraitementTrait;
+    
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct(registry: $registry, entityClass: Classe::class);

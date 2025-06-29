@@ -1,7 +1,7 @@
 // Les variables locales
 let P_URL = 'montant-reduction'; // A modifier *******
 let NOM_CHAMP = "montant_reduction_type_form_montant"; // A modifier *******
-let texteTitre = 'Ajouter un montant de réduction'; // A modifier *******
+let texteTitre = 'Ajouter un montant'; // A modifier *******
 
 // Appel des fonctions d'action-------------
 

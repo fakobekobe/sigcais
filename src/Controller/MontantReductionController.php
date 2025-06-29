@@ -2,11 +2,11 @@
 
 namespace App\Controller;
 
+use App\Repository\MontantReductionRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use App\Repository\MontantReductionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Form\MontantReductionTypeForm; // A modifier *******
 use App\Traitement\Controller\TraitementController;
