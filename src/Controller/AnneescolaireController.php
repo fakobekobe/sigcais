@@ -6,9 +6,9 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use App\Repository\AnneescolaireRepository;
+use App\Repository\AnneescolaireRepository; // A modifier
 use Doctrine\ORM\EntityManagerInterface;
-use App\Form\AnneescolaireTypeForm;
+use App\Form\AnneescolaireTypeForm; // A modifier
 use App\Traitement\Controller\TraitementController;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
