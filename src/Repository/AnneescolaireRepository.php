@@ -29,8 +29,8 @@ class AnneescolaireRepository extends ServiceEntityRepository
 
     public function initTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?ServiceEntityRepository $repo = null) : void
     {
-        $anneesT = new AnneescolaireTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);
-        $this->setTraitement(traitement: $anneesT);
+        $objetT = new AnneescolaireTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);
+        $this->setTraitement(traitement: $objetT);
     }
 
 }

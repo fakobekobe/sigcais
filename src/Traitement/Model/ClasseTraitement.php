@@ -2,7 +2,6 @@
 
 namespace App\Traitement\Model;
 
-use App\Entity\Classe;
 use Symfony\Component\Form\FormInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Abstract\TraitementAbstract;

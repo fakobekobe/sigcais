@@ -204,17 +204,33 @@ abstract class TraitementAbstract implements TraitementInterface
     protected function chaine_data(array $tableau, string $propriete): string
     {
         $propriete = "get" . ucfirst(string: $propriete);
+        
         $tab = "";
         $i = 0;
         $separateur = ';x;';
         $nb = count(value: $tableau);
+
         foreach($tableau as $data)
         {
+            $valeur = $data->$propriete();
+            if(is_int(value: $valeur))
+            {
+                $valeur = number_format(
+                    num: $valeur, 
+                    decimals:0, 
+                    decimal_separator:'', 
+                    thousands_separator:' '
+                );
+
+            }else{
+                $valeur = ucfirst(string: htmlentities(string: $valeur));
+            }
+
             $i++;
             $v = ($i != $nb) ? '!x!':'';
             $tab .=  $i . $separateur . 
-            htmlentities(string: $data->$propriete()) . $separateur . 
-            $this->lien_a(id: $data->getId(), nom: htmlentities(string: $data->$propriete())) . $v;
+            $valeur . $separateur . 
+            $this->lien_a(id: $data->getId(), nom: $valeur) . $v;
         }
 
         return $tab;

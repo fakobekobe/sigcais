@@ -15,6 +15,7 @@ class ClasseTypeForm extends AbstractType
         $builder
             ->add(child: 'classe', type: TextType::class, options: [
                 'label' => false,
+                'trim' => true,
                 'attr' => [
                     'autofocus' => true,
                     'placeholder' => 'Classe. Ex: 6ème',

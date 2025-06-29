@@ -2,13 +2,9 @@
 
 namespace App\Traitement\Model;
 
-use App\Entity\Anneescolaire;
 use Symfony\Component\Form\FormInterface;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
-use App\Repository\AnneescolaireRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use App\Traitement\Utilitaire\Utilitaire;
 use App\Traitement\Abstract\TraitementAbstract;
 
 final class AnneescolaireTraitement extends TraitementAbstract

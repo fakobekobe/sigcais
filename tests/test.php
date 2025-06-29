@@ -1,8 +1,33 @@
 <?php
-function ok(): string
+
+class Test
 {
-    return "Bonjour";
+    public string $montant;
+
+    function test()
+    {
+        if (is_int(value: $this->montant)) {
+            echo 'Entier' . PHP_EOL;
+        } else {
+            echo 'Autre' . PHP_EOL;
+        }
+    }
+}
+$oj = new Test();
+$oj->montant = 25;
+$montant = $oj->montant ;
+if (is_int(value: $oj->montant)) {
+    echo 'Entier' . PHP_EOL;
+} else {
+    echo 'Autre' . PHP_EOL;
 }
 
-$f = 'ok';
-echo $f();
+$oj->montant = '25';
+$montant = $oj->montant ;
+
+if (is_int(value: $oj->montant)) {
+    echo 'Entier' . PHP_EOL;
+} else {
+    echo 'Autre' . PHP_EOL;
+}
+

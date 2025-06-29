@@ -12,7 +12,7 @@ class AppExtensionRuntime implements RuntimeExtensionInterface
     private TwigE $twig,
   ) {}
 
-  public function app_modal_btn(string $nomModal, FormView $form, string $titre): string
+  public function app_modal_btn(FormView $form, string $titre, string $nomModal = 'ajouter'): string
   {
     $nomBTN = ucfirst(string: $nomModal);
     return <<<HTML
