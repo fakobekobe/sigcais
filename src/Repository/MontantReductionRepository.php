@@ -32,5 +32,4 @@ class MontantReductionRepository extends ServiceEntityRepository
         $objetT = new MontantReductionTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);
         $this->setTraitement(traitement: $objetT);
     }
-
 }

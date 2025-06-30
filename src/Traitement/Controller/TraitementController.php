@@ -6,6 +6,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class TraitementController
@@ -69,7 +70,7 @@ final class TraitementController
 
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
-        return ($objetRepo->getTraitement())->traitementActionLister(mixe: $liste); 
+        return ($objetRepo->getTraitement())->traitementActionLister(mixe: $liste);          
     }
 
     /**

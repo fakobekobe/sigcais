@@ -1,12 +1,12 @@
 // Les variables locales
 let P_URL = 'type-sms'; // A modifier *******
-let NOM_CHAMP = "type_sms_type_form_message"; // A modifier *******
+let NOM_FORM = "type_sms_type_form"; // A modifier *******
 let texteTitre = 'Ajouter un type'; // A modifier *******
 
 // Appel des fonctions d'action-------------
 
 // Exécution de la fonction de l'action ajouter
-action_ajouter('type_sms_type_form_', P_URL); // A modifier *******
+action_ajouter(NOM_FORM + '_', P_URL); // A modifier *******
 
 // Exécution de la fonction de l'action liste
 action_liste(P_URL);
@@ -15,11 +15,10 @@ action_liste(P_URL);
 action_supprimer(P_URL);
 
 // Exécution de la fonction de l'action check
-action_check(P_URL, NOM_CHAMP, "message", "Modifier un type"); // A modifier *******
+action_check(P_URL, NOM_FORM + '_', "Modifier un type"); // A modifier *******
 
 // On exécute le traitement du bouton de fermeture
-fermer_formulaire(NOM_CHAMP);
+fermer_formulaire(NOM_FORM);
 
 // On exécute le traitement du bouton de close
-close_formulaire(NOM_CHAMP);
-
+close_formulaire(NOM_FORM);

@@ -12,7 +12,7 @@ use App\Traitement\Interface\TraitementInterface;
 
 abstract class TraitementAbstract implements TraitementInterface
 {
-    protected string $propriete;
+    protected string $propriete = '';
 
     public function __construct(
         protected ?FormInterface $form = null,
@@ -38,9 +38,12 @@ abstract class TraitementAbstract implements TraitementInterface
 
     public function traitementAjouterSucces(): JsonResponse
     {
-        $this->entityManager->persist(object: $this->form->getData());
+        $objet = $this->form->getData();
+        $this->entityManager->persist(object: $objet);
         $this->entityManager->flush();
-        return new JsonResponse(data: ['code' => self::SUCCES]);
+        return new JsonResponse(data: [
+            'code' => self::SUCCES,
+        ]);
     }
 
     public function traitementAjouterEchec(): JsonResponse
@@ -69,17 +72,11 @@ abstract class TraitementAbstract implements TraitementInterface
         } 
     }
 
-    protected function traitementCheckSucces(mixed $entity, string $propriete) : JsonResponse
+    protected function traitementCheckSucces(mixed $entity, ?string $propriete = null) : JsonResponse
     {
-        $labelle = $propriete;
-        $propriete = "get" . ucfirst(string: $propriete);
-
-        $objet['id'] = $entity->getId();
-        $objet[$labelle] = $entity->$propriete();
-
         return new JsonResponse(data: [
             'code' => static::SUCCES,
-            'objet' => $objet
+            'objet' => $this->getObjet(entity: $entity) // Méthode abstraite définie dans les classes dérivées
         ]);
     }
 
@@ -106,7 +103,7 @@ abstract class TraitementAbstract implements TraitementInterface
                 $erreurs = Utilitaire::getErreur(form: $this->form);
                 if(!count(value: $erreurs))
                 {
-                    return $this->traitementModifierSucces(objet: $mixe);
+                    return $this->traitementModifierSucces();
                 }else{
                     return $this->traitementModifierEchec();
                 }
@@ -119,7 +116,7 @@ abstract class TraitementAbstract implements TraitementInterface
         }
     }
 
-    public function traitementModifierSucces(mixed $objet): JsonResponse
+    public function traitementModifierSucces(): JsonResponse
     {
         $this->entityManager->flush();
         return new JsonResponse(data: ['code' => self::SUCCES]);
@@ -181,11 +178,11 @@ abstract class TraitementAbstract implements TraitementInterface
         {
             return $this->traitementListeSucces(liste: $mixe, propriete: $this->propriete);
         }else{
-            return $this->traitementListeEchec();
+            return $this->traitementListeEchec();            
         }
     }
 
-    public function traitementListeSucces(array $liste, string $propriete) : JsonResponse
+    public function traitementListeSucces(array $liste, ?string $propriete = null) : JsonResponse
     {
         return new JsonResponse(data: [
             'code' => self::SUCCES,
@@ -200,8 +197,8 @@ abstract class TraitementAbstract implements TraitementInterface
             'html' => false
         ]);
     }
-
-    protected function chaine_data(array $tableau, string $propriete): string
+    
+    protected function chaine_data(array $tableau, ?string $propriete = null): string
     {
         $propriete = "get" . ucfirst(string: $propriete);
         
@@ -243,5 +240,12 @@ abstract class TraitementAbstract implements TraitementInterface
     <a href="#" class="text-white btn btn-danger btn-sm  deleteBtn" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i> Supprimer</a>
 HTML;
     }
+
+    /**
+     * getObjet définie les propriétés de l'objet qui sont pris en compte dans le js
+     * @param mixed $entity Est l'objet à manipuler
+     * @return array Le tableau des propriétés de l'objet
+     */
+    abstract protected function getObjet(mixed $entity) : array;
 
 }

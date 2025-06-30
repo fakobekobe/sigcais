@@ -1,6 +1,7 @@
 // ES VARIABLES GLOBALES --------------------------
 let texteBtn = '<i class="typcn typcn-plus"></i> Ajouter';
 let id_modifier = 0;
+let id_disabled = "";
 //--------------------------------------------------
 
 
@@ -27,12 +28,12 @@ function suppressionErreurs() {
 }
 
 // BTN fermer le formulaire
-function fermer_formulaire(NOM_CHAMP) {
+function fermer_formulaire() {
     let btn = $('#annulerajouter');
 
     btn.on('click', function (e) {
         // On initialise le formulaire
-        initialiser(NOM_CHAMP);
+        initialiser();
 
         // On supprime les erreurs du formulaire
         suppressionErreurs()
@@ -40,11 +41,11 @@ function fermer_formulaire(NOM_CHAMP) {
 }
 
 // BTN close formulaire
-function close_formulaire(NOM_CHAMP) {
+function close_formulaire() {
     let btn = $('#close-form');
     btn.on('click', function (e) {
         // On initialise le formulaire
-        initialiser(NOM_CHAMP);
+        initialiser();
 
         // On supprime les erreurs du formulaire
         suppressionErreurs()
@@ -52,7 +53,7 @@ function close_formulaire(NOM_CHAMP) {
 }
 
 // Fonction d'initialisation du formulaire
-function initialiser(NOM_CHAMP) {
+function initialiser() {
     const NOM_TITRE = 'ajouterBackdropLabel';
     const NOM_BTN = 'ajouter';
 
@@ -62,14 +63,60 @@ function initialiser(NOM_CHAMP) {
     let Btn = $('#' + NOM_BTN);
     Btn.html(texteBtn);
 
-    // On initialise le champ avec la données
-    let annee = $('#' + NOM_CHAMP);
-    annee.val('');
+    // On initialise le formulaire avec la données
+    let FORM = document.getElementsByTagName('form');
+    $.each(FORM[0], function (i, element) {
+        
+        if (element.nodeName.toLowerCase() == 'input') {
+            if(element.type != 'hidden')
+            {
+                element.value = '';
+            }
+        } else if (element.nodeName.toLowerCase() == 'select') {
+            let options = Array.from(element.options);
+
+            if(!element.getAttribute('disabled'))
+            {
+                // Selection de select
+                options.forEach((o, i) => {
+                    if (o.value == '') element.selectedIndex = i;
+                });
+            }else{
+                // Selection de select
+                options.forEach((o, i) => {
+                    if (o.value == id_disabled) element.selectedIndex = i;
+                });
+            }
+            
+        }
+    });
 
     // In initialise la variable pour la modification (On annulle la modification)
     id_modifier = 0;
 }
 
+// Fonction de sauvegarde de l'id_desabled
+function getId_disabled()
+{
+    let FORM = document.getElementsByTagName('form');
+    $.each(FORM[0], function (i, element) {
+        
+        if (element.nodeName.toLowerCase() == 'select') 
+        {
+            if(element.getAttribute('disabled'))
+            {
+                // Selection de select
+                let options = Array.from(element.options);
+                options.forEach((o, i) => {
+                    if (o.getAttribute('selected')) id_disabled = o.value;
+                });
+                // Selection de select
+                
+            }
+        }
+    });
+
+}
 //---------------------------------------------------
 
 
@@ -207,6 +254,10 @@ function action_liste(URL, NOM_TABLEAU = 'dataTable') {
     };
 
     const traitement_succes = function (html) {
+        if(!id_disabled)
+        {
+            getId_disabled();
+        }
         tableau_data(table, html);
     };
 
@@ -368,7 +419,7 @@ function action_supprimer(URL, NOM_TABLEAU = 'dataTable') {
 }
 
 // Action check
-function action_check(URL, NOM_CHAMP, LIBELLE_CHAMP, TEXT_TITRE, NOM_TABLEAU = 'dataTable', NOM_TITRE = 'ajouterBackdropLabel') {
+function action_check(URL, NOM_CHAMP, TEXT_TITRE, NOM_TABLEAU = 'dataTable', NOM_TITRE = 'ajouterBackdropLabel') {
     // Les variables globales
     const NOM_BTN = 'ajouter';
     let table = $('#' + NOM_TABLEAU);
@@ -414,11 +465,24 @@ function action_check(URL, NOM_CHAMP, LIBELLE_CHAMP, TEXT_TITRE, NOM_TABLEAU = '
         const traitement_succes = function (objet) {
             // On sauvegarde l'id dans la variable globale pour la modification
             id_modifier = objet.id;
+            let champ = null;
 
-            // On initialise le champ avec la données
-            let champ = $('#' + NOM_CHAMP);
-            champ.val(objet[LIBELLE_CHAMP]);
-            champ.focus();
+            // On initialise les champs avec la données
+            $.each(objet, function (label, valeur) {
+                if (label != 'id') {
+                    champ = document.getElementById(NOM_CHAMP + label);
+                    if (champ.nodeName.toLowerCase() == 'input') {
+                        champ.value = valeur;
+                    } else if (champ.nodeName.toLowerCase() == 'select') {
+                        // Selection de select
+                        //let select = document.querySelector('#' + NOM_CHAMP + label);
+                        let options = Array.from(champ.options);
+                        options.forEach((o, i) => {
+                            if (parseInt(o.value) == parseInt(valeur)) champ.selectedIndex = i;
+                        });
+                    }
+                }
+            });
         };
 
 

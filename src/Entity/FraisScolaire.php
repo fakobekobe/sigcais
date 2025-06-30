@@ -5,8 +5,10 @@ namespace App\Entity;
 use App\Repository\FraisScolaireRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints AS Assert;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: FraisScolaireRepository::class)]
+#[UniqueEntity(fields: ['anneescolaire', 'classe'])]
 class FraisScolaire
 {
     #[ORM\Id]

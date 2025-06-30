@@ -16,5 +16,14 @@ final class AnneescolaireTraitement extends TraitementAbstract
     ) {
         parent::__construct(form: $form, entityManager: $entityManager, objetRepository: $objetRepository);
         $this->propriete = "annee"; // Cette propriété sert à appeller getAnnee() dans le méthode lien_a() héritée
-    }    
+    } 
+    
+    // Redéfinition des méthodes de TraitementAbstract -------------------------
+    protected function getObjet(mixed $entity): array
+    {
+        $propriete = "get" . ucfirst(string: $this->propriete);
+        $objet['id'] = $entity->getId();
+        $objet[$this->propriete] = $entity->$propriete();
+        return $objet;
+    }
 }

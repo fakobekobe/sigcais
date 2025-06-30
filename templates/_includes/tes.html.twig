@@ -1,0 +1,79 @@
+<form name="frais_scolaire_type_form" method="post">
+	<div id="frais_scolaire_type_form">
+		<div class="mb-3">
+			<select id="frais_scolaire_type_form_anneescolaire" name="frais_scolaire_type_form[anneescolaire]" disabled="disabled" required="required" class="form-control form-select">
+				<option value="">Année scolaire</option>
+				<option value="24">1970-1971</option>
+				<option value="25">1972-1973</option>
+				<option value="26">1974-1975</option>
+				<option value="27">1976-1978</option>
+				<option value="18" selected="selected">2001-2002</option>
+				<option value="21">2010-2014</option>
+				<option value="15">2022-2023</option>
+				<option value="16">2023-2024</option>
+				<option value="17">2024-2025</option>
+			</select>
+		</div>
+		<div class="mb-3">
+			<select id="frais_scolaire_type_form_classe" name="frais_scolaire_type_form[classe]" required="required" class="form-control form-select">
+				<option value="" selected="selected">Classe</option>
+				<option value="5">3ème</option>
+				<option value="4">4ème</option>
+				<option value="3">5ème</option>
+				<option value="1">6ème</option>
+			</select>
+		</div>
+		<div class="mb-3"><input type="number" id="frais_scolaire_type_form_montant" name="frais_scolaire_type_form[montant]" required="required" placeholder="Montant" autocomplete="off" min="0" class="form-control"/></div>
+		<div class="mb-3">
+			<button type="submit" id="frais_scolaire_type_form_Envoyer" name="frais_scolaire_type_form[Envoyer]" class="btn-primary btn">Envoyer</button>
+		</div><input type="hidden" id="frais_scolaire_type_form__token" name="frais_scolaire_type_form[_token]" data-controller="csrf-protection" value="csrf-token"/></div>
+</form>
+
+
+<div class="row">
+	<div class="col-md-6 mx-auto my-5">
+		{{form(form)}}
+		</div>
+	</div>
+</div>
+
+
+
+<?php
+
+namespace App\Controller;
+
+use App\Form\FraisScolaireTypeForm;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Attribute\Route;
+use App\Repository\AnneescolaireRepository;
+use App\Entity\FraisScolaire;
+use Doctrine\ORM\EntityManagerInterface;
+
+#[Route(path: '/frais-scolaire')]
+final class FraisScolaireController extends AbstractController
+{
+    #[Route(path: '', name: 'app_frais_scolaire', methods: ["GET", "POST"])]
+    public function index(
+        Request $request, 
+        AnneescolaireRepository $anneeRepo,
+        EntityManagerInterface $em
+        ): Response
+    {
+        $frais = new FraisScolaire;
+        $annee = $anneeRepo->findOneBy(criteria: ['id' => 18]);
+        $frais ->setAnneescolaire(anneescolaire: $annee);
+        $form = $this->createForm(type: FraisScolaireTypeForm::class, data: $frais);
+        $form->handleRequest(request: $request);
+        if($form->isSubmitted() && $form->isValid())
+        {
+            $em->persist(object: $form->getData());
+            $em->flush();
+        }
+        return $this->render(view: 'frais_scolaire/index.html.twig', parameters: [
+            'form' => $form,
+        ]);
+    }
+}

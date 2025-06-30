@@ -52,7 +52,7 @@ class FraisScolaireTypeForm extends AbstractType
                     'min' => 0,
                 ]
             ])
-            ->add(child:"Envoyer", type: SubmitType::class)
+            //->add(child:"Envoyer", type: SubmitType::class)
         ;
     }
 
