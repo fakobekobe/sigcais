@@ -8,7 +8,7 @@ use Symfony\Component\Validator\Constraints AS Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: FraisScolaireRepository::class)]
-#[UniqueEntity(fields: ['anneescolaire', 'classe'])]
+#[UniqueEntity(fields: ['anneescolaire', 'classe'], errorPath:'classe', message: 'Cette classe appartient déjà à une année scolaire')]
 class FraisScolaire
 {
     #[ORM\Id]

@@ -8,7 +8,7 @@ use Symfony\Component\Validator\Constraints AS Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: TypeOperationRepository::class)]
-#[UniqueEntity(fields: ["categorie", "type"])]
+#[UniqueEntity(fields: ["categorie", "type"], errorPath:'type', message: 'Ce type est déjà associé à cette catégorie')]
 class TypeOperation
 {
     #[ORM\Id]
