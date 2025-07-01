@@ -2,6 +2,7 @@
 
 namespace App\Form;
 
+use App\Entity\CategorieOperation;
 use App\Entity\Operation;
 use App\Entity\TypeOperation;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -11,23 +12,29 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 
 class OperationTypeForm extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder            
-            ->add(child: 'type', type: EntityType::class, options: [
-                'class' => TypeOperation::class,
-                'choice_label' => 'type',
+        $builder    
+            ->add(child: 'categorie', type: EntityType::class, options: [
+                'class' => CategorieOperation::class,
+                'choice_label' => 'categorie',
                 'label' => false,
-                'placeholder' => '--- Type ---',
+                'mapped' => false,
+                'placeholder' => '--- Catégorie ---',
                 'attr' => [
                     'class' => 'form-control'
                 ]
+            ])        
+            ->add(child: 'type', type: ChoiceType::class, options: [
+                'label' => false,
+                'placeholder' => '--- Type ---',
+
             ])
             ->add(child: 'contenu', type: TextareaType::class, options: [
                 'label' => false,
@@ -35,7 +42,7 @@ class OperationTypeForm extends AbstractType
                 'attr' => [
                     'placeholder' => 'Votre contenu ici',
                     'autocomplete' => 'off',
-                    'rows' => 10,
+                    'rows' => 13,
                 ]
             ])
             ->add(child: 'montant', type: IntegerType::class, options: [
@@ -52,7 +59,7 @@ class OperationTypeForm extends AbstractType
                     'placeholder' => "Date et Heure",
                 ]
             ])
-            ->add(child: 'Envoyer', type: SubmitType::class)
+            //->add(child: 'Envoyer', type: SubmitType::class)
         ;
     }
 

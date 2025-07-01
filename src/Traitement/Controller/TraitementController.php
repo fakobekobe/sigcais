@@ -2,6 +2,7 @@
 
 namespace App\Traitement\Controller;
 
+use App\Traitement\Model\OperationTraitement;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -132,4 +133,28 @@ final class TraitementController
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->traitementActionSupprimer(mixe: $id);
     }
+
+    /**
+     * index est une méthode qui permet la gestion de l'affichage du template et de l'ajout d'un objet
+     * @param \Symfony\Component\HttpFoundation\Request $request
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @return Response est un tableau qui contient le contenu json ou null selon le cas et un formulaire.
+     */
+    public function select(Request $request, ServiceEntityRepository $objetRepo): Response
+    {
+        $id = $request->request->get(key: 'id');
+        
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initTraitement(repo: $objetRepo);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        /**
+         * @var OperationTraitement
+         */
+        $ob = $objetRepo->getTraitement();
+        return $ob->traitementActionSelect(mixe: $id);
+    }
+
+
 }

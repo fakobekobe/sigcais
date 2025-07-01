@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints AS Assert;
 
 #[ORM\Entity(repositoryClass: OperationRepository::class)]
+#[ORM\HasLifecycleCallbacks]
 class Operation
 {
     #[ORM\Id]
@@ -24,8 +25,8 @@ class Operation
     #[Assert\Positive]
     private ?int $montant = null;
 
-    #[ORM\Column]
-    private ?\DateTimeImmutable $dateEnre = null;
+    #[ORM\Column(options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private ?\DateTime $dateEnre = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
@@ -61,12 +62,12 @@ class Operation
         return $this;
     }
 
-    public function getDateEnre(): ?\DateTimeImmutable
+    public function getDateEnre(): ?\DateTime
     {
         return $this->dateEnre;
     }
 
-    public function setDateEnre(?\DateTimeImmutable $dateEnre): static
+    public function setDateEnre(?\DateTime $dateEnre): static
     {
         $this->dateEnre = $dateEnre;
 
@@ -83,5 +84,19 @@ class Operation
         $this->type = $type;
 
         return $this;
+    }
+
+    /**
+     * Cette méthode doit être public pour fonctionner
+     * Elle est appelée avant chaque enregistrement
+     */
+    #[ORM\PrePersist]
+    #[ORM\PreUpdate]
+    public function automatisationDesDates() : void
+    {
+        if($this->getDateEnre() === null)
+        {
+            $this->setDateEnre(dateEnre: new \DateTime());
+        }
     }
 }

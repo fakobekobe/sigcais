@@ -88,6 +88,8 @@ function initialiser() {
                 });
             }
             
+        }else if (element.nodeName.toLowerCase() == 'textarea') {
+            element.value = "";
         }
     });
 
@@ -116,6 +118,55 @@ function getId_disabled()
         }
     });
 
+}
+
+// initialisation du champ select
+function initialiser_select(select_principal, select_cible, URL)
+{
+    $('#'+ select_principal).on('change', function(e){
+        const PATH_URL = "/" + URL + "/select";
+        let form = new FormData();
+        form.append('id', $(this).val());
+
+        fetch(PATH_URL, {
+            method : 'POST',
+            body: form
+        })
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json))
+        ;
+
+        // Fonction de gestion du traitement du retour des données jsaon du fetch
+        function traitementJson(data) {
+
+            switch (data.code) {
+                case 'SUCCES':
+                    traitement_succes(data.html);
+                    break;
+
+                case 'ECHEC':
+                    traitement_echec(data.erreurs);
+                    break;
+            }
+        };
+
+        const traitement_succes = function (html) {
+            alert(html);
+            //$('#'+ select_cible).html(html);        
+        };
+
+        const traitement_echec = function (erreur) {
+        Swal.fire({
+                title: "Erreur de chargement !",
+                text: erreur,
+                icon: "warning",
+                showCancelButton: true,
+                cancelButtonColor: "#d33",
+                cancelButtonText: "OK",
+            })
+        };
+       
+    });
 }
 //---------------------------------------------------
 
@@ -480,6 +531,8 @@ function action_check(URL, NOM_CHAMP, TEXT_TITRE, NOM_TABLEAU = 'dataTable', NOM
                         options.forEach((o, i) => {
                             if (parseInt(o.value) == parseInt(valeur)) champ.selectedIndex = i;
                         });
+                    }else if (champ.nodeName.toLowerCase() == 'textarea') {
+                        champ.value = valeur;
                     }
                 }
             });
