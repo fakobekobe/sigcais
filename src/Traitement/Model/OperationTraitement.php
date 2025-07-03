@@ -6,7 +6,6 @@ use Symfony\Component\Form\FormInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Abstract\TraitementAbstract;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Symfony\Component\HttpFoundation\JsonResponse;
 
 final class OperationTraitement extends TraitementAbstract
 {
@@ -62,44 +61,6 @@ final class OperationTraitement extends TraitementAbstract
         $objet['contenu'] = $entity->getContenu();
         $objet['dateEnre'] = $entity->getDateEnre();
         return $objet;
-    }
-
-
-    // Définition de méthode ------------------
-
-    /**
-     * traitementActionSelect est une méthode qui
-     * traite l'action de la sélection d'un objet
-     * @param mixed $mixe est l'id de l'objet à selectionner
-     * @return JsonResponse
-     */
-    public function traitementActionSelect(mixed $mixe = null) : JsonResponse
-    {
-        $objet = $this->objetRepository->findOneBy(criteria: ['id' => $mixe]);
-        if($objet !== null)
-        {
-            return $this->traitementSelectSucces(objet: $objet);
-        }else{
-            return $this->traitementSelectEchec();
-        } 
-    }
-
-    protected function traitementSelectSucces(mixed $objet) : JsonResponse
-    {
-        $this->entityManager->remove(object: $objet);
-        $this->entityManager->flush();
-        return new JsonResponse(data: [
-            'code' => self::SUCCES,
-            'message' => "Votre données a bien été supprimée."
-        ]);
-    }
-
-    protected function traitementSelectEchec() : JsonResponse
-    {
-        return new JsonResponse(data: [
-            'code' => self::ECHEC,
-            'erreur' => "Aucune donnée trouvée."
-        ]);
     }
 
 }

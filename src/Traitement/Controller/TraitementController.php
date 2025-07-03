@@ -2,7 +2,7 @@
 
 namespace App\Traitement\Controller;
 
-use App\Traitement\Model\OperationTraitement;
+use App\Traitement\Abstract\TraitementAbstract;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -142,7 +142,10 @@ final class TraitementController
      */
     public function select(Request $request, ServiceEntityRepository $objetRepo): Response
     {
+        // On récupère les paramètres du formulaire envoyé depuis le js
         $id = $request->request->get(key: 'id');
+        $id = $id ?: 0;
+        $label = $request->request->get(key: 'label');        
         
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(repo: $objetRepo);
@@ -150,10 +153,10 @@ final class TraitementController
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         /**
-         * @var OperationTraitement
+         * @var TraitementAbstract
          */
         $ob = $objetRepo->getTraitement();
-        return $ob->traitementActionSelect(mixe: $id);
+        return $ob->traitementActionSelect(label: $label, mixe: $id);
     }
 
 

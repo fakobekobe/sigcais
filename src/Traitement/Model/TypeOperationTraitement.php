@@ -6,6 +6,7 @@ use Symfony\Component\Form\FormInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Abstract\TraitementAbstract;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 final class TypeOperationTraitement extends TraitementAbstract
 {
@@ -48,6 +49,57 @@ final class TypeOperationTraitement extends TraitementAbstract
         $objet['type'] = $entity->getType();
         $objet['categorie'] = $entity->getCategorie()->getId();
         return $objet;
+    }
+
+    // Définition de méthode ------------------
+
+    /**
+     * traitementActionSelect est une méthode qui
+     * traite l'action de la sélection d'un objet
+     * @param mixed $mixe est l'id de l'objet à selectionner
+     * @return JsonResponse
+     */
+    public function traitementActionSelect(string $label, mixed $mixe = null) : JsonResponse
+    {
+        $objet = $this->objetRepository->findByTypesIDCategorie(id_categorie: $mixe);
+        if(!empty($objet))
+        {
+            return $this->traitementSelectSucces(objet: $objet, label: $label);
+        }else{
+            return $this->traitementSelectEchec(label: $label);
+        } 
+    }
+
+    protected function traitementSelectSucces(mixed $objet, string $label) : JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => self::SUCCES,
+            'html' => $this->getOptionsSelect(objet: $objet,label: $label)
+        ]);
+    }
+
+    protected function traitementSelectEchec(string $label) : JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => self::ECHEC,
+            'erreur' => "<option value=\"\">--- ". $label ." ---</option>"
+        ]);
+    }
+
+    protected function getOptionsSelect(mixed $objet, string $label, ?int $index = null) : string
+    {
+        $options = "<option value=\"\">--- ". $label ." ---</option>";
+        $selected = "";
+        foreach($objet as $o)
+        {
+            $selected = "";
+            if($index) if($index == $o['id']) $selected = "selected";
+            $value = ucfirst(string: $o['libelle']);
+            $options .= "<option value=\"{$o['id']}\" $selected>$value</option>";
+            
+        } 
+
+        return $options;
     }
 
 }

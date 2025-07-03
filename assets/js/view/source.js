@@ -121,12 +121,13 @@ function getId_disabled()
 }
 
 // initialisation du champ select
-function initialiser_select(select_principal, select_cible, URL)
+function initialiser_select(select_principal, select_cible, URL, LABEL)
 {
     $('#'+ select_principal).on('change', function(e){
         const PATH_URL = "/" + URL + "/select";
         let form = new FormData();
         form.append('id', $(this).val());
+        form.append('label', LABEL);
 
         fetch(PATH_URL, {
             method : 'POST',
@@ -145,26 +146,19 @@ function initialiser_select(select_principal, select_cible, URL)
                     break;
 
                 case 'ECHEC':
-                    traitement_echec(data.erreurs);
+                    traitement_echec(data.erreur);
                     break;
             }
         };
 
         const traitement_succes = function (html) {
-            alert(html);
-            //$('#'+ select_cible).html(html);        
+            $('#'+ select_cible).html(html);        
         };
 
         const traitement_echec = function (erreur) {
-        Swal.fire({
-                title: "Erreur de chargement !",
-                text: erreur,
-                icon: "warning",
-                showCancelButton: true,
-                cancelButtonColor: "#d33",
-                cancelButtonText: "OK",
-            })
+            $('#'+ select_cible).html(erreur);
         };
+        
        
     });
 }

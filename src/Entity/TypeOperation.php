@@ -4,7 +4,7 @@ namespace App\Entity;
 
 use App\Repository\TypeOperationRepository;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Validator\Constraints AS Assert;
+use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: TypeOperationRepository::class)]
@@ -20,7 +20,7 @@ class TypeOperation
     #[Assert\NotBlank]
     private ?string $type = null;
 
-    #[ORM\ManyToOne]
+    #[ORM\ManyToOne(inversedBy: 'types')]
     #[ORM\JoinColumn(nullable: false)]
     private ?CategorieOperation $categorie = null;
 

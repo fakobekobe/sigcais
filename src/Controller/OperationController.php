@@ -104,15 +104,4 @@ final class OperationController extends AbstractController
         );
     }
 
-    #[Route(path: "/select", name: self::PREFIX_NAME . "_select", methods: ["POST"])]
-    public function select(Request $request): Response
-    {
-        /**
-         * Cette méthode du controller permet la suppression d'un objet
-         */
-        return $this->controller->select(
-            request: $request,
-            objetRepo: $this->objetRepository
-        );
-    }
 }

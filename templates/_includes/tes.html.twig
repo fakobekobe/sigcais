@@ -42,3 +42,15 @@ return new JsonResponse(data:[
             'code' => 'SUCCES',
             'html' => $id
         ]);
+
+
+Swal.fire({
+                title: "Erreur de chargement !",
+                text: erreur,
+                icon: "warning",
+                showCancelButton: true,
+                showConfirmButton: false,
+                cancelButtonColor: "#d33",
+                cancelButtonText: "OK",
+            });
+        

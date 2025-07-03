@@ -103,4 +103,16 @@ final class TypeOperationController extends AbstractController
             id: $id,
         );
     }
+
+        #[Route(path: "/select", name: self::PREFIX_NAME . "_select", methods: ["GET","POST"])]
+    public function select(Request $request): Response
+    {
+        /**
+         * Cette méthode du controller permet la sélection des options d'un select
+         */
+        return $this->controller->select(
+            request: $request,
+            objetRepo: $this->objetRepository
+        );
+    }
 }

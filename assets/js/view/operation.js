@@ -2,6 +2,8 @@
 let P_URL = 'operation'; // A modifier *******
 let NOM_FORM = "operation_type_form_"; // A modifier *******
 let texteTitre = "Ajouter une opération"; // A modifier *******
+const URL_SELECT = "type-operation";
+const PLACEHOLDER = "Type";
 
 // Appel des fonctions d'action-------------
 
@@ -24,5 +26,5 @@ fermer_formulaire();
 close_formulaire();
 
 // On initialise le contenu du champ select
-initialiser_select("operation_type_form_categorie", "operation_type_form_type", P_URL)
+initialiser_select("operation_type_form_categorie", "operation_type_form_type", URL_SELECT, PLACEHOLDER)
 
