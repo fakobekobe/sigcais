@@ -35,6 +35,20 @@ final class OperationController extends AbstractController
     #[Route(path: '', name: self::PREFIX_NAME , methods:["GET", "POST"])]
     public function index(Request $request): Response
     {   
+        // Gestion du cas du cham select ----------------------
+        $type = null; // La variable contenu l'objet TypeOperation
+        if($request->isMethod(method: 'POST'))
+        {
+            // On initialise le type avec un de type TypeOperation
+            $id_type = (int)(($request->request->all())['operation_type_form']['type']);
+            $type = $this->objetRepository->findOneByIDType(id: $id_type);
+            $type = [
+                'libelle' => 'type',
+                'objet' => $type
+            ];
+        }       
+        //-----------------------------------------------------------------
+
         /**
          * Cette fonction index du controller permet l'affichage du template et l'ajout d'un nouvelle objet
          */
@@ -42,7 +56,8 @@ final class OperationController extends AbstractController
             request: $request, 
             objetRepo: $this->objetRepository, 
             em: $this->em,  
-            formType: OperationTypeForm::class // A modifier *******
+            formType: OperationTypeForm::class, // A modifier *******
+            mixe: $type // A modifier *******
         );
 
         if($contenu['reponse'] instanceof Response)

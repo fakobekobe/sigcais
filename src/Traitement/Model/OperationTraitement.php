@@ -6,6 +6,8 @@ use Symfony\Component\Form\FormInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Abstract\TraitementAbstract;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Entity\TypeOperation;
 
 final class OperationTraitement extends TraitementAbstract
 {
@@ -61,6 +63,17 @@ final class OperationTraitement extends TraitementAbstract
         $objet['contenu'] = $entity->getContenu();
         $objet['dateEnre'] = $entity->getDateEnre();
         return $objet;
+    }
+
+    public function traitementAjouterSucces(mixed $objet): JsonResponse
+    {
+        $data = $this->form->getData();
+        $data->setType(type: $objet);
+        $this->entityManager->persist(object: $data);
+        $this->entityManager->flush();
+        return new JsonResponse(data: [
+            'code' => self::SUCCES,
+        ]);
     }
 
 }

@@ -3,13 +3,13 @@
 namespace App\Repository;
 
 use App\Entity\Operation;
+use App\Entity\TypeOperation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Traitement\Model\OperationTraitement;
 use Symfony\Component\Form\FormInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Trait\TraitementTrait;
-use App\Repository\TypeOperationRepository;
 
 /**
  * @extends ServiceEntityRepository<Operation>
@@ -37,6 +37,11 @@ class OperationRepository extends ServiceEntityRepository
     {
         $objetT = new OperationTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);
         $this->setTraitement(traitement: $objetT);
+    }
+
+    public function findOneByIDType(int $id) : ?TypeOperation
+    {
+        return $this->typeRepo->findOneBy(criteria: ['id' => $id]);
     }
 
 }

@@ -8,7 +8,7 @@ interface TraitementInterface
 {
     public const SUCCES = "SUCCES";
     public const ECHEC = "ECHEC";
-    public function traitementActionAjouter(mixed $mixe = null) : JsonResponse;
+    public function traitementActionAjouter(mixed $mixe = null, mixed $objet = null) : JsonResponse;
     public function traitementActionModifier(mixed $mixe = null) : JsonResponse;
     public function traitementActionSupprimer(mixed $mixe = null) : JsonResponse;
     public function traitementActionLister(mixed $mixe = null) : JsonResponse;

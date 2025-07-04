@@ -2,7 +2,6 @@
 
 namespace App\Traitement\Abstract;
 
-use App\Entity\Classe;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
@@ -26,17 +25,17 @@ abstract class TraitementAbstract implements TraitementInterface
      * @param mixed $mixe est un booléen qui indique si le formulaire est valide
      * @return JsonResponse
      */
-    public function traitementActionAjouter(mixed $mixe = null) : JsonResponse
+    public function traitementActionAjouter(mixed $mixe = null, mixed $objet = null) : JsonResponse
     {
         if($mixe)
         {
-            return $this->traitementAjouterSucces();
+            return $this->traitementAjouterSucces(objet: $objet);
         }else{
             return $this->traitementAjouterEchec();
         }
     }
 
-    public function traitementAjouterSucces(): JsonResponse
+    public function traitementAjouterSucces(mixed $objet): JsonResponse
     {
         $objet = $this->form->getData();
         $this->entityManager->persist(object: $objet);

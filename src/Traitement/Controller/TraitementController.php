@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
+use App\Traitement\Utilitaire\Utilitaire;
 
 final class TraitementController
 {
@@ -30,25 +31,40 @@ final class TraitementController
         ServiceEntityRepository $objetRepo,
         EntityManagerInterface $em,
         string $formType, 
-        string $nomFormulaire = "form_type" ): array
+        string $nomFormulaire = "form_type",
+        mixed $mixe = null): array
     {
         $retour = [];
         $objet = $objetRepo->new();
         $form = $this->formFactory->create(type: $formType, data: $objet, options: [
-            'attr' => ['id' => $nomFormulaire]
+            'attr' => ['id' => $nomFormulaire, 'novalidate' => true]
         ]);
 
         $form->handleRequest(request: $request);
         $retour['form'] = $form;
 
         if($form->isSubmitted()) 
-        {            
+        {  
+            // La variable de vérification de la validation du formulaire
+            $is_valide = $form->isValid();
+
+            //Gestion du cas du select lorsque la variable $mixe existe ----------------------  
+            if($mixe)
+            {
+                $erreur = Utilitaire::getErreur(form: $form);
+                if(count(value: $erreur) <= 1 && $erreur[$mixe['libelle']] && $mixe['objet'])
+                {                  
+                    $is_valide = true;
+                }                
+            }             
+            //--------------------------------------------------------------------------------
+
             // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
             $objetRepo->initTraitement(formInterface: $form, entityManager: $em);
 
             // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
             // Ensuite on appelle la méthode appropriée pour traiter l'action
-            $retour['reponse'] = ($objetRepo->getTraitement())->traitementActionAjouter(mixe: $form->isValid());
+            $retour['reponse'] = ($objetRepo->getTraitement())->traitementActionAjouter(mixe: $is_valide, objet: $mixe['objet']);
             return $retour ;    
         }else{
             $retour['reponse'] = null;

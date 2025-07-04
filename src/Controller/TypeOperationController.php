@@ -104,7 +104,7 @@ final class TypeOperationController extends AbstractController
         );
     }
 
-        #[Route(path: "/select", name: self::PREFIX_NAME . "_select", methods: ["GET","POST"])]
+    #[Route(path: "/select", name: self::PREFIX_NAME . "_select", methods: ["POST"])]
     public function select(Request $request): Response
     {
         /**
