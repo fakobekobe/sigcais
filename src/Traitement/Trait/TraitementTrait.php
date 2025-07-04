@@ -2,6 +2,7 @@
 
 namespace App\Traitement\Trait;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Traitement\Utilitaire\Utilitaire;
 trait TraitementTrait
 {
     // Traitement de l'action Select ------------------
@@ -28,7 +29,7 @@ trait TraitementTrait
     {
         return new JsonResponse(data: [
             'code' => self::SUCCES,
-            'html' => $this->getOptionsSelect(objet: $objet,label: $label)
+            'html' => Utilitaire::getOptionsSelect(objet: $objet, label: $label)
         ]);
     }
 
@@ -40,19 +41,4 @@ trait TraitementTrait
         ]);
     }
 
-    protected function getOptionsSelect(mixed $objet, string $label, ?int $index = null) : string
-    {
-        $options = "<option value=\"\">--- ". $label ." ---</option>";
-        $selected = "";
-        foreach($objet as $o)
-        {
-            $selected = "";
-            if($index) if($index == $o['id']) $selected = "selected";
-            $value = ucfirst(string: $o['libelle']);
-            $options .= "<option value=\"{$o['id']}\" $selected>$value</option>";
-            
-        } 
-
-        return $options;
-    }
 }

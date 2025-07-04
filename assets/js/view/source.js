@@ -30,7 +30,6 @@ function suppressionErreurs() {
 // BTN fermer le formulaire
 function fermer_formulaire() {
     let btn = $('#annulerajouter');
-
     btn.on('click', function (e) {
         // On initialise le formulaire
         initialiser();
@@ -464,7 +463,7 @@ function action_supprimer(URL, NOM_TABLEAU = 'dataTable') {
 }
 
 // Action check
-function action_check(URL, NOM_CHAMP, TEXT_TITRE, NOM_TABLEAU = 'dataTable', NOM_TITRE = 'ajouterBackdropLabel') {
+function action_check(URL, NOM_CHAMP, TEXT_TITRE, FONCTION_SUCCES = null, NOM_TABLEAU = 'dataTable', NOM_TITRE = 'ajouterBackdropLabel') {
     // Les variables globales
     const NOM_BTN = 'ajouter';
     let table = $('#' + NOM_TABLEAU);
@@ -498,7 +497,7 @@ function action_check(URL, NOM_CHAMP, TEXT_TITRE, NOM_TABLEAU = 'dataTable', NOM
         const traitementJson = function (data) {
             switch (data.code) {
                 case 'SUCCES':
-                    traitement_succes(data.objet);
+                    FONCTION_SUCCES(data.objet, NOM_CHAMP);
                     break;
 
                 case 'ECHEC':
@@ -507,7 +506,8 @@ function action_check(URL, NOM_CHAMP, TEXT_TITRE, NOM_TABLEAU = 'dataTable', NOM
             }
         };
 
-        const traitement_succes = function (objet) {
+                // Définition des fonctions
+        const traitement_succes = function (objet, id_nom_champ) {
             // On sauvegarde l'id dans la variable globale pour la modification
             id_modifier = objet.id;
             let champ = null;
@@ -515,12 +515,11 @@ function action_check(URL, NOM_CHAMP, TEXT_TITRE, NOM_TABLEAU = 'dataTable', NOM
             // On initialise les champs avec la données
             $.each(objet, function (label, valeur) {
                 if (label != 'id') {
-                    champ = document.getElementById(NOM_CHAMP + label);
+                    champ = document.getElementById(id_nom_champ + label);
                     if (champ.nodeName.toLowerCase() == 'input') {
                         champ.value = valeur;
                     } else if (champ.nodeName.toLowerCase() == 'select') {
                         // Selection de select
-                        //let select = document.querySelector('#' + NOM_CHAMP + label);
                         let options = Array.from(champ.options);
                         options.forEach((o, i) => {
                             if (parseInt(o.value) == parseInt(valeur)) champ.selectedIndex = i;
@@ -532,7 +531,6 @@ function action_check(URL, NOM_CHAMP, TEXT_TITRE, NOM_TABLEAU = 'dataTable', NOM
             });
         };
 
-
         const traitement_echec = function (message) {
             Swal.fire({
                 title: "Traitement !",
@@ -542,6 +540,8 @@ function action_check(URL, NOM_CHAMP, TEXT_TITRE, NOM_TABLEAU = 'dataTable', NOM
             });
         };
 
+        // Condition de récupération de la fonction de succes par défaut
+        FONCTION_SUCCES = FONCTION_SUCCES ? FONCTION_SUCCES : traitement_succes;
     });
 }
 

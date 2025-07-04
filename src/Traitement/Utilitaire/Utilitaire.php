@@ -26,4 +26,27 @@ abstract class Utilitaire
         return $erreurs;
     }
 
+    /**
+     * getOptionsSelect permet la création des options d'un select
+     * @param mixed $objet La liste des objets qui devrons faire l'objet des options
+     * @param string $label Le nom de la propriété manipulé
+     * @param mixed $index L'ID de l'option sélectionnée
+     * @return string La liste des options
+     */
+    public static function getOptionsSelect(mixed $objet, string $label, ?int $index = null) : string
+    {
+        $options = "<option value=\"\">--- ". $label ." ---</option>";
+        $selected = "";
+        foreach($objet as $o)
+        {
+            $selected = "";
+            if($index) if($index == $o['id']) $selected = "selected";
+            $value = ucfirst(string: $o['libelle']);
+            $options .= "<option value=\"{$o['id']}\" $selected>$value</option>";
+            
+        } 
+
+        return $options;
+    }
+
 }

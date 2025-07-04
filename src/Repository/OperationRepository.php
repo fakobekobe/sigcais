@@ -44,4 +44,9 @@ class OperationRepository extends ServiceEntityRepository
         return $this->typeRepo->findOneBy(criteria: ['id' => $id]);
     }
 
+    public function listeCategories(int $id_categorie) : array
+    {
+        return $this->typeRepo->findByTypesIDCategorie(id_categorie: $id_categorie);
+    }
+
 }

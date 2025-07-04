@@ -37,7 +37,7 @@ final class TraitementController
         $retour = [];
         $objet = $objetRepo->new();
         $form = $this->formFactory->create(type: $formType, data: $objet, options: [
-            'attr' => ['id' => $nomFormulaire, 'novalidate' => true]
+            'attr' => ['id' => $nomFormulaire]
         ]);
 
         $form->handleRequest(request: $request);
@@ -47,6 +47,7 @@ final class TraitementController
         {  
             // La variable de vérification de la validation du formulaire
             $is_valide = $form->isValid();
+            $objet = null;
 
             //Gestion du cas du select lorsque la variable $mixe existe ----------------------  
             if($mixe)
@@ -55,6 +56,7 @@ final class TraitementController
                 if(count(value: $erreur) <= 1 && $erreur[$mixe['libelle']] && $mixe['objet'])
                 {                  
                     $is_valide = true;
+                    $objet = $mixe['objet'];
                 }                
             }             
             //--------------------------------------------------------------------------------
@@ -64,7 +66,7 @@ final class TraitementController
 
             // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
             // Ensuite on appelle la méthode appropriée pour traiter l'action
-            $retour['reponse'] = ($objetRepo->getTraitement())->traitementActionAjouter(mixe: $is_valide, objet: $mixe['objet']);
+            $retour['reponse'] = ($objetRepo->getTraitement())->traitementActionAjouter(mixe: $is_valide, objet: $objet);
             return $retour ;    
         }else{
             $retour['reponse'] = null;

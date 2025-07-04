@@ -86,6 +86,11 @@ class Operation
         return $this;
     }
 
+    public function getDateHTML() : string
+    {
+        return ($this->getDateEnre())->format(format: "Y-m-d\\TH:i");
+    }
+
     /**
      * Cette méthode doit être public pour fonctionner
      * Elle est appelée avant chaque enregistrement

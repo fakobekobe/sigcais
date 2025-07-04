@@ -35,7 +35,7 @@ final class OperationController extends AbstractController
     #[Route(path: '', name: self::PREFIX_NAME , methods:["GET", "POST"])]
     public function index(Request $request): Response
     {   
-        // Gestion du cas du cham select ----------------------
+        // Gestion du cas du champ select ----------------------
         $type = null; // La variable contenu l'objet TypeOperation
         if($request->isMethod(method: 'POST'))
         {

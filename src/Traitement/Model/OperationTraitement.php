@@ -8,6 +8,7 @@ use App\Traitement\Abstract\TraitementAbstract;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use App\Entity\TypeOperation;
+use App\Traitement\Utilitaire\Utilitaire;
 
 final class OperationTraitement extends TraitementAbstract
 {
@@ -58,10 +59,12 @@ final class OperationTraitement extends TraitementAbstract
     protected function getObjet(mixed $entity): array
     {
         $objet['id'] = $entity->getId();
-        $objet['type'] = $entity->getType()->getId();
+        $objet['categorie'] = $entity->getType()->getCategorie()->getId();
         $objet['montant'] = $entity->getMontant();
         $objet['contenu'] = $entity->getContenu();
-        $objet['dateEnre'] = $entity->getDateEnre();
+        $objet['dateEnre'] = $entity->getDateHTML();
+        $liste = $this->objetRepository->listeCategories(id_categorie: $objet['categorie']);
+        $objet['type'] = $liste ? $objet['type'] = Utilitaire::getOptionsSelect(objet:$liste, label: 'Type', index: $entity->getType()->getId()) : "<option value=\"\">--- Type ---</option>";
         return $objet;
     }
 
