@@ -64,7 +64,7 @@ final class OperationTraitement extends TraitementAbstract
         $objet['contenu'] = $entity->getContenu();
         $objet['dateEnre'] = $entity->getDateHTML();
         $liste = $this->objetRepository->listeCategories(id_categorie: $objet['categorie']);
-        $objet['type'] = $liste ? $objet['type'] = Utilitaire::getOptionsSelect(objet:$liste, label: 'Type', index: $entity->getType()->getId()) : "<option value=\"\">--- Type ---</option>";
+        $objet['type'] = $liste ? Utilitaire::getOptionsSelect(objet:$liste, label: 'Type', index: $entity->getType()->getId()) : "<option value=\"\">--- Type ---</option>";
         return $objet;
     }
 

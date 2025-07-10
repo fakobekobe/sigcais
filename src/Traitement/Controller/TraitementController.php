@@ -27,13 +27,13 @@ final class TraitementController
      * @return array est un tableau qui contient le contenu json ou null selon le cas et un formulaire.
      */
     public function index(
-        Request $request, 
+        Request $request,
         ServiceEntityRepository $objetRepo,
         EntityManagerInterface $em,
-        string $formType, 
+        string $formType,
         string $nomFormulaire = "form_type",
-        mixed $mixe = null): array
-    {
+        mixed $mixe = null
+    ): array {
         $retour = [];
         $objet = $objetRepo->new();
         $form = $this->formFactory->create(type: $formType, data: $objet, options: [
@@ -43,22 +43,19 @@ final class TraitementController
         $form->handleRequest(request: $request);
         $retour['form'] = $form;
 
-        if($form->isSubmitted()) 
-        {  
+        if ($form->isSubmitted()) {
             // La variable de vérification de la validation du formulaire
             $is_valide = $form->isValid();
             $objet = null;
 
             //Gestion du cas du select lorsque la variable $mixe existe ----------------------  
-            if($mixe)
-            {
+            if ($mixe) {
                 $erreur = Utilitaire::getErreur(form: $form);
-                if(count(value: $erreur) <= 1 && $erreur[$mixe['libelle']] && $mixe['objet'])
-                {                  
+                if (count(value: $erreur) <= 1 && $erreur[$mixe['libelle']] && $mixe['objet']) {
                     $is_valide = true;
                     $objet = $mixe['objet'];
-                }                
-            }             
+                }
+            }
             //--------------------------------------------------------------------------------
 
             // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
@@ -67,8 +64,8 @@ final class TraitementController
             // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
             // Ensuite on appelle la méthode appropriée pour traiter l'action
             $retour['reponse'] = ($objetRepo->getTraitement())->traitementActionAjouter(mixe: $is_valide, objet: $objet);
-            return $retour ;    
-        }else{
+            return $retour;
+        } else {
             $retour['reponse'] = null;
             return $retour;
         }
@@ -85,11 +82,11 @@ final class TraitementController
         $objetRepo->initTraitement();
 
         // On récupère la liste des objets
-        $liste = $objetRepo->findBy(criteria: [], orderBy:['id' => "DESC"]);
+        $liste = $objetRepo->findBy(criteria: [], orderBy: ['id' => "DESC"]);
 
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
-        return ($objetRepo->getTraitement())->traitementActionLister(mixe: $liste);          
+        return ($objetRepo->getTraitement())->traitementActionLister(mixe: $liste);
     }
 
     /**
@@ -98,14 +95,14 @@ final class TraitementController
      * @param int $id
      * @return \Symfony\Component\HttpFoundation\Response Un objet contenu les champs du formulaire
      */
-    public function check(ServiceEntityRepository $objetRepo, int $id) : Response
+    public function check(ServiceEntityRepository $objetRepo, int $id): Response
     {
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(repo: $objetRepo);
 
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
-        return ($objetRepo->getTraitement())->traitementActionCheck(mixe: $id); 
+        return ($objetRepo->getTraitement())->traitementActionCheck(mixe: $id);
     }
 
     /**
@@ -118,21 +115,38 @@ final class TraitementController
      * @param string $nomFormulaire
      * @return \Symfony\Component\HttpFoundation\Response Le code SUCCES ou ECHEC
      */
-    public function modifier(ServiceEntityRepository $objetRepo, EntityManagerInterface $em, Request $request, int $id, string $formType, string $nomFormulaire = "form_type") : Response
-    {
+    public function modifier(
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+        Request $request,
+        int $id,
+        string $formType,
+        string $nomFormulaire = "form_type",
+        mixed $mixe = null
+    ): Response {
         $objet = $objetRepo->findOneBy(criteria: ['id' => $id]);
         $form = $this->formFactory->create(type: $formType, data: $objet, options: [
             'attr' => ['id' => $nomFormulaire]
         ]);
 
         $form->handleRequest(request: $request);
+        $is_select = false;
+        //Gestion du cas du select lorsque la variable $mixe existe ----------------------  
+        if ($mixe) {
+            $erreur = Utilitaire::getErreur(form: $form);
+            if (count(value: $erreur) <= 1 && $erreur[$mixe['libelle']] && $mixe['objet']) {
+                $objet->setType(type: $mixe['objet']);
+                $is_select = true;
+            }
+        }
+        //--------------------------------------------------------------------------------
 
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(formInterface: $form, entityManager: $em);
 
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
-        return ($objetRepo->getTraitement())->traitementActionModifier(mixe: $objet);        
+        return ($objetRepo->getTraitement())->traitementActionModifier(mixe: $objet, select: $is_select);
     }
 
     /**
@@ -146,7 +160,7 @@ final class TraitementController
     {
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);
-        
+
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->traitementActionSupprimer(mixe: $id);
@@ -163,8 +177,8 @@ final class TraitementController
         // On récupère les paramètres du formulaire envoyé depuis le js
         $id = $request->request->get(key: 'id');
         $id = $id ?: 0;
-        $label = $request->request->get(key: 'label');        
-        
+        $label = $request->request->get(key: 'label');
+
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(repo: $objetRepo);
 

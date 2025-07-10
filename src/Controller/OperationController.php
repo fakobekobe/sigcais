@@ -14,6 +14,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormFactoryInterface;
 
+
 #[Route(path: '/operation')]
 final class OperationController extends AbstractController
 {
@@ -36,17 +37,7 @@ final class OperationController extends AbstractController
     public function index(Request $request): Response
     {   
         // Gestion du cas du champ select ----------------------
-        $type = null; // La variable contenu l'objet TypeOperation
-        if($request->isMethod(method: 'POST'))
-        {
-            // On initialise le type avec un de type TypeOperation
-            $id_type = (int)(($request->request->all())['operation_type_form']['type']);
-            $type = $this->objetRepository->findOneByIDType(id: $id_type);
-            $type = [
-                'libelle' => 'type',
-                'objet' => $type
-            ];
-        }       
+        $type = $this->getObjetType(request: $request, repo: $this->objetRepository);       
         //-----------------------------------------------------------------
 
         /**
@@ -94,6 +85,9 @@ final class OperationController extends AbstractController
     #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
     public function modifier(Request $request, int $id) : Response
     {
+        // Gestion du cas du champ select ----------------------
+        $type = $this->getObjetType(request: $request, repo: $this->objetRepository);       
+        //-----------------------------------------------------------------
         /**
          * Cette méthode modifier du controller permet la modification du formulaire
          */
@@ -102,7 +96,8 @@ final class OperationController extends AbstractController
             em: $this->em,  
             request: $request, 
             id: $id,
-            formType: OperationTypeForm::class // A modifier *******
+            formType: OperationTypeForm::class, // A modifier *******
+            mixe: $type
         );       
     }
 
@@ -117,6 +112,29 @@ final class OperationController extends AbstractController
             em: $this->em,  
             id: $id,
         );
+    }
+
+    /**
+     * Fonction Interne permettant la création du tableau de gestion du select
+     */
+    private function getObjetType(Request $request, ServiceEntityRepository $repo): ?array
+    {
+        $type = null; // La variable contenu l'objet TypeOperation
+        if($request->isMethod(method: 'POST'))
+        {
+            // On initialise le type avec un de type TypeOperation
+            $id_type = (int)(($request->request->all())['operation_type_form']['type']);            
+            $type = $repo->findOneByIDType(id: $id_type);
+            if($type)
+            {
+                $type = [
+                'libelle' => 'type',
+                'objet' => $type
+                ];
+            }
+            
+        } 
+        return $type;
     }
 
 }

@@ -34,7 +34,7 @@ class FraisScolaireTypeForm extends AbstractType
                 'class' => Classe::class,
                 'choice_label' => 'classe',
                 'label' => false,
-                'placeholder' => 'Classe',
+                'placeholder' => '--- Classe ---',
                 'attr' => [
                     'class' => 'form-control'
                 ],

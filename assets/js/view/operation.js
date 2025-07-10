@@ -36,6 +36,19 @@ let check_select = function (objet, id_nom_champ) {
     });
 };
 
+// Fonction de sauvegarde de la date d'enregistrement
+function getDateEnre()
+{
+    if(dateEnre)
+    {
+        let date = $('#operation_type_form_dateEnre');
+        date.val(dateEnre);
+    }else{  
+        let date = $('#operation_type_form_dateEnre');      
+        dateEnre = date.val();
+    }
+}
+
 
 // Appel des fonctions d'action-------------
 

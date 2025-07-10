@@ -93,19 +93,25 @@ abstract class TraitementAbstract implements TraitementInterface
      * @param mixed $mixe est un objet annéescolaire ou null
      * @return JsonResponse
      */
-    public function traitementActionModifier(mixed $mixe = null) : JsonResponse
+    public function traitementActionModifier(mixed $mixe = null, bool $select = false) : JsonResponse
     {
         if($this->form->isSubmitted()) 
         {            
             if($mixe)
             {
-                $erreurs = Utilitaire::getErreur(form: $this->form);
-                if(!count(value: $erreurs))
+                if($select)
                 {
                     return $this->traitementModifierSucces();
                 }else{
-                    return $this->traitementModifierEchec();
+                    $erreurs = Utilitaire::getErreur(form: $this->form);
+                    if(!count(value: $erreurs))
+                    {
+                        return $this->traitementModifierSucces();
+                    }else{
+                        return $this->traitementModifierEchec();
+                    }
                 }
+                
 
             }  else{
                 return $this->traitementModifierEchec();

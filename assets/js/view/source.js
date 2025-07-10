@@ -2,6 +2,8 @@
 let texteBtn = '<i class="typcn typcn-plus"></i> Ajouter';
 let id_modifier = 0;
 let id_disabled = "";
+let dateEnre = "";
+
 //--------------------------------------------------
 
 
@@ -92,8 +94,11 @@ function initialiser() {
         }
     });
 
-    // In initialise la variable pour la modification (On annulle la modification)
+    // On initialise la variable pour la modification (On annulle la modification)
     id_modifier = 0;
+
+    // Appel de la fonction pour initialiser la date
+    getDateEnre();
 }
 
 // Fonction de sauvegarde de l'id_desabled
@@ -117,6 +122,12 @@ function getId_disabled()
         }
     });
 
+}
+
+// Fonction de sauvegarde de la date d'enregistrement
+function getDateEnre()
+{
+    // Cette fonction est rédéfinie dans le js qui contient une date
 }
 
 // initialisation du champ select
@@ -286,6 +297,14 @@ function action_liste(URL, NOM_TABLEAU = 'dataTable') {
         .then(json => traitementJson(json));
 
     const traitementJson = function (data) {
+        if(!id_disabled)
+        {
+            getId_disabled();
+        }
+
+        // Appel de la fonction d'enregistrement de la date
+        getDateEnre();
+
         switch (data.code) {
             case 'SUCCES':
                 traitement_succes(data.html);
@@ -298,10 +317,6 @@ function action_liste(URL, NOM_TABLEAU = 'dataTable') {
     };
 
     const traitement_succes = function (html) {
-        if(!id_disabled)
-        {
-            getId_disabled();
-        }
         tableau_data(table, html);
     };
 
