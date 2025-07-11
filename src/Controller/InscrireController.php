@@ -88,7 +88,8 @@ final class InscrireController extends AbstractController
             em: $this->em,  
             request: $request, 
             id: $id,
-            formType: InscrireTypeForm::class // A modifier *******
+            formType: InscrireTypeForm::class, // A modifier *******
+            nomFormulaire: 'form_type_inscrire'
         );       
     }
 

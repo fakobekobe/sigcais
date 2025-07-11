@@ -108,28 +108,26 @@ abstract class TraitementAbstract implements TraitementInterface
                     {
                         return $this->traitementModifierSucces();
                     }else{
-                        return $this->traitementModifierEchec();
+                        return $this->traitementModifierEchec(erreurs: Utilitaire::getErreur(form: $this->form));
                     }
-                }
-                
+                }                
 
             }  else{
-                return $this->traitementModifierEchec();
+                return $this->traitementModifierEchec(erreurs: Utilitaire::getErreur(form: $this->form));
             }    
         }else{
-            return $this->traitementModifierEchec();
+            return $this->traitementModifierEchec(erreurs: Utilitaire::getErreur(form: $this->form));
         }
     }
 
-    public function traitementModifierSucces(): JsonResponse
+    public function traitementModifierSucces(mixed $objet = null): JsonResponse
     {
         $this->entityManager->flush();
         return new JsonResponse(data: ['code' => self::SUCCES]);
     }
 
-    public function traitementModifierEchec(): JsonResponse
+    public function traitementModifierEchec(array $erreurs): JsonResponse
     {
-        $erreurs = Utilitaire::getErreur(form: $this->form);
         return new JsonResponse(data: [
             'code' => self::ECHEC,
             'erreurs' => $erreurs,
@@ -247,7 +245,7 @@ HTML;
     }
 
     /**
-     * getObjet définie les propriétés de l'objet qui sont pris en compte dans le js
+     * getObjet définie les propriétés de l'objet dans l'Action Check qui sont pris en compte dans le js
      * @param mixed $entity Est l'objet à manipuler
      * @return array Le tableau des propriétés de l'objet
      */

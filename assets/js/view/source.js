@@ -115,9 +115,7 @@ function getId_disabled()
                 let options = Array.from(element.options);
                 options.forEach((o, i) => {
                     if (o.getAttribute('selected')) id_disabled = o.value;
-                });
-                // Selection de select
-                
+                });                
             }
         }
     });
@@ -125,6 +123,7 @@ function getId_disabled()
 }
 
 // Fonction de sauvegarde de la date d'enregistrement
+// Cette fonction est redéfinie dans le js correspondant
 function getDateEnre()
 {
     // Cette fonction est rédéfinie dans le js qui contient une date
@@ -179,7 +178,7 @@ function initialiser_select(select_principal, select_cible, URL, LABEL)
 // LES FONCTIONS D'ACTIONS --------------------------
 
 // Action ajouter
-function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type') {
+function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type', NOM_TABLEAU = 'dataTable') {
     // Les variables globales
     const NOM_BTN_AJOUTER = 'ajouter';
     const NOM_BTN_ANNULER = 'annulerajouter';
@@ -234,7 +233,7 @@ function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type') 
 
         let form = $('#' + NOM_FORMULAIRE);
         let title = 'Enregistrement !';
-        let text = 'Votre enregistrement a été effectué avec succès.';
+        let text = 'Votre enregistrement a été effec tué avec succès.';
 
         // On modifie le titre et le texte lorsque c'est une modification
         if (id_modifier) {
@@ -253,7 +252,7 @@ function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type') 
         });
 
         // On charge les nouvelles données avec la fonction de l'action liste
-        action_liste(URL_LISTE);
+        action_liste(URL_LISTE, NOM_TABLEAU);
     };
 
     const traitement_echec = function (erreurs) {

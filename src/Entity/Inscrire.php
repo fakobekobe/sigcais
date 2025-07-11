@@ -95,7 +95,7 @@ class Inscrire
 
     public function getDateAffichage() : string
     {
-        return ($this->getDateInscription())->format(format: "d/m/Y à H:i");
+        return ($this->getDateInscription())->format(format: "d/m/Y H:i");
     }
 
     /**
