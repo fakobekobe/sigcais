@@ -23,6 +23,7 @@ abstract class TraitementAbstract implements TraitementInterface
      * traitementActionAjouter est une méthode héritée de TraitementInterface
      * Elle traite l'action d'ajout d'un objet
      * @param mixed $mixe est un booléen qui indique si le formulaire est valide
+     * @param mixed $objet est l'objet à gérer en cas de champ select
      * @return JsonResponse
      */
     public function traitementActionAjouter(mixed $mixe = null, mixed $objet = null) : JsonResponse
@@ -31,7 +32,7 @@ abstract class TraitementAbstract implements TraitementInterface
         {
             return $this->traitementAjouterSucces(objet: $objet);
         }else{
-            return $this->traitementAjouterEchec();
+            return $this->traitementAjouterEchec(erreurs : Utilitaire::getErreur(form: $this->form));
         }
     }
 
@@ -45,9 +46,8 @@ abstract class TraitementAbstract implements TraitementInterface
         ]);
     }
 
-    public function traitementAjouterEchec(): JsonResponse
+    public function traitementAjouterEchec(mixed $erreurs): JsonResponse
     {
-        $erreurs = Utilitaire::getErreur(form: $this->form);
         return new JsonResponse(data: [
             'code' => self::ECHEC,
             'erreurs' => $erreurs,

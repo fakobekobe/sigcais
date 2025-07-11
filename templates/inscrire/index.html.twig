@@ -1,0 +1,195 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+	Versement
+{% endblock %}
+
+{% block body %}
+	<div class="content-wrapper">
+
+		<div class="row">
+			<div class="col-sm-6">
+				<h5 class="mb-0 font-weight-bold">Gestion > Versement</h5>
+				<p>Gestion des inscriptions et des versements</p>
+			</div>
+			<div class="col-sm-6">
+				<div class="d-flex align-items-center justify-content-md-end">
+					<div class="pr-1 mb-3 mr-2 mb-xl-0">
+						<button type="button" class="btn btn-sm bg-white btn-icon-text border">
+							<i class="typcn typcn-arrow-forward-outline mr-2"></i>Exporter</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Les onglets -->
+		<div class="row">
+			<div class="card col-lg-12">
+				<div class="card-header">
+					<ul class="nav nav-tabs card-header-tabs pull-right" id="myTab" role="tablist">
+						<li class="nav-item">
+							<a class="nav-link active text-danger" id="inscription-tab" data-toggle="tab" href="#inscription" role="tab" aria-controls="inscription" aria-selected="true">Inscription</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" id="versement-tab" data-toggle="tab" href="#versement" role="tab" aria-controls="versement" aria-selected="false">Versement</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" id="reduction-tab" data-toggle="tab" href="#reduction" role="tab" aria-controls="reduction" aria-selected="false">Réduction</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" id="statistique-tab" data-toggle="tab" href="#statistique" role="tab" aria-controls="statistique" aria-selected="false">Point de la caisse</a>
+						</li>
+					</ul>
+				</div>
+
+				<div class="card-body p-0">
+					<div class="tab-content" id="myTabContent">
+						<!-- INSCRIPTION -->
+						<div class="tab-pane fade show active" id="inscription" role="tabpanel" aria-labelledby="inscription-tab">
+
+							<div class="row">
+								<div class="col-lg-12">
+									<div class="d-flex flex-wrap justify-content-between">
+										<h4 class="card-title mb-3">Liste des inscrits</h4>
+										<div class="mb-3">
+											<button class="m-0 font-weight-bold btn btn-secondary btn-sm" data-toggle="modal" data-target="#ajouterBackdrop">
+												<i class="typcn typcn-plus"></i>
+												Ajouter une inscription
+											</button>
+
+											<!-- Appel de la fonction d'extension de twig , nomFormulaire: "operation"-->
+										{{app_modal_btn(form: form, titre: 'Ajouter une inscription') | raw }}
+											<!-- -->
+
+										</div>
+									</div>
+								</div>
+
+								<div class="col-lg-12">
+									<!-- Début du Tableau -->
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped" id="dataTableInscription" width="100%" cellspacing="0">
+											<thead>
+												<tr>
+													<th>N°</th>
+													<th>Classe</th>
+													<th>Nom complet</th>
+													<th>Matricule</th>
+													<th>Contact élève</th>
+													<th>Contact parent</th>
+													<th>Date inscription</th>
+													<th>Actions</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+									<!-- FIn du Tableau -->
+								</div>
+                            </div>
+						</div>
+
+						<!-- VERSEMENT -->
+						<div class="tab-pane fade" id="versement" role="tabpanel" aria-labelledby="versement-tab">
+							<h1>VERSEMENT</h1>
+						</div>
+
+						<!-- REDUCTION -->
+						<div class="tab-pane fade" id="reduction" role="tabpanel" aria-labelledby="reduction-tab">
+							<h1>REDUCTION</h1>
+						</div>
+
+						<!-- STATISTIQUE -->
+						<div
+							class="tab-pane fade" id="statistique" role="tabpanel" aria-labelledby="statistique-tab">
+							<!-- Champs des rechreches-->
+							<form action="" method="post" id="form_recherche">
+								<div class="row">
+									<div class="col-md-6 col-sm-12">
+										<h1>COL 1</h1>
+									</div>
+									<div class="col-md-6 col-sm-12">
+										<h1>COL 2</h1>
+									</div>
+								</div>
+
+								<div class="row mt-3 p-1" style="background-color: gray;">
+									<div class="col-md-4 offset-md-4 col-sm-12">
+										<div class="row form-group m-0 p-0 justify-content-between">
+											<div class="col-">
+												<button type="button" class="btn btn-primary" id="ajouter_recherche_r">Rechercher
+													<i class="fas fa-search"></i>
+												</button>
+											</div>
+											<div class="col-">
+												<input type="reset" class="btn btn-danger" id="annuler_recherche_r" value="Annuler X">
+											</div>
+										</div>
+									</div>
+								</div>
+							</form>
+
+							<hr>
+
+							<div class="form-row justify-content-end">
+								<div class="col-6 input-group mb-3">
+									<div class="input-group-prepend">
+										<div class="input-group-text">Montant total TTC</div>
+									</div>
+									<input type="text" id="montant_ttc" value="0" class="form-control text-danger text-right font-weight-bold">
+									<div class="input-group-append">
+										<div class="input-group-text">F CFA</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Tableau des résultats-->
+							<div class="row mt-5">
+								<div
+									class="col-md-12 col-sm-12"><!-- Imprimer -->
+								</div>
+
+								<div class="col-md-12 col-sm-12">
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped" id="table_rechercher" width="100%" cellspacing="0">
+											<thead>
+												<tr>
+													<th>N°</th>
+													<th>Code</th>
+													<th>Utilisateur</th>
+													<th>Client</th>
+													<th>Réduction</th>
+													<th>% réduction</th>
+													<th>TVA</th>
+													<th>Etat facture</th>
+													<th>Date de facturation</th>
+													<th>Lieu de livraison</th>
+													<th>Montant livraison</th>
+													<th>Montant réduction</th>
+													<th>Montant TVA</th>
+													<th>Montant HT</th>
+													<th>Montant TTC</th>
+													<th>Date d'enregistrement</th>
+													<th>Date de livraison</th>
+													<th>Livraison</th>
+													<th>Livrer</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+								</div>
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+	</div>
+{% endblock %}
+
+{% block scripts %}
+	<script src="{{ asset('js/view/source.js') }}"></script>
+	<script src="{{ asset('js/view/inscrire.js') }}"></script>
+{% endblock %}

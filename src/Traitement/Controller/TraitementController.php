@@ -37,7 +37,7 @@ final class TraitementController
         $retour = [];
         $objet = $objetRepo->new();
         $form = $this->formFactory->create(type: $formType, data: $objet, options: [
-            'attr' => ['id' => $nomFormulaire]
+            'attr' => ['id' => $nomFormulaire, 'novalidate' => 'off']
         ]);
 
         $form->handleRequest(request: $request);
@@ -59,7 +59,7 @@ final class TraitementController
             //--------------------------------------------------------------------------------
 
             // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
-            $objetRepo->initTraitement(formInterface: $form, entityManager: $em);
+            $objetRepo->initTraitement(formInterface: $form, entityManager: $em, repo: $objetRepo);
 
             // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
             // Ensuite on appelle la méthode appropriée pour traiter l'action

@@ -22,7 +22,7 @@ class FraisScolaireTypeForm extends AbstractType
                 'choice_label' => 'annee',
                 'label' => false,
                 'disabled' => true,
-                'placeholder' => 'Année scolaire',
+                'placeholder' => '--- Année scolaire ---',
                 'attr' => [
                     'class' => 'form-control'
                 ],

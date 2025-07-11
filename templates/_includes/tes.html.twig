@@ -54,3 +54,45 @@ Swal.fire({
                 cancelButtonText: "OK",
             });
         
+
+let facturation_tab = $('#facturation-tab'),
+            description_tab = $('#description-tab'),
+            facturation = $('#facturation'),
+            description = $('#description'),
+            form = $('#form_description'),
+            id = this.dataset.id;
+
+        facturation_tab.removeClass('active');
+        facturation_tab.attr('aria-selected','false');
+        facturation.removeClass('show active');
+
+        description_tab.addClass('active');
+        description_tab.attr('aria-selected','true');
+        description.addClass('show active');
+
+
+
+//    /**
+//     * @return Inscrire[] Returns an array of Inscrire objects
+//     */
+//    public function findByExampleField($value): array
+//    {
+//        return $this->createQueryBuilder('i')
+//            ->andWhere('i.exampleField = :val')
+//            ->setParameter('val', $value)
+//            ->orderBy('i.id', 'ASC')
+//            ->setMaxResults(10)
+//            ->getQuery()
+//            ->getResult()
+//        ;
+//    }
+
+//    public function findOneBySomeField($value): ?Inscrire
+//    {
+//        return $this->createQueryBuilder('i')
+//            ->andWhere('i.exampleField = :val')
+//            ->setParameter('val', $value)
+//            ->getQuery()
+//            ->getOneOrNullResult()
+//        ;
+//    }
