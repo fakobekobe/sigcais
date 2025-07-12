@@ -4,7 +4,6 @@ namespace App\Form;
 
 use App\Entity\AnneeScolaire;
 use App\Entity\Classe;
-use App\Entity\Eleve;
 use App\Entity\Inscrire;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
@@ -13,7 +12,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+//use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 
 class InscrireTypeForm extends AbstractType
 {
@@ -106,7 +105,7 @@ class InscrireTypeForm extends AbstractType
                     'placeholder' => "Date et Heure",
                 ]
             ])
-            ->add(child: 'Envoyer', type: SubmitType::class)
+            //->add(child: 'Envoyer', type: SubmitType::class)
         ;
     }
 

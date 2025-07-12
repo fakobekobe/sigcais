@@ -3,13 +3,13 @@
 namespace App\Repository;
 
 use App\Entity\Inscrire;
+use App\Entity\Versement;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Traitement\Model\InscrireTraitement;
 use Symfony\Component\Form\FormInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Trait\TraitementTrait;
-use App\Repository\AnneescolaireRepository;
 
 /**
  * @extends ServiceEntityRepository<Inscrire>
@@ -31,6 +31,13 @@ class InscrireRepository extends ServiceEntityRepository
         $anneescolaire = $this->anneeRepo->findOneBy(criteria: ['id' => 18]);// A modifier avec l'année scolaire en cours
         $objet->setAnneescolaire(anneescolaire: $anneescolaire);
         $objet->setDateInscription(dateInscription: new \DateTime);
+        return $objet;
+    }
+
+    public function versement(): Versement
+    {
+        $objet = new Versement;
+        $objet->setDateVersement(dateVersement: new \DateTime);
         return $objet;
     }
 

@@ -23,7 +23,7 @@
 		</div>
 
 		<!-- Les onglets -->
-		<div class="row">	
+		<div class="row">
 			<div class="card col-lg-12">
 				<div class="card-header">
 					<ul class="nav nav-tabs card-header-tabs pull-right" id="myTab" role="tablist">
@@ -43,7 +43,8 @@
 				</div>
 
 				<div class="card-body p-0">
-					<div class="tab-content" id="myTabContent">
+					<div
+						class="tab-content" id="myTabContent">
 						<!-- INSCRIPTION -->
 						<div class="tab-pane fade show active" id="inscription" role="tabpanel" aria-labelledby="inscription-tab">
 
@@ -58,14 +59,15 @@
 											</button>
 
 											<!-- Appel de la fonction d'extension de twig , nomFormulaire: "operation"-->
-											{{app_modal_btn(form: form, titre: 'Ajouter une inscription') | raw }}
+											{{app_modal_btn(form: form_inscription, titre: 'Ajouter une inscription') | raw }}
 											<!-- -->
 
 										</div>
 									</div>
 								</div>
 
-								<div class="col-lg-12">
+								<div
+									class="col-lg-12">
 									<!-- Début du Tableau -->
 									<div class="table-responsive">
 										<table class="table table-bordered table-striped" id="dataTableInscription" width="100%" cellspacing="0">
@@ -85,12 +87,140 @@
 									</div>
 									<!-- FIn du Tableau -->
 								</div>
-                            </div>
+							</div>
 						</div>
 
 						<!-- VERSEMENT -->
 						<div class="tab-pane fade" id="versement" role="tabpanel" aria-labelledby="versement-tab">
-							<h1>VERSEMENT</h1>
+							<!-- Formulaire -->
+							<div class="row">
+								<div class="col-lg-3" style="background-color:#CCC;">
+									<h5 class="text-center py-2">INFOS VERSEMENT</h5>
+									<div>
+										<table class="table table-bordered table-striped">
+											<tr>
+												<td class="text-right m-0 p-0 py-2 font-weight-bold">Total versements :</td>
+												<td class="text-center m-0 p-0 py-2">2</td>
+											</tr>
+											<tr>
+												<td class="text-right m-0 p-0 py-2 font-weight-bold">Scolarité total :</td>
+												<td class="text-center m-0 p-0 py-2">60000 F</td>
+											</tr>
+											<tr>
+												<td class="text-right m-0 p-0 py-2 font-weight-bold">Total versé :</td>
+												<td class="text-center m-0 p-0 py-2">40000 F</td>
+											</tr>
+											<tr>
+												<td class="text-right m-0 p-0 py-2 font-weight-bold">Total remise :</td>
+												<td class="text-center m-0 p-0 py-2">0 F</td>
+											</tr>
+											<tr>
+												<td class="text-right m-0 p-0 py-2 font-weight-bold">Reste à payer :</td>
+												<td class="text-center m-0 p-0 py-2">20000 F</td>
+											</tr>
+										</table>
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<fieldset class="p-3 bg-info">
+										<legend class="text-center text-white bg-info">Ajouter un versement</legend>
+										{{form_start(form_versement)}}
+
+										<div class="row mb-3">
+											<div class="col-lg-12">
+												<div class="input-group">
+													<div class="input-group-prepend">
+														<div class="input-group-text">
+															<i class="typcn typcn-key"></i>
+														</div>
+													</div>
+													{{form_widget(form_versement.matricule)}}
+													<div class="input-group-append">
+														<div class="input-group-text">
+															<button style="border:none;margin:0px;padding:0px;" id="btn_matricule_versement" title="Cliquez ici pour rechercher">
+																<i class="typcn typcn-folder-add"></i>
+															</button>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+
+
+										<div class="row mb-3">
+											<div class="col-lg-8">
+												{{form_widget(form_versement.nom)}}
+											</div>
+											<div class="col-lg-4">
+												{{form_widget(form_versement.classe)}}
+											</div>
+										</div>
+
+										<div class="row mb-3">
+											<div class="col-lg-6">
+												{{form_widget(form_versement.montant)}}
+											</div>
+											<div class="col-lg-6">
+												{{form_widget(form_versement.dateVersement)}}
+											</div>
+										</div>
+
+										{{form_end(form_versement)}}
+									</fieldset>
+								</div>
+								<div class="col-lg-3 text-center" style="background-color:#CCC;">
+									<h5 class="py-2">STATUT DES VERSEMENTS</h5>
+									<h2 class="text-danger" id="statut_texte">AUCUN STATUT</h2>
+									<div>
+										<i class="typcn typcn-info" style="font-size: 80px; color: red;" id="statut_icon"></i>
+									</div>
+								</div>
+							</div>
+
+							<!-- Bouton valider -->
+							<div class="row my-3">
+								<div class="col-lg-6 mx-auto">
+									<div class="row">
+										<div class="col-lg-6">
+											<button type="button" class="btn btn-success btn-block" id="ajouter_versement">
+												<i class="typcn typcn-plus"></i>
+												Ajouter
+											</button>
+										</div>
+										<div class="col-lg-6">
+											<button type="button" class="btn btn-primary btn-block" id="annuler_versement">
+												<i class="typcn typcn-delete"></i>
+												Annuler
+											</button>
+										</div>
+									</div>
+
+								</div>
+							</div>
+
+							<!-- Tableau -->
+							<div class="row">
+								<div
+									class="col-lg-12">
+									<!-- Début du Tableau -->
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped" id="dataTableVersement" width="100%" cellspacing="0">
+											<thead>
+												<tr>
+													<th>N°</th>
+													<th>Nom complet</th>
+													<th>Matricule</th>
+													<th>Classe</th>
+													<th>Montant</th>
+													<th>Date versement</th>
+													<th>Actions</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+									<!-- FIn du Tableau -->
+								</div>
+							</div>
 						</div>
 
 						<!-- REDUCTION -->

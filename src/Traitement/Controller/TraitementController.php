@@ -37,7 +37,7 @@ final class TraitementController
         $retour = [];
         $objet = $objetRepo->new();
         $form = $this->formFactory->create(type: $formType, data: $objet, options: [
-            'attr' => ['id' => $nomFormulaire, 'novalidate' => 'off']
+            'attr' => ['id' => $nomFormulaire]
         ]);
 
         $form->handleRequest(request: $request);
@@ -60,6 +60,60 @@ final class TraitementController
 
             // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
             $objetRepo->initTraitement(formInterface: $form, entityManager: $em, repo: $objetRepo);
+
+            // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+            // Ensuite on appelle la méthode appropriée pour traiter l'action
+            $retour['reponse'] = ($objetRepo->getTraitement())->traitementActionAjouter(mixe: $is_valide, objet: $objet);
+            return $retour;
+        } else {
+            $retour['reponse'] = null;
+            return $retour;
+        }
+    }
+
+    /**
+     * index est une méthode qui permet la gestion de l'affichage du template et de l'ajout d'un objet
+     * @param \Symfony\Component\HttpFoundation\Request $request
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @param \Doctrine\ORM\EntityManagerInterface $em
+     * @param string $formType
+     * @param string $nomFormulaire
+     * @return array est un tableau qui contient le contenu json ou null selon le cas et un formulaire.
+     */
+    public function index_inscription(
+        Request $request,
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+        string $formTypeInscription,
+        string $nomFormulaireInscription,
+        string $formTypeVersement,
+        string $nomFormulaireVersement
+    ): array {
+        $retour = [];
+
+        // Création du formulaire inscription
+        $objet_inscription = $objetRepo->new();
+        $form_inscription = $this->formFactory->create(type: $formTypeInscription, data: $objet_inscription, options: [
+            'attr' => ['id' => $nomFormulaireInscription]
+        ]);
+
+        // Création du formulaire versement
+        $objet_versement = $objetRepo->versement();
+        $form_versement = $this->formFactory->create(type: $formTypeVersement, data: $objet_versement, options: [
+            'attr' => ['id' => $nomFormulaireVersement]
+        ]);
+
+        $form_inscription->handleRequest(request: $request);
+        $retour['form_inscription'] = $form_inscription;
+        $retour['form_versement'] = $form_versement;
+
+        if ($form_inscription->isSubmitted()) {
+            // La variable de vérification de la validation du formulaire
+            $is_valide = $form_inscription->isValid();
+            $objet = null;
+
+            // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+            $objetRepo->initTraitement(formInterface: $form_inscription, entityManager: $em, repo: $objetRepo);
 
             // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
             // Ensuite on appelle la méthode appropriée pour traiter l'action
