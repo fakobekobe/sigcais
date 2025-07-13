@@ -1,9 +1,17 @@
 // Les variables locales
 let P_URL = 'versement'; // A modifier *******
-let NOM_FORM = "inscrire_type_form_"; // A modifier *******
+let P_URL_VERSEMENT = 'versements'; // A modifier *******
+let NOM_FORM = "inscription_type_form_"; // A modifier *******
+let NOM_FORM_VERSEMENT = "versement_type_form_"; // A modifier *******
 let texteTitre = "Ajouter une inscription"; // A modifier *******
-const ID_TYPE_FORM = "form_type_inscrire";
-const NOM_TABLE = "dataTableInscription";
+const ID_TYPE_FORM = "form_type_inscription",
+    NOM_TABLE = "dataTableInscription",
+    NOM_TABLE_VERSEMENT = "dataTableVersement",
+    ID_BTN_ANNULER = "annuler_versement",
+    CHAMP_IGNORE = NOM_FORM_VERSEMENT + 'matricule',
+    ID_FORM_ = 'form_type_versement',
+    ID_DATE_ = NOM_FORM_VERSEMENT + 'dateVersement',
+    BTN_AJOUTER_VERSEMENT = "ajouter_versement";
 
 // Fonction de sauvegarde de la date d'enregistrement
 function getDateEnre(ID_DATE = 'inscrire_type_form_dateInscription')
@@ -38,6 +46,7 @@ fermer_formulaire();
 // On exécute le traitement du bouton de close
 close_formulaire();
 
+// Gestion des versements ---------------------------------------------------------
 // Les nouvelles fonctions ---------------------------
 // Ciblage onglet versement
 function cible_versement(NOM_TABLEAU = 'dataTableInscription') {
@@ -64,23 +73,27 @@ function cible_versement(NOM_TABLEAU = 'dataTableInscription') {
     });
 }
 
+// Initialisation du formulaire et du statut
+function execute_initialisation(ID_FORM, ID_DATE, CHAMP_IGNORE = null)
+{
+    // On initialise le formulaire
+    initialiser_data(ID_FORM, ID_DATE, CHAMP_IGNORE);
+
+    // On initialise le statut
+    initialisation_statut();
+}
+
 // BTN annuler formulaire
 function annuler_formulaire(ID_BTN, ID_FORM, ID_DATE) {
     let btn = $('#' + ID_BTN);
     btn.on('click', function (e) {
-        // On initialise le formulaire
-        initialiser_data(ID_FORM, ID_DATE);
-
-        // On initialise le statut
-        initialisation_statut();
-
-        // On supprime les erreurs du formulaire
-        //suppressionErreurs_data()
+        // On initialise le formulaire et le statut
+        execute_initialisation(ID_FORM, ID_DATE)
     });
 }
 
 // Fonction d'initialisation du formulaire
-function initialiser_data(ID_FORM, ID_DATE) {
+function initialiser_data(ID_FORM, ID_DATE, IGNORE_CHAMP = null) {
   
     // On initialise le formulaire avec la données
     let FORM = document.getElementById(ID_FORM);
@@ -89,7 +102,10 @@ function initialiser_data(ID_FORM, ID_DATE) {
         if (element.nodeName.toLowerCase() == 'input') {
             if(element.type != 'hidden')
             {
-                element.value = '';
+                if(!IGNORE_CHAMP || IGNORE_CHAMP != element.getAttribute('id'))
+                {
+                    element.value = '';
+                }                      
             }
         } else if (element.nodeName.toLowerCase() == 'select') {
             let options = Array.from(element.options);
@@ -134,6 +150,76 @@ function initialisation_statut(ETAT = 0)
     }
 }
 
+// Action rechercher le matricule
+function action_rechercher_matricule(URL, NOM_CHAMP, ID_FORM, ID_DATE, IGNORE_CHAMP) {
+    // Les variables globales
+    const NOM_BTN = 'btn_matricule_versement';
+    let Btn = $('#' + NOM_BTN),
+        champ_recherche = $('#' + NOM_CHAMP + 'matricule'),
+        matricule = ''; 
+
+    Btn.on('click',  function (e) {
+        e.preventDefault();
+        matricule = champ_recherche.val();
+        if(matricule == '')
+        {
+            traitement_echec ('Veuillez renseigner un matricule.');
+            return;
+        }
+
+        let $form = new FormData();        
+        $form.append('matricule', matricule);
+        let URL_FETCH = "/" + URL + "/check/" + matricule;
+
+        fetch(URL_FETCH, {
+            method: 'POST',
+            body: $form
+        })
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json))
+            ;
+
+        const traitementJson = function (data) {
+            switch (data.code) {
+                case 'SUCCES':
+                    traitement_succes(data.objet, NOM_CHAMP);
+                    break;
+
+                case 'ECHEC':
+                    traitement_echec(data.message);
+                    break;
+            }
+        };
+
+        // Définition des fonctions
+        const traitement_succes = function (objet, id_nom_champ) {
+            let champ = null;
+
+            // On initialise les champs avec la données
+            $.each(objet, function (label, valeur) {
+                champ = document.getElementById(id_nom_champ + label);
+                champ.value = valeur;                
+            });
+        };
+
+        function traitement_echec (message) {
+            Swal.fire({
+                title: "Traitement !",
+                text: message,
+                icon: "error",
+                timer: 1500
+            });
+
+            // On initialise le formulaire et le statut
+            execute_initialisation(ID_FORM, ID_DATE, IGNORE_CHAMP);
+        }
+    });
+}
+
+// Exécution de la fonction de l'action ajouter
+action_ajouter(NOM_FORM_VERSEMENT, P_URL_VERSEMENT, ID_FORM_, NOM_TABLE_VERSEMENT, BTN_AJOUTER_VERSEMENT);
+
 // On lance les fonctions -------------------------
 cible_versement();
-annuler_formulaire('annuler_versement', 'form_type_versement', 'versement_type_form_dateVersement');
+annuler_formulaire(ID_BTN_ANNULER, ID_FORM_, ID_DATE_);
+action_rechercher_matricule(P_URL_VERSEMENT, NOM_FORM_VERSEMENT, ID_FORM_, ID_DATE_, CHAMP_IGNORE);

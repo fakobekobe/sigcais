@@ -13,7 +13,7 @@ use App\Traitement\Utilitaire\Utilitaire;
 
 final class TraitementController
 {
-    public function __construct(private FormFactoryInterface $formFactory)
+    public function __construct(private ?FormFactoryInterface $formFactory = null)
     {
     }
 
@@ -126,6 +126,31 @@ final class TraitementController
     }
 
     /**
+     * index est une méthode qui permet la gestion de l'affichage du template et de l'ajout d'un objet
+     * @param \Symfony\Component\HttpFoundation\Request $request
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @param \Doctrine\ORM\EntityManagerInterface $em
+     * @param string $formType
+     * @param string $nomFormulaire
+     * @return array est un tableau qui contient le contenu json ou null selon le cas et un formulaire.
+     */
+    public function ajouter(
+        Request $request,
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+    ): Response {
+        // On récupère les données du formulaire;
+        $objet = ($request->request->all())['versement_type_form'];
+
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($objetRepo->getTraitement())->traitementActionAjouter(mixe: true, objet: $objet);
+    }
+
+    /**
      * liste est une méthode qui permet la gestion de l'affichage de la liste des objets
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
      * @return \Symfony\Component\HttpFoundation\Response une liste d'objet ou une liste vide
@@ -149,7 +174,7 @@ final class TraitementController
      * @param int $id
      * @return \Symfony\Component\HttpFoundation\Response Un objet contenu les champs du formulaire
      */
-    public function check(ServiceEntityRepository $objetRepo, int $id): Response
+    public function check(ServiceEntityRepository $objetRepo, mixed $id): Response
     {
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(repo: $objetRepo);

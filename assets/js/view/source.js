@@ -178,9 +178,8 @@ function initialiser_select(select_principal, select_cible, URL, LABEL)
 // LES FONCTIONS D'ACTIONS --------------------------
 
 // Action ajouter
-function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type', NOM_TABLEAU = 'dataTable') {
+function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type', NOM_TABLEAU = 'dataTable', NOM_BTN_AJOUTER = 'ajouter') {
     // Les variables globales
-    const NOM_BTN_AJOUTER = 'ajouter';
     const NOM_BTN_ANNULER = 'annulerajouter';
     const URL_LISTE = PREFIX_URL;
     let PREFIX_URL_U = '/' + PREFIX_URL + '/modifier/'
@@ -190,7 +189,7 @@ function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type', 
 
     btn.on('click', function (e) {
         e.preventDefault();
-
+        
         // Affichage du chargement
         imageChargement(loader, 'flex');
 
@@ -233,7 +232,7 @@ function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type', 
 
         let form = $('#' + NOM_FORMULAIRE);
         let title = 'Enregistrement !';
-        let text = 'Votre enregistrement a été effec tué avec succès.';
+        let text = 'Votre enregistrement a été effectué avec succès.';
 
         // On modifie le titre et le texte lorsque c'est une modification
         if (id_modifier) {

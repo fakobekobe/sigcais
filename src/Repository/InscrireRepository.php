@@ -10,6 +10,8 @@ use App\Traitement\Model\InscrireTraitement;
 use Symfony\Component\Form\FormInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Trait\TraitementTrait;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\Query\Parameter;
 
 /**
  * @extends ServiceEntityRepository<Inscrire>
@@ -45,6 +47,30 @@ class InscrireRepository extends ServiceEntityRepository
     {
         $objetT = new InscrireTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);
         $this->setTraitement(traitement: $objetT);
+    }
+
+    /**
+     * findByMatricule permet de récupérer un tableau contenant l'id_inscrire, le nom et le prénoms et
+     * la classe de l'élève
+     * @param string $matricule le matricule de l'élève à rechercher
+     * @param int $id_anneescolaire l'année scolaire en cours
+     * @return array contenu les données de l'élève
+     */
+    public function findByMatricule(string $matricule, int $id_anneescolaire) : array
+    {
+        return $this->createQueryBuilder(alias: 'i')
+            ->select(['i.id as id_inscrire','c.classe', 'e.nom', 'e.prenoms'])
+            ->leftJoin(join: 'i.eleve', alias: 'e')
+            ->leftJoin(join: 'i.classe', alias: 'c')
+            ->Where('e.matricule = :matricule AND i.anneescolaire = :id_anneescolaire')
+            ->setParameters(new ArrayCollection([
+                new Parameter(name: 'matricule', value: $matricule),
+                new Parameter(name: 'id_anneescolaire', value: $id_anneescolaire)
+            ]))
+            ->getQuery()
+            ->getSingleResult()
+        ;
+
     }
 
 }

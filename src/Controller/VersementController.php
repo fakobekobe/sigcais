@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\Request;
+use App\Repository\VersementRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Traitement\Controller\TraitementController;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+
+#[Route(path: '/versements')]
+final class VersementController extends AbstractController
+{
+    private const PREFIX_NAME = 'app_versement'; // A modifier *******
+    private const VIEW = 'versement/index.html.twig'; // A modifier *******
+
+    private ServiceEntityRepository $objetRepository;
+    private TraitementController $controller;
+
+    public function __construct(
+        private EntityManagerInterface $em,
+        private ManagerRegistry $registry,
+    ){
+        $this->objetRepository = new VersementRepository(registry: $registry); // A modifier *******
+        $this->controller = new TraitementController();
+    }
+
+    #[Route(path: '/ajouter', name: self::PREFIX_NAME . "_ajouter", methods:["POST"])]
+    public function ajouter(Request $request): Response
+    {   
+        /**
+         * Cette fonction ajouter du controller permet l'ajout d'un nouvelle objet
+         */
+        return $this->controller->ajouter(
+            request: $request, 
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+        );      
+    }
+
+    #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["GET"])]
+    public function liste(): Response
+    {
+        /**
+         * Cette fonction liste du controller permet la gestion du retour de la liste des objets
+         */
+        return $this->controller->liste(objetRepo: $this->objetRepository);
+    }
+
+    #[Route(path: '/check/{matricule}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['matricule' => '\w+'])]
+    public function check(string $matricule) : Response
+    {
+        /**
+         * Cette méthode liste du controller permet la gestion du chargement des données pour l'affichage des infos de l'inscrit
+         */
+        return $this->controller->check(objetRepo: $this->objetRepository, id: $matricule);
+    }
+
+    #[Route(path:'/supprimer/{id}', name: self::PREFIX_NAME . "_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function supprimer(int $id): Response
+    {
+        /**
+         * Cette méthode du controller permet la suppression d'un objet
+         */
+        return $this->controller->supprimer(
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+            id: $id,
+        );
+    }
+}
