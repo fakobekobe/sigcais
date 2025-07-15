@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Inscrire;
+use App\Entity\User;
 use App\Entity\Versement;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -27,6 +28,11 @@ class VersementRepository extends ServiceEntityRepository
         $this->objetRepo = new InscrireRepository(registry: $registry);
     }
 
+    public function new() : Versement
+    {
+        return new Versement;
+    }
+
     public function initTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?ServiceEntityRepository $repo = null) : void
     {
         $objetT = new VersementTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);
@@ -37,7 +43,7 @@ class VersementRepository extends ServiceEntityRepository
     {
         $data = null;
         try{
-            $data = $this->inscrireRepo->findByMatricule(matricule: $matricule, id_anneescolaire: $id_anneescolaire);
+            $data = $this->getObjetRepo()->findByMatricule(matricule: $matricule, id_anneescolaire: $id_anneescolaire);
         }catch(NoResultException $e){
             // exception capturer
         }
@@ -64,50 +70,40 @@ class VersementRepository extends ServiceEntityRepository
 
     public function findSommeVersementByInscrcire(int $id_inscrire) : mixed
     {
-        return $this->createQueryBuilder(alias: 'v')
-            ->select(selcet: 'SUM(v.montant)')
+        $somme = $this->createQueryBuilder(alias: 'v')
+            ->select(  'SUM(v.montant) as somme')
             ->Where('v.inscrire = :id_inscrire')
             ->setParameter(key: 'id_inscrire', value: $id_inscrire)
             ->getQuery()
             ->getOneOrNullResult()
         ;
 
+        return $somme['somme'] ?: 0;
+
     }
 
-    public function findFraisScolaireByInscrcire(int $id_inscrire) : mixed
+    public function getUtilisateur() : User
     {
-        return $this->createQueryBuilder(alias: 'v')
-            ->select(selcet: 'SUM(v.montant)')
+        $this->setObjetRepo(repo: new UserRepository(registry: $this->registry));
+        return $this->getObjetRepo()->findOneBy(criteria: ['id'=> 1]);
+    }
+
+    /**
+     * findTotalVersementsByIdInscrire permet de récupérer le total des versements d'un inscrire
+     * @param int $id_inscrire 
+     * @return int
+     */
+    public function findTotalVersementsByIdInscrire(int $id_inscrire) : int
+    {
+        $totalversements = $this->createQueryBuilder(alias: 'v')
+            ->select(  'COUNT(v.id) as totalVersements')
             ->Where('v.inscrire = :id_inscrire')
             ->setParameter(key: 'id_inscrire', value: $id_inscrire)
             ->getQuery()
             ->getOneOrNullResult()
         ;
 
+        return $totalversements['totalVersements'] ?: 0;        
     }
 
-//    /**
-//     * @return Versement[] Returns an array of Versement objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('v')
-//            ->andWhere('v.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('v.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?Versement
-//    {
-//        return $this->createQueryBuilder('v')
-//            ->andWhere('v.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
 }

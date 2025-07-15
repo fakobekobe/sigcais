@@ -62,7 +62,7 @@ class VersementTypeForm extends AbstractType
             ->add(child: 'dateVersement', type: DateTimeType::class, options: [
                 'label' => false,
             ])
-            ->add(child: 'envoyer', type: SubmitType::class)
+            //->add(child: 'envoyer', type: SubmitType::class)
         ;
     }
 

@@ -141,7 +141,6 @@ final class TraitementController
     ): Response {
         // On récupère les données du formulaire;
         $objet = ($request->request->all())['versement_type_form'];
-
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);
 
@@ -155,13 +154,14 @@ final class TraitementController
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
      * @return \Symfony\Component\HttpFoundation\Response une liste d'objet ou une liste vide
      */
-    public function liste(ServiceEntityRepository $objetRepo): Response
+    public function liste(ServiceEntityRepository $objetRepo, array $critaire = null): Response
     {
+        $critaire = $critaire ?: [];
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement();
 
         // On récupère la liste des objets
-        $liste = $objetRepo->findBy(criteria: [], orderBy: ['id' => "DESC"]);
+        $liste = $objetRepo->findBy(criteria: $critaire, orderBy: ['id' => "DESC"]);
 
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action

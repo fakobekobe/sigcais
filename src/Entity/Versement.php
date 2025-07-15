@@ -59,7 +59,7 @@ class Versement
         return $this->dateVersement;
     }
 
-    public function setDateVersement(\DateTime $dateVersement): static
+    public function setDateVersement(?\DateTime $dateVersement): static
     {
         $this->dateVersement = $dateVersement;
 
@@ -122,12 +122,12 @@ class Versement
     #[ORM\PreUpdate]
     public function automatisationDesDates() : void
     {
-        if($this->getDateVersement() === null)
+        if(!$this->getDateVersement())
         {
             $this->setDateVersement(dateVersement: new \DateTime());
         }
 
-        if($this->supprimer === true AND $this->getDateSuppression() === null)
+        if($this->supprimer === true AND !$this->getDateSuppression())
         {
             $this->setDateSuppression(dateSuppression: new \DateTime());
         }

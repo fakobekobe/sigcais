@@ -7,7 +7,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Abstract\TraitementAbstract;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use App\Entity\Eleve;
+use App\Entity\Versement;
 use App\Entity\Inscrire;
 
 final class VersementTraitement extends TraitementAbstract
@@ -61,23 +61,42 @@ final class VersementTraitement extends TraitementAbstract
      * @return JsonResponse
      */
     public function traitementActionCheck(mixed $mixe = null) : JsonResponse
-    {       
+    {      
         // A modifier id_anneescolaire : 18         
         $data = $this->objetRepository->findByMatricule(matricule:strtoupper(string: $mixe), id_anneescolaire: 18);
+
         if($data !== null)
         {
-            return $this->traitementCheckSucces(entity: $data);
-        }else{
+            // On récupère les infos du versement
+            $liste['totalVersement']  = $this->objetRepository->findTotalVersementsByIdInscrire(id_inscrire: $data['id_inscrire']);          
+            $inscrire = $this->objetRepository->findInscrireById(id_inscrire: $data['id_inscrire']);          
+            $liste['scolariteTotal']  = $this->objetRepository->findFraisScolaire(id_classe:$inscrire->getClasse()->getId(), id_anneescolaire: $inscrire->getAnneeScolaire()->getId());          
+            $liste['totalVerse']  = $this->objetRepository->findSommeVersementByInscrcire(id_inscrire: $data['id_inscrire']);          
+            $liste['remise'] = 0;          
+            $liste['restePayer']  = $liste['scolariteTotal'] - ($liste['totalVerse'] + $liste['remise']);          
+            
+            $liste['data'] = $data;
+            return $this->traitementCheckSucces(entity: $liste);
+        }else{            
             return $this->traitementCheckEchec();
         } 
     }
 
     protected function getObjet(mixed $entity): array
     {
-        $objet['id'] = $entity['id_inscrire'];
-        $objet['classe'] = $entity['classe'];
-        $objet['nom'] = htmlentities(string: $entity['nom'] . ' ' . $entity['prenoms']);
-        return $objet;
+        $objet['id'] = $entity['data']['id_inscrire'];
+        $objet['classe'] = $entity['data']['classe'];
+        $objet['nom'] = htmlentities(string: $entity['data']['nom'] . ' ' . $entity['data']['prenoms']);
+
+        $infos['totalVersement'] = $entity['totalVersement'];
+        $infos['scolariteTotal'] = number_format(num: $entity['scolariteTotal'], decimals: 0, decimal_separator: '', thousands_separator: ' '); 
+        $infos['totalVerse'] = number_format(num: $entity['totalVerse'], decimals: 0, decimal_separator: '', thousands_separator: ' ');
+        $infos['remise'] = number_format(num: $entity['remise'], decimals: 0, decimal_separator: '', thousands_separator: ' ');
+        $infos['restePayer'] = number_format(num: $entity['restePayer'], decimals: 0, decimal_separator: '', thousands_separator: ' ');
+
+        $data['objet'] = $objet;
+        $data['infos'] = $infos;
+        return $data;
     }
 
     protected function traitementCheckEchec() : JsonResponse
@@ -107,85 +126,21 @@ final class VersementTraitement extends TraitementAbstract
 
     public function traitementAjouterSucces(mixed $objet): JsonResponse
     {
-        // Travail à faire ici
-        // On persiste un eleve
-        $RepoEleve = $this->entityManager->getRepository(className: Eleve::class);
+        // On persiste un versement
         /**
-         * @var Eleve
+         * @var Versement
          */
-        $eleve = $RepoEleve->new();
-        $eleve->setNom(nom: strtoupper(string: $objet['nom']));
-        $eleve->setPrenoms(prenoms: strtoupper(string: $objet['prenoms']));
-        $eleve->setMatricule(matricule: strtoupper(string: $objet['matricule']));
-        $eleve->setContact(contact: $objet['contact']);
-        $eleve->setContactparent(contactparent: $objet['contactparent']);
-        $this->entityManager->persist(object: $eleve);
+        $versement = $this->objetRepository->new();
+        $versement->setInscrire(inscrire: $this->objetRepository->findInscrireById(id_inscrire: $objet['id']));
+        $versement->setUser(user: $this->objetRepository->getUtilisateur());
+        $versement->setMontant(montant: $objet['montant']);
+        $versement->setDateVersement(dateVersement: new \DateTime(datetime: $objet['dateVersement']));
+        $versement->setSupprimer(supprimer: false);
+
+        $this->entityManager->persist(object: $versement);
         $this->entityManager->flush();
 
-        // On persiste l'inscrire
-        /**
-         * @var Inscrire
-         */
-        $data = $this->form->getData();
-        $data->setEleve(eleve: $eleve);
-        $this->entityManager->persist(object: $data);
-        $this->entityManager->flush();
-
-        return new JsonResponse(data: [
-            'code' => self::SUCCES,
-        ]);
-    }
-
-
-    /**
-     * traitementActionModifier est une méthode héritée de TraitementInterface
-     * Elle traite l'action de modification d'un objet
-     * @param mixed $mixe est un objet annéescolaire ou null
-     * @return JsonResponse
-     */
-    public function traitementActionModifier(mixed $mixe = null, bool $select = false): JsonResponse
-    {   
-        $traitement = $this->traitementData(form: $this->form, id_objet: $mixe->getEleve()->getId());   
-
-        if ($this->form->isSubmitted()) {
-            if ($mixe) {
-                if ($traitement['estValide']) {
-                    return $this->traitementModifierSucces(objet: $traitement['champs']);
-                } else {
-                    return $this->traitementModifierEchec(erreurs: $traitement['erreurs']);
-                }
-            } else {
-                return $this->traitementModifierEchec(erreurs: $traitement['erreurs']);
-            }
-        } else {
-            return $this->traitementModifierEchec(erreurs: $traitement['erreurs']);
-        }
-    }
-
-    public function traitementModifierSucces(mixed $objet = null): JsonResponse
-    {
-        // On persiste l'inscrire
-        /**
-         * @var Inscrire
-         */
-        $data = $this->form->getData();
-
-        // On persiste un eleve
-        $RepoEleve = $this->entityManager->getRepository(className: Eleve::class);
-        $eleve = $RepoEleve->findOneBy(criteria: ['id' => $data->getId()]);
-
-        $eleve->setNom(nom: strtoupper(string: $objet['nom']));
-        $eleve->setPrenoms(prenoms: strtoupper(string: $objet['prenoms']));
-        $eleve->setMatricule(matricule: strtoupper(string: $objet['matricule']));
-        $eleve->setContact(contact: $objet['contact']);
-        $eleve->setContactparent(contactparent: $objet['contactparent']);
-        $this->entityManager->persist(object: $eleve);
-        $this->entityManager->flush();
-
-        
-        $data->setEleve(eleve: $eleve);
-        $this->entityManager->persist(object: $data);
-        $this->entityManager->flush();
+        // On gère l'envoie de SMS ici
 
         return new JsonResponse(data: [
             'code' => self::SUCCES,
@@ -226,7 +181,7 @@ final class VersementTraitement extends TraitementAbstract
         if ($valide['id'] and $valide['matricule'] and $valide['montant']) {
             // On vérifie si le montant est correcte
             $somme_versement = $this->objetRepository->findSommeVersementByInscrcire(id_inscrire: $valide['id']) ;
-           
+            
             if (!$somme_versement) {
                 $objet["estValide"] = true;
             } else {
@@ -239,7 +194,7 @@ final class VersementTraitement extends TraitementAbstract
                     // On récupère les frais scolaire
                     $fraisScolaire = $this->objetRepository->findFraisScolaire(
                         id_classe: $inscrire->getClasse()->getId(),
-                    id_anneescolaire: $inscrire->getAnneeScolaire()->getId()
+                        id_anneescolaire: $inscrire->getAnneeScolaire()->getId()
                     );
 
                     if($fraisScolaire)
@@ -249,7 +204,7 @@ final class VersementTraitement extends TraitementAbstract
 
                         // On détremine le reste à payer
                         $reste = $fraisScolaire - $somme_versement; // + la remise
-                        if($reste <= $valide['montant'])
+                        if($reste >= $valide['montant'])
                         {
                             $objet["estValide"] = true;
 

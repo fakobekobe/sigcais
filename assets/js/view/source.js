@@ -178,7 +178,13 @@ function initialiser_select(select_principal, select_cible, URL, LABEL)
 // LES FONCTIONS D'ACTIONS --------------------------
 
 // Action ajouter
-function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type', NOM_TABLEAU = 'dataTable', NOM_BTN_AJOUTER = 'ajouter') {
+function action_ajouter(
+    PREFIX_CHAMP, PREFIX_URL, 
+    NOM_FORMULAIRE = 'form_type', 
+    NOM_TABLEAU = 'dataTable', 
+    NOM_BTN_AJOUTER = 'ajouter',
+    FONCTION_ECHEC = null
+) {
     // Les variables globales
     const NOM_BTN_ANNULER = 'annulerajouter';
     const URL_LISTE = PREFIX_URL;
@@ -223,7 +229,7 @@ function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type', 
                 break;
 
             case 'ECHEC':
-                traitement_echec(data.erreurs);
+                FONCTION_ECHEC(data.erreurs);
                 break;
         }
     };
@@ -240,8 +246,14 @@ function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type', 
             text = 'Votre modification a été effectuée avec succès.';
         }
 
-        form[0].reset();
-        $('#' + NOM_BTN_ANNULER).trigger('click');
+        if(!FONCTION_ECHEC)
+        {
+           form[0].reset();
+            $('#' + NOM_BTN_ANNULER).trigger('click'); 
+        }else{
+            const btn_matricule_versement = $('#btn_matricule_versement');
+            btn_matricule_versement.trigger('click');
+        }       
 
         Swal.fire({
             title: title,
@@ -250,6 +262,7 @@ function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type', 
             timer: 1500
         });
 
+        return;
         // On charge les nouvelles données avec la fonction de l'action liste
         action_liste(URL_LISTE, NOM_TABLEAU);
     };
@@ -268,6 +281,8 @@ function action_ajouter(PREFIX_CHAMP, PREFIX_URL, NOM_FORMULAIRE = 'form_type', 
             });
         });
     };
+
+    FONCTION_ECHEC = FONCTION_ECHEC ? FONCTION_ECHEC : traitement_echec;
 
     const creerDiv = function (cible, message) {
         // Créér un div pour afficher l'erreur
