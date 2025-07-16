@@ -67,29 +67,27 @@ function initialiser() {
     // On initialise le formulaire avec la données
     let FORM = document.getElementsByTagName('form');
     $.each(FORM[0], function (i, element) {
-        
+
         if (element.nodeName.toLowerCase() == 'input') {
-            if(element.type != 'hidden')
-            {
+            if (element.type != 'hidden') {
                 element.value = '';
             }
         } else if (element.nodeName.toLowerCase() == 'select') {
             let options = Array.from(element.options);
 
-            if(!element.getAttribute('disabled'))
-            {
+            if (!element.getAttribute('disabled')) {
                 // Selection de select
                 options.forEach((o, i) => {
                     if (o.value == '') element.selectedIndex = i;
                 });
-            }else{
+            } else {
                 // Selection de select
                 options.forEach((o, i) => {
                     if (o.value == id_disabled) element.selectedIndex = i;
                 });
             }
-            
-        }else if (element.nodeName.toLowerCase() == 'textarea') {
+
+        } else if (element.nodeName.toLowerCase() == 'textarea') {
             element.value = "";
         }
     });
@@ -102,20 +100,17 @@ function initialiser() {
 }
 
 // Fonction de sauvegarde de l'id_desabled
-function getId_disabled()
-{
+function getId_disabled() {
     let FORM = document.getElementsByTagName('form');
     $.each(FORM[0], function (i, element) {
-        
-        if (element.nodeName.toLowerCase() == 'select') 
-        {
-            if(element.getAttribute('disabled'))
-            {
+
+        if (element.nodeName.toLowerCase() == 'select') {
+            if (element.getAttribute('disabled')) {
                 // Selection de select
                 let options = Array.from(element.options);
                 options.forEach((o, i) => {
                     if (o.getAttribute('selected')) id_disabled = o.value;
-                });                
+                });
             }
         }
     });
@@ -124,27 +119,25 @@ function getId_disabled()
 
 // Fonction de sauvegarde de la date d'enregistrement
 // Cette fonction est redéfinie dans le js correspondant
-function getDateEnre()
-{
+function getDateEnre() {
     // Cette fonction est rédéfinie dans le js qui contient une date
 }
 
 // initialisation du champ select
-function initialiser_select(select_principal, select_cible, URL, LABEL)
-{
-    $('#'+ select_principal).on('change', function(e){
+function initialiser_select(select_principal, select_cible, URL, LABEL) {
+    $('#' + select_principal).on('change', function (e) {
         const PATH_URL = "/" + URL + "/select";
         let form = new FormData();
         form.append('id', $(this).val());
         form.append('label', LABEL);
 
         fetch(PATH_URL, {
-            method : 'POST',
+            method: 'POST',
             body: form
         })
             .then(reponse => reponse.json())
             .then(json => traitementJson(json))
-        ;
+            ;
 
         // Fonction de gestion du traitement du retour des données jsaon du fetch
         function traitementJson(data) {
@@ -161,14 +154,106 @@ function initialiser_select(select_principal, select_cible, URL, LABEL)
         };
 
         const traitement_succes = function (html) {
-            $('#'+ select_cible).html(html);        
+            $('#' + select_cible).html(html);
         };
 
         const traitement_echec = function (erreur) {
-            $('#'+ select_cible).html(erreur);
+            $('#' + select_cible).html(erreur);
         };
-        
-       
+
+
+    });
+}
+
+/**
+ * tableau_vide Permet l'affichage du message pour indiquer qu'il n'y a aucune données.
+ * @param {string} nom_tableau Nom du tableau à manipuler
+ * @param {array} table  Tableau ciblé (le nom du tableau avec le #)
+ */
+function tableau_vide(nom_tableau, table) {
+    let tbody = $('#' + nom_tableau + ' tbody');
+    tbody.remove();
+    table.DataTable({
+        language: {
+            "decimal": "",
+            "emptyTable": "Aucune données disponible",
+            "info": "De _START_ à _END_ sur _TOTAL_ lignes",
+            "infoEmpty": "De 0 à 0 sur 0 lignes",
+            "infoFiltered": "(filtré depuis les _MAX_ lignes)",
+            "infoPostFix": "",
+            "thousands": ",",
+            "lengthMenu": "Affiche _MENU_ lignes",
+            "loadingRecords": "Chargement...",
+            "processing": "",
+            "search": "Recherche:",
+            "zeroRecords": "Aucune données trouvée",
+            "paginate": {
+                "first": "Premier",
+                "last": "Dernier",
+                "next": "Suivant",
+                "previous": "Précédent"
+            },
+            "aria": {
+                "orderable": "Trier par cette colonne",
+                "orderableReverse": "Trie décroissant par cette colonne"
+            }
+        },
+        destroy: true
+    });
+};
+
+/* Cette methode récupère une chaine de caractère bien spécifique,
+   la transforme en tableau pour le DataTable
+*/
+function formater_donnees(donnees) {
+    var datas = [], i = 0, t = null, data = "";
+    data = donnees.split("!x!");
+    data.forEach(e => {
+        t = e.split(";x;");
+        datas[i] = t;
+        i++;
+    });
+
+    return datas;
+}
+
+/**
+ * tableau_data Permet l'affichage des données formatées.
+ * @param {string} nom_tableau Nom du tableau à manipuler
+ * @param {array} table  Tableau ciblé (le nom du tableau avec le #)
+ */
+function tableau_data(table, reponse) {
+    const donnees = formater_donnees(reponse);
+    table.DataTable({
+        data: donnees,
+        language: {
+            "decimal": "",
+            "emptyTable": "Aucune données disponible",
+            "info": "De _START_ à _END_ sur _TOTAL_ lignes",
+            "infoEmpty": "De 0 à 0 sur 0 lignes",
+            "infoFiltered": "(filtré depuis les _MAX_ lignes)",
+            "infoPostFix": "",
+            "thousands": ",",
+            "lengthMenu": "Affiche _MENU_ lignes",
+            "loadingRecords": "Chargement...",
+            "processing": "",
+            "search": "Recherche:",
+            "zeroRecords": "Aucune données trouvée",
+            "paginate": {
+                "first": "Premier",
+                "last": "Dernier",
+                "next": "Suivant",
+                "previous": "Précédent"
+            },
+            "aria": {
+                "orderable": "Trier par cette colonne",
+                "orderableReverse": "Trie décroissant par cette colonne"
+            }
+        },
+        //buttons: ['copy', 'csv', 'excel', 'pdf', 'print'] 
+        processing: true,
+        destroy: true
+
     });
 }
 //---------------------------------------------------
@@ -179,9 +264,9 @@ function initialiser_select(select_principal, select_cible, URL, LABEL)
 
 // Action ajouter
 function action_ajouter(
-    PREFIX_CHAMP, PREFIX_URL, 
-    NOM_FORMULAIRE = 'form_type', 
-    NOM_TABLEAU = 'dataTable', 
+    PREFIX_CHAMP, PREFIX_URL,
+    NOM_FORMULAIRE = 'form_type',
+    NOM_TABLEAU = 'dataTable',
     NOM_BTN_AJOUTER = 'ajouter',
     FONCTION_ECHEC = null
 ) {
@@ -195,7 +280,7 @@ function action_ajouter(
 
     btn.on('click', function (e) {
         e.preventDefault();
-        
+
         // Affichage du chargement
         imageChargement(loader, 'flex');
 
@@ -246,14 +331,13 @@ function action_ajouter(
             text = 'Votre modification a été effectuée avec succès.';
         }
 
-        if(!FONCTION_ECHEC)
-        {
-           form[0].reset();
-            $('#' + NOM_BTN_ANNULER).trigger('click'); 
-        }else{
+        if (!FONCTION_ECHEC) {
+            form[0].reset();
+            $('#' + NOM_BTN_ANNULER).trigger('click');
+        } else {
             const btn_matricule_versement = $('#btn_matricule_versement');
             btn_matricule_versement.trigger('click');
-        }       
+        }
 
         Swal.fire({
             title: title,
@@ -310,8 +394,7 @@ function action_liste(URL, NOM_TABLEAU = 'dataTable') {
         .then(json => traitementJson(json));
 
     const traitementJson = function (data) {
-        if(!id_disabled)
-        {
+        if (!id_disabled) {
             getId_disabled();
         }
 
@@ -333,97 +416,13 @@ function action_liste(URL, NOM_TABLEAU = 'dataTable') {
         tableau_data(table, html);
     };
 
-
     const traitement_echec = function () {
         tableau_vide(NOM_TABLEAU, table)
     };
-
-    const tableau_vide = function (nom_tableau, table) {
-        let tbody = $('#' + nom_tableau + ' tbody');
-        tbody.remove();
-        table.DataTable({
-            language: {
-                "decimal": "",
-                "emptyTable": "Aucune données disponible",
-                "info": "De _START_ à _END_ sur _TOTAL_ lignes",
-                "infoEmpty": "De 0 à 0 sur 0 lignes",
-                "infoFiltered": "(filtré depuis les _MAX_ lignes)",
-                "infoPostFix": "",
-                "thousands": ",",
-                "lengthMenu": "Affiche _MENU_ lignes",
-                "loadingRecords": "Chargement...",
-                "processing": "",
-                "search": "Recherche:",
-                "zeroRecords": "Aucune données trouvée",
-                "paginate": {
-                    "first": "Premier",
-                    "last": "Dernier",
-                    "next": "Suivant",
-                    "previous": "Précédent"
-                },
-                "aria": {
-                    "orderable": "Trier par cette colonne",
-                    "orderableReverse": "Trie décroissant par cette colonne"
-                }
-            },
-            destroy: true
-        });
-    };
-
-    /* Cette methode récupère une chaine de caractère bien spécifique,
-       la transforme en tableau pour le DataTable
-    */
-    function formater_donnees(donnees) {
-        var datas = [], i = 0, t = null, data = "";
-        data = donnees.split("!x!");
-        data.forEach(e => {
-            t = e.split(";x;");
-            datas[i] = t;
-            i++;
-        });
-
-        return datas;
-    }
-
-    const tableau_data = function (table, reponse) {
-        const donnees = formater_donnees(reponse);
-        table.DataTable({
-            data: donnees,
-            language: {
-                "decimal": "",
-                "emptyTable": "Aucune données disponible",
-                "info": "De _START_ à _END_ sur _TOTAL_ lignes",
-                "infoEmpty": "De 0 à 0 sur 0 lignes",
-                "infoFiltered": "(filtré depuis les _MAX_ lignes)",
-                "infoPostFix": "",
-                "thousands": ",",
-                "lengthMenu": "Affiche _MENU_ lignes",
-                "loadingRecords": "Chargement...",
-                "processing": "",
-                "search": "Recherche:",
-                "zeroRecords": "Aucune données trouvée",
-                "paginate": {
-                    "first": "Premier",
-                    "last": "Dernier",
-                    "next": "Suivant",
-                    "previous": "Précédent"
-                },
-                "aria": {
-                    "orderable": "Trier par cette colonne",
-                    "orderableReverse": "Trie décroissant par cette colonne"
-                }
-            },
-            //buttons: ['copy', 'csv', 'excel', 'pdf', 'print'] 
-            processing: true,
-            destroy: true
-
-        });
-    };
-
 }
 
 // Action supprimer
-function action_supprimer(URL, NOM_TABLEAU = 'dataTable') {
+function action_supprimer(URL, NOM_TABLEAU = 'dataTable', SUPPRIMER_VERSEMENT = null) {
     // Les variables globales
     let table = $('#' + NOM_TABLEAU);
     const URL_LISTE = URL;
@@ -477,7 +476,14 @@ function action_supprimer(URL, NOM_TABLEAU = 'dataTable') {
         });
 
         // On charge les nouvelles données avec la fonction de l'action liste
-        action_liste(URL_LISTE);
+        if(SUPPRIMER_VERSEMENT)
+        {   
+            const btn_matricule_versement = $('#btn_matricule_versement');
+            btn_matricule_versement.trigger('click');
+        }else{
+            action_liste(URL_LISTE);
+        }
+        
     };
 
     const traitement_echec = function (message) {
@@ -534,7 +540,7 @@ function action_check(URL, NOM_CHAMP, TEXT_TITRE, FONCTION_SUCCES = null, NOM_TA
             }
         };
 
-                // Définition des fonctions
+        // Définition des fonctions
         const traitement_succes = function (objet, id_nom_champ) {
             // On sauvegarde l'id dans la variable globale pour la modification
             id_modifier = objet.id;
@@ -552,7 +558,7 @@ function action_check(URL, NOM_CHAMP, TEXT_TITRE, FONCTION_SUCCES = null, NOM_TA
                         options.forEach((o, i) => {
                             if (parseInt(o.value) == parseInt(valeur)) champ.selectedIndex = i;
                         });
-                    }else if (champ.nodeName.toLowerCase() == 'textarea') {
+                    } else if (champ.nodeName.toLowerCase() == 'textarea') {
                         champ.value = valeur;
                     }
                 }

@@ -29,15 +29,11 @@ final class VersementTraitement extends TraitementAbstract
         $nb = count(value: $tableau);
 
         foreach ($tableau as $data) {
-            //$annee = htmlentities(string: $data->getAnneeScolaire()->getAnnee());
-            $classe = htmlentities(string: $data->getClasse()->getClasse());
+            $nomcomplet = htmlspecialchars(string: $data->getInscrire()->getEleve()->getNomComplet());
+            $matricule = htmlspecialchars(string: $data->getInscrire()->getEleve()->getMatricule());
+            $classe = htmlspecialchars(string: $data->getInscrire()->getClasse()->getClasse());
+            $montant = number_format(num: $data->getMontant(),decimals: 0,decimal_separator: '', thousands_separator: ' ') ;
             $date = $data->getDateAffichage();
-            $eleve = $data->getEleve();
-            $nomcomplet = htmlentities(string: $eleve->getNomComplet());
-            $matricule = htmlentities(string: $eleve->getMatricule());
-            $contact = htmlentities(string: $eleve->getContact());
-            $contactparent = htmlentities(string: $eleve->getContactparent());
-            $nom = $nomcomplet . " : " . $classe;
 
             $i++;
             $v = ($i != $nb) ? '!x!' : '';
@@ -45,10 +41,9 @@ final class VersementTraitement extends TraitementAbstract
                 $nomcomplet . $separateur .
                 $matricule . $separateur .
                 $classe . $separateur .
-                $contact . $separateur .
-                $contactparent . $separateur .
+                $montant . $separateur .
                 $date . $separateur .
-                $this->lien_a(id: $data->getId(), nom: $nom) . $v;
+                $this->lien_a(id: $data->getId(), nom: "Versement n°$i") . $v;
         }
 
         return $tab;
@@ -85,8 +80,8 @@ final class VersementTraitement extends TraitementAbstract
     protected function getObjet(mixed $entity): array
     {
         $objet['id'] = $entity['data']['id_inscrire'];
-        $objet['classe'] = $entity['data']['classe'];
-        $objet['nom'] = htmlentities(string: $entity['data']['nom'] . ' ' . $entity['data']['prenoms']);
+        $objet['classe'] = htmlspecialchars(string: $entity['data']['classe']);
+        $objet['nom'] = htmlspecialchars(string: $entity['data']['nom'] . ' ' . $entity['data']['prenoms']);
 
         $infos['totalVersement'] = $entity['totalVersement'];
         $infos['scolariteTotal'] = number_format(num: $entity['scolariteTotal'], decimals: 0, decimal_separator: '', thousands_separator: ' '); 
@@ -238,9 +233,7 @@ final class VersementTraitement extends TraitementAbstract
     {
         return <<<HTML
     <div class="d-sm-inline-flex">
-        <a href="#" class="text-white mr-1 btn btn-success btn-sm editBtn" title="Modifier" data-id="$id" data-toggle="modal" data-target="#ajouterBackdrop"><i class="typcn typcn-edit"></i></a>
-        <a href="#" class="text-white mr-1 btn btn-secondary btn-sm versementBtn" title="Versement" data-id="$id"><i class="typcn typcn-credit-card"></i></a>
-        <a href="#" class="text-white mr-1 btn btn-warning btn-sm reductionBtn" title="Réduction" data-id="$id"><i class="typcn typcn-puzzle"></i></a>
+        <a href="#" class="text-white mr-1 btn btn-success btn-sm printBtn" title="Imprimer" data-id="$id"><i class="typcn typcn-printer"></i></a>
         <a href="#" class="text-white btn btn-danger btn-sm deleteBtn" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i></a>
     </div>
 HTML;

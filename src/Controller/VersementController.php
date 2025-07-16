@@ -46,14 +46,15 @@ final class VersementController extends AbstractController
     #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["POST"])]
     public function liste(Request $request): Response
     {
-        // On récupère l'ID inscrire pour le passer en paramètre de la recherche
+        // On récupère l'ID inscrire et on récupère l'inscrire
         $id_inscrire = (int) ($request->request->all())['versement_type_form']['id'];
         $objet = $this->objetRepository->findInscrireById(id_inscrire: $id_inscrire);
-        return new JsonResponse(['code'=>'SUCCES', 'data' => $objet->getId()]);
+        $critaire = ['inscrire' => $objet];
+        
         /**
          * Cette fonction liste du controller permet la gestion du retour de la liste des objets
          */
-        return $this->controller->liste(objetRepo: $this->objetRepository);
+        return $this->controller->liste(objetRepo: $this->objetRepository, critaire: $critaire);
     }
 
     #[Route(path: '/check/{matricule}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['matricule' => '\w+'])]

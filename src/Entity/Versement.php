@@ -114,6 +114,16 @@ class Versement
         return $this;
     }
 
+    public function getDateSupprimerAffichage() : string
+    {
+        return ($this->getDateSuppression())->format(format: "d/m/Y H:i");
+    }
+
+    public function getDateAffichage() : string
+    {
+        return ($this->getDateVersement())->format(format: "d/m/Y H:i");
+    }
+
     /**
      * Cette méthode doit être public pour fonctionner
      * Elle est appelée avant chaque enregistrement

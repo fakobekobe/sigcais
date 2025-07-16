@@ -97,10 +97,8 @@ function initialiser_data(ID_FORM, ID_DATE, IGNORE_CHAMP = null) {
 
     $.each(FORM, function (i, element) {
         if (element.nodeName.toLowerCase() == 'input') {
-            if (element.type != 'hidden') {
-                if (!IGNORE_CHAMP || IGNORE_CHAMP != element.getAttribute('id')) {
-                    element.value = '';
-                }
+            if (!IGNORE_CHAMP || IGNORE_CHAMP != element.getAttribute('id')) {
+                element.value = '';
             }
         } else if (element.nodeName.toLowerCase() == 'select') {
             let options = Array.from(element.options);
@@ -175,7 +173,7 @@ function initialisation_statut(ETAT = 0) {
 }
 
 // Action rechercher le matricule
-function action_rechercher_matricule(URL, NOM_CHAMP, ID_FORM, ID_DATE, IGNORE_CHAMP, TABLE_NOM) {
+function action_rechercher_matricule(URL, NOM_CHAMP, ID_FORM, ID_DATE, IGNORE_CHAMP) {
     // Les variables globales
     const NOM_BTN = 'btn_matricule_versement';
     let Btn = $('#' + NOM_BTN),
@@ -241,8 +239,9 @@ function action_rechercher_matricule(URL, NOM_CHAMP, ID_FORM, ID_DATE, IGNORE_CH
             etat = parseInt(objet.infos.restePayer) ? 1 : 2;
             // On initialise le statut
             initialisation_statut(etat);
+
             // On affiche la liste dans le tableau
-            action_liste_versement(URL,ID_FORM, TABLE_NOM);
+            action_liste_versement(URL, ID_FORM);
         };
 
         function traitement_echec(message) {
@@ -255,6 +254,9 @@ function action_rechercher_matricule(URL, NOM_CHAMP, ID_FORM, ID_DATE, IGNORE_CH
 
             // On initialise le formulaire et le statut
             execute_initialisation(ID_FORM, ID_DATE, IGNORE_CHAMP);
+
+            // On affiche la liste dans le tableau
+            action_liste_versement(URL, ID_FORM);
         }
     });
 }
@@ -274,7 +276,7 @@ const traitement_echec_versement = function (erreurs = null) {
 };
 
 // Action liste
-function action_liste_versement(URL, NOM_FORM, NOM_TABLEAU = 'dataTable') {
+function action_liste_versement(URL, NOM_FORM, NOM_TABLEAU = 'dataTableVersement') {
     // Les variables globales
     let URL_FETCH = "/" + URL + "/liste",
         table = $('#' + NOM_TABLEAU),
@@ -291,18 +293,8 @@ function action_liste_versement(URL, NOM_FORM, NOM_TABLEAU = 'dataTable') {
         .then(json => traitementJson(json));
 
     const traitementJson = function (data) {
-        if(!id_disabled)
-        {
-            getId_disabled();
-        }
-
-        // Appel de la fonction d'enregistrement de la date
-        getDateEnre();
-
         switch (data.code) {
             case 'SUCCES':
-                console.log(data.data);
-                return;
                 traitement_succes(data.html);
                 break;
 
@@ -320,89 +312,6 @@ function action_liste_versement(URL, NOM_FORM, NOM_TABLEAU = 'dataTable') {
     const traitement_echec = function () {
         tableau_vide(NOM_TABLEAU, table)
     };
-
-    const tableau_vide = function (nom_tableau, table) {
-        let tbody = $('#' + nom_tableau + ' tbody');
-        tbody.remove();
-        table.DataTable({
-            language: {
-                "decimal": "",
-                "emptyTable": "Aucune données disponible",
-                "info": "De _START_ à _END_ sur _TOTAL_ lignes",
-                "infoEmpty": "De 0 à 0 sur 0 lignes",
-                "infoFiltered": "(filtré depuis les _MAX_ lignes)",
-                "infoPostFix": "",
-                "thousands": ",",
-                "lengthMenu": "Affiche _MENU_ lignes",
-                "loadingRecords": "Chargement...",
-                "processing": "",
-                "search": "Recherche:",
-                "zeroRecords": "Aucune données trouvée",
-                "paginate": {
-                    "first": "Premier",
-                    "last": "Dernier",
-                    "next": "Suivant",
-                    "previous": "Précédent"
-                },
-                "aria": {
-                    "orderable": "Trier par cette colonne",
-                    "orderableReverse": "Trie décroissant par cette colonne"
-                }
-            },
-            destroy: true
-        });
-    };
-
-    /* Cette methode récupère une chaine de caractère bien spécifique,
-       la transforme en tableau pour le DataTable
-    */
-    function formater_donnees(donnees) {
-        var datas = [], i = 0, t = null, data = "";
-        data = donnees.split("!x!");
-        data.forEach(e => {
-            t = e.split(";x;");
-            datas[i] = t;
-            i++;
-        });
-
-        return datas;
-    }
-
-    const tableau_data = function (table, reponse) {
-        const donnees = formater_donnees(reponse);
-        table.DataTable({
-            data: donnees,
-            language: {
-                "decimal": "",
-                "emptyTable": "Aucune données disponible",
-                "info": "De _START_ à _END_ sur _TOTAL_ lignes",
-                "infoEmpty": "De 0 à 0 sur 0 lignes",
-                "infoFiltered": "(filtré depuis les _MAX_ lignes)",
-                "infoPostFix": "",
-                "thousands": ",",
-                "lengthMenu": "Affiche _MENU_ lignes",
-                "loadingRecords": "Chargement...",
-                "processing": "",
-                "search": "Recherche:",
-                "zeroRecords": "Aucune données trouvée",
-                "paginate": {
-                    "first": "Premier",
-                    "last": "Dernier",
-                    "next": "Suivant",
-                    "previous": "Précédent"
-                },
-                "aria": {
-                    "orderable": "Trier par cette colonne",
-                    "orderableReverse": "Trie décroissant par cette colonne"
-                }
-            },
-            //buttons: ['copy', 'csv', 'excel', 'pdf', 'print'] 
-            processing: true,
-            destroy: true
-
-        });
-    };
-
 }
 
 
@@ -411,10 +320,11 @@ cible_versement();
 annuler_formulaire(ID_BTN_ANNULER, ID_FORM_, ID_DATE_);
 action_rechercher_matricule(P_URL_VERSEMENT, NOM_FORM_VERSEMENT, ID_FORM_, ID_DATE_, CHAMP_IGNORE, NOM_TABLE_VERSEMENT);
 action_ajouter(
-    NOM_FORM_VERSEMENT, 
-    P_URL_VERSEMENT, 
-    ID_FORM_, 
-    NOM_TABLE_VERSEMENT, 
-    BTN_AJOUTER_VERSEMENT, 
+    NOM_FORM_VERSEMENT,
+    P_URL_VERSEMENT,
+    ID_FORM_,
+    NOM_TABLE_VERSEMENT,
+    BTN_AJOUTER_VERSEMENT,
     traitement_echec_versement
 );
+action_supprimer(P_URL_VERSEMENT, NOM_TABLE_VERSEMENT, true);

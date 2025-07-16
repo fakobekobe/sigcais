@@ -162,7 +162,7 @@ final class TraitementController
 
         // On récupère la liste des objets
         $liste = $objetRepo->findBy(criteria: $critaire, orderBy: ['id' => "DESC"]);
-
+        //return new JsonResponse(['code'=>'SUCCES', 'data' => count(value: $liste)]);
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->traitementActionLister(mixe: $liste);
