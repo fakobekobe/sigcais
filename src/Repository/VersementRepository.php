@@ -14,6 +14,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Trait\TraitementTrait;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Query\Parameter;
+use Twig\Environment as TwigE;
 
 /**
  * @extends ServiceEntityRepository<Versement>
@@ -33,9 +34,12 @@ class VersementRepository extends ServiceEntityRepository
         return new Versement;
     }
 
-    public function initTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?ServiceEntityRepository $repo = null) : void
+    public function initTraitement(?FormInterface $formInterface = null, 
+    ?EntityManagerInterface $entityManager = null, 
+    ?ServiceEntityRepository $repo = null,
+    ?TwigE $twig = null) : void
     {
-        $objetT = new VersementTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);
+        $objetT = new VersementTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo, twig: $twig);
         $this->setTraitement(traitement: $objetT);
     }
 
@@ -68,18 +72,39 @@ class VersementRepository extends ServiceEntityRepository
         return $this->getObjetRepo()->findOneBy(criteria: ['id' => $id_inscrire]);
     }
 
-    public function findSommeVersementByInscrcire(int $id_inscrire) : mixed
+    public function findSommeVersementByInscrcire(int $id_inscrire, ?bool $supprimer = null) : int
     {
+        $supprimer = $supprimer ?: false;
         $somme = $this->createQueryBuilder(alias: 'v')
             ->select(  'SUM(v.montant) as somme')
-            ->Where('v.inscrire = :id_inscrire')
-            ->setParameter(key: 'id_inscrire', value: $id_inscrire)
+            ->Where('v.inscrire = :id_inscrire AND v.supprimer = :supprimer')
+            ->setParameters(parameters: new ArrayCollection(elements: [
+                new Parameter(name: 'id_inscrire', value: $id_inscrire),
+                new Parameter(name: 'supprimer', value: $supprimer)
+            ]))
             ->getQuery()
             ->getOneOrNullResult()
         ;
 
         return $somme['somme'] ?: 0;
+    }
 
+    public function findSommeVersementByInscrcireDate(int $id_inscrire, string $date, ?bool $supprimer = null) : int
+    {
+        $supprimer = $supprimer ?: false;
+        $somme = $this->createQueryBuilder(alias: 'v')
+            ->select(  'SUM(v.montant) as somme')
+            ->Where('v.inscrire = :id_inscrire AND v.dateVersement <= :date AND v.supprimer = :supprimer')
+            ->setParameters(parameters: new ArrayCollection(elements: [
+                new Parameter(name: 'id_inscrire', value: $id_inscrire),
+                new Parameter(name: 'supprimer', value: $supprimer),
+                new Parameter(name: 'date', value: $date),
+            ]))
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+
+        return $somme['somme'] ?: 0;
     }
 
     public function getUtilisateur() : User
@@ -93,17 +118,67 @@ class VersementRepository extends ServiceEntityRepository
      * @param int $id_inscrire 
      * @return int
      */
-    public function findTotalVersementsByIdInscrire(int $id_inscrire) : int
+    public function findTotalVersementsByIdInscrire(int $id_inscrire, ?bool $supprimer = null) : int
     {
+        $supprimer = $supprimer ?: false;
         $totalversements = $this->createQueryBuilder(alias: 'v')
             ->select(  'COUNT(v.id) as totalVersements')
-            ->Where('v.inscrire = :id_inscrire')
-            ->setParameter(key: 'id_inscrire', value: $id_inscrire)
+            ->Where('v.inscrire = :id_inscrire AND v.supprimer = :supprimer')
+            ->setParameters(parameters: new ArrayCollection(elements: [
+                new Parameter(name: 'id_inscrire', value: $id_inscrire),
+                new Parameter(name: 'supprimer', value: $supprimer)
+            ]))
             ->getQuery()
             ->getOneOrNullResult()
         ;
 
         return $totalversements['totalVersements'] ?: 0;        
+    }
+
+    /**
+     * imprimer_versement permet de récupérer les données pour l'impression du versement
+     * @param int $id_versement est l'ID du versement à manipuler
+     * @return array les le tableau des données
+     */
+    public function imprimer_versement(int $id_versement) : array
+    {
+        $data = [];
+
+        // On récupère le versement
+        $versement = $this->findOneBy(criteria: ['id' => $id_versement]);
+
+        $data['nom'] = $versement->getInscrire()->getEleve()->getNomComplet();
+        $data['matricule'] = $versement->getInscrire()->getEleve()->getMatricule();
+        $data['classe'] = $versement->getInscrire()->getClasse()->getClasse();
+        $data['date'] = $versement->getDateAffichage();
+        $data['montant'] = number_format(num: $versement->getMontant(),
+                                        decimals: 0, 
+                                        decimal_separator: '', 
+                                        thousands_separator: ' ');                                                      
+
+        $montantverse = $this->findSommeVersementByInscrcireDate(id_inscrire: $versement->getInscrire()->getId(), date: $versement->getDateDB());
+        $data['montantverse'] = number_format(num: $montantverse,
+                                        decimals: 0, 
+                                        decimal_separator: '', 
+                                        thousands_separator: ' ');
+
+        $scolarite = $this->findFraisScolaire(id_classe: $versement->getInscrire()->getClasse()->getId(),
+                                                id_anneescolaire: $versement->getInscrire()->getAnneescolaire()->getId());
+        $data['scolarite'] = number_format(num: $scolarite,
+                                        decimals: 0, 
+                                        decimal_separator: '', 
+                                        thousands_separator: ' ');
+        
+        
+        $data['remise'] = 0;
+        $reste = $scolarite  - ($montantverse + $data['remise']);
+        $data['restepayer'] = number_format(num: $reste,
+                                        decimals: 0, 
+                                        decimal_separator: '', 
+                                        thousands_separator: ' ');
+        
+
+        return $data;
     }
 
 }

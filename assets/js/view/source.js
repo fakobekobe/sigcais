@@ -256,6 +256,30 @@ function tableau_data(table, reponse) {
 
     });
 }
+
+
+function imprime_zone(titre, contenu, largeur = '0', hauteur = '0')
+{
+    // Définie la zone à imprimer
+    //let zi = document.getElementById(contenu).innerHTML;
+    // Ouvre une nouvelle fenetre
+    let f = window.open("", "ZoneImpr", "height="+ hauteur +", width="+ largeur +", toolbar=0, menubar=0, scrollbars=1, resizable=1,status=0, location=0, left=0, top=0");
+    
+    // Définit le Style de la page
+    f.document.body.style.color = '#000000';
+    f.document.body.style.backgroundColor = '#FFFFFF';
+    f.document.body.style.padding = "0px";
+    f.document.body.style.margin = "0px";
+
+    // Ajoute les Données
+    f.document.title = titre;
+    f.document.body.innerHTML += " " + contenu + " ";
+    // Imprime et ferme la fenetre
+    f.window.print();
+    f.window.close();
+    return true;
+}
+
 //---------------------------------------------------
 
 
@@ -264,7 +288,8 @@ function tableau_data(table, reponse) {
 
 // Action ajouter
 function action_ajouter(
-    PREFIX_CHAMP, PREFIX_URL,
+    PREFIX_CHAMP, 
+    PREFIX_URL,
     NOM_FORMULAIRE = 'form_type',
     NOM_TABLEAU = 'dataTable',
     NOM_BTN_AJOUTER = 'ajouter',
@@ -300,7 +325,7 @@ function action_ajouter(
             .then(json => traitementJson(json));
     });
 
-    // Fonction de gestion du traitement du retour des données jsaon du fetch
+    // Fonction de gestion du traitement du retour des données json du fetch
     function traitementJson(data) {
         // Annulation du chargement
         imageChargement(loader, 'none');
@@ -331,14 +356,6 @@ function action_ajouter(
             text = 'Votre modification a été effectuée avec succès.';
         }
 
-        if (!FONCTION_ECHEC) {
-            form[0].reset();
-            $('#' + NOM_BTN_ANNULER).trigger('click');
-        } else {
-            const btn_matricule_versement = $('#btn_matricule_versement');
-            btn_matricule_versement.trigger('click');
-        }
-
         Swal.fire({
             title: title,
             text: text,
@@ -346,9 +363,16 @@ function action_ajouter(
             timer: 1500
         });
 
-        return;
-        // On charge les nouvelles données avec la fonction de l'action liste
-        action_liste(URL_LISTE, NOM_TABLEAU);
+        if (!FONCTION_ECHEC) {
+            form[0].reset();
+            $('#' + NOM_BTN_ANNULER).trigger('click');
+            // On charge les nouvelles données avec la fonction de l'action liste
+            action_liste(URL_LISTE, NOM_TABLEAU);
+        } else {
+            const btn_matricule_versement = $('#btn_matricule_versement');
+            btn_matricule_versement.trigger('click');
+        }    
+        
     };
 
     const traitement_echec = function (erreurs) {
@@ -544,7 +568,7 @@ function action_check(URL, NOM_CHAMP, TEXT_TITRE, FONCTION_SUCCES = null, NOM_TA
         const traitement_succes = function (objet, id_nom_champ) {
             // On sauvegarde l'id dans la variable globale pour la modification
             id_modifier = objet.id;
-            let champ = null;
+            let champ = null;            
 
             // On initialise les champs avec la données
             $.each(objet, function (label, valeur) {

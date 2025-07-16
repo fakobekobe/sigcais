@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Utilitaire\Utilitaire;
+use Twig\Environment as TwigE;
 
 final class TraitementController
 {
@@ -90,7 +91,6 @@ final class TraitementController
         string $nomFormulaireVersement
     ): array {
         $retour = [];
-
         // Création du formulaire inscription
         $objet_inscription = $objetRepo->new();
         $form_inscription = $this->formFactory->create(type: $formTypeInscription, data: $objet_inscription, options: [
@@ -270,5 +270,24 @@ final class TraitementController
         return $ob->traitementActionSelect(label: $label, mixe: $id);
     }
 
+    /**
+     * imprimer est une méthode qui permet l'impression des données
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @param int $id
+     * @return \Symfony\Component\HttpFoundation\Response Le code SUCCES ou ECHEC et le message à afficher à l'utilisateur
+     */
+    public function imprimer(ServiceEntityRepository $objetRepo, int $id, TwigE $twig): Response
+    {
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        /**
+         * @var \App\Repository\VersementRepository
+         */
+        $objet = $objetRepo;
+        $objet->initTraitement(repo: $objetRepo, twig: $twig);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($objetRepo->getTraitement())->traitementActionImprimer(mixe: $id);
+    }
 
 }

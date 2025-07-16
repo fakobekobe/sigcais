@@ -124,6 +124,11 @@ class Versement
         return ($this->getDateVersement())->format(format: "d/m/Y H:i");
     }
 
+    public function getDateDB() : string
+    {
+        return $this->getDateVersement()->format(format: "Y-m-d H:i:s");
+    }
+
     /**
      * Cette méthode doit être public pour fonctionner
      * Elle est appelée avant chaque enregistrement

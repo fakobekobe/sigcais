@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Controller\TraitementController;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Twig\Environment as TwigE;
 
 #[Route(path: '/versements')]
 final class VersementController extends AbstractController
@@ -25,6 +26,7 @@ final class VersementController extends AbstractController
     public function __construct(
         private EntityManagerInterface $em,
         private ManagerRegistry $registry,
+        private TwigE $twig
     ){
         $this->objetRepository = new VersementRepository(registry: $registry); // A modifier *******
         $this->controller = new TraitementController();
@@ -49,7 +51,7 @@ final class VersementController extends AbstractController
         // On récupère l'ID inscrire et on récupère l'inscrire
         $id_inscrire = (int) ($request->request->all())['versement_type_form']['id'];
         $objet = $this->objetRepository->findInscrireById(id_inscrire: $id_inscrire);
-        $critaire = ['inscrire' => $objet];
+        $critaire = ['inscrire' => $objet, 'supprimer' => false];
         
         /**
          * Cette fonction liste du controller permet la gestion du retour de la liste des objets
@@ -59,7 +61,7 @@ final class VersementController extends AbstractController
 
     #[Route(path: '/check/{matricule}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['matricule' => '\w+'])]
     public function check(string $matricule) : Response
-    {
+    {        
         /**
          * Cette méthode liste du controller permet la gestion du chargement des données pour l'affichage des infos de l'inscrit
          */
@@ -76,6 +78,22 @@ final class VersementController extends AbstractController
             objetRepo: $this->objetRepository, 
             em: $this->em,  
             id: $id,
+        );
+    }
+
+    #[Route(path:'/imprimer', name: self::PREFIX_NAME . "_imprimer", methods: ["POST"])]
+    public function imprimer(Request $request): Response
+    {
+        // On récupère l'ID versement
+        $id_versement = (int) $request->request->get(key: 'id');
+
+        /**
+         * Cette méthode du controller permet la suppression d'un objet
+         */
+        return $this->controller->imprimer(
+            objetRepo: $this->objetRepository,
+            id: $id_versement,
+            twig: $this->twig
         );
     }
 }

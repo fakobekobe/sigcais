@@ -31,13 +31,13 @@ final class InscrireTraitement extends TraitementAbstract
 
         foreach ($tableau as $data) {
             //$annee = htmlentities(string: $data->getAnneeScolaire()->getAnnee());
-            $classe = htmlentities(string: $data->getClasse()->getClasse());
+            $classe = htmlspecialchars(string: $data->getClasse()->getClasse());
             $date = $data->getDateAffichage();
             $eleve = $data->getEleve();
-            $nomcomplet = htmlentities(string: $eleve->getNomComplet());
-            $matricule = htmlentities(string: $eleve->getMatricule());
-            $contact = htmlentities(string: $eleve->getContact());
-            $contactparent = htmlentities(string: $eleve->getContactparent());
+            $nomcomplet = htmlspecialchars(string: $eleve->getNomComplet());
+            $matricule = htmlspecialchars(string: $eleve->getMatricule());
+            $contact = htmlspecialchars(string: $eleve->getContact());
+            $contactparent = htmlspecialchars(string: $eleve->getContactparent());
             $nom = $nomcomplet . " : " . $classe;
 
             $i++;
@@ -49,7 +49,7 @@ final class InscrireTraitement extends TraitementAbstract
                 $contact . $separateur .
                 $contactparent . $separateur .
                 $date . $separateur .
-                $this->lien_a(id: $data->getId(), nom: $nom) . $v;
+                $this->lien(id: $data->getId(), nom: $nom, matricule: $matricule) . $v;
         }
 
         return $tab;
@@ -246,12 +246,12 @@ final class InscrireTraitement extends TraitementAbstract
      * @param string $nom
      * @return string
      */
-    protected function lien_a(int $id, string $nom): string
+    protected function lien(int $id, string $nom, string $matricule): string
     {
         return <<<HTML
     <div class="d-sm-inline-flex">
         <a href="#" class="text-white mr-1 btn btn-success btn-sm editBtn" title="Modifier" data-id="$id" data-toggle="modal" data-target="#ajouterBackdrop"><i class="typcn typcn-edit"></i></a>
-        <a href="#" class="text-white mr-1 btn btn-secondary btn-sm versementBtn" title="Versement" data-id="$id"><i class="typcn typcn-credit-card"></i></a>
+        <a href="#" class="text-white mr-1 btn btn-secondary btn-sm versementBtn" title="Versement" data-id="$id" data-matricule="$matricule"><i class="typcn typcn-credit-card"></i></a>
         <a href="#" class="text-white mr-1 btn btn-warning btn-sm reductionBtn" title="Réduction" data-id="$id"><i class="typcn typcn-puzzle"></i></a>
         <a href="#" class="text-white btn btn-danger btn-sm deleteBtn" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i></a>
     </div>

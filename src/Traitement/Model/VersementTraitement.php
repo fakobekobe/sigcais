@@ -8,14 +8,15 @@ use App\Traitement\Abstract\TraitementAbstract;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use App\Entity\Versement;
-use App\Entity\Inscrire;
+use Twig\Environment as TwigE;
 
 final class VersementTraitement extends TraitementAbstract
 {
     public function __construct(
         protected ?FormInterface $form = null,
         protected ?EntityManagerInterface $entityManager = null,
-        protected ?ServiceEntityRepository $objetRepository = null
+        protected ?ServiceEntityRepository $objetRepository = null,
+        protected ?TwigE $twig = null
     ) {
         parent::__construct(form: $form, entityManager: $entityManager, objetRepository: $objetRepository);
     }
@@ -61,7 +62,7 @@ final class VersementTraitement extends TraitementAbstract
         $data = $this->objetRepository->findByMatricule(matricule:strtoupper(string: $mixe), id_anneescolaire: 18);
 
         if($data !== null)
-        {
+        {            
             // On récupère les infos du versement
             $liste['totalVersement']  = $this->objetRepository->findTotalVersementsByIdInscrire(id_inscrire: $data['id_inscrire']);          
             $inscrire = $this->objetRepository->findInscrireById(id_inscrire: $data['id_inscrire']);          
@@ -139,6 +140,50 @@ final class VersementTraitement extends TraitementAbstract
 
         return new JsonResponse(data: [
             'code' => self::SUCCES,
+        ]);
+    }
+
+    protected function traitementSuppressionSucces(mixed $objet) : JsonResponse
+    {
+        $objet->setSupprimer(supprimer: true);
+        $this->entityManager->persist(object: $objet);
+        $this->entityManager->flush();
+        return new JsonResponse(data: [
+            'code' => self::SUCCES,
+            'message' => "Votre données a bien été supprimée."
+        ]);
+    }
+
+    /**
+     * traitementActionImprimer est une méthode héritée de TraitementInterface
+     * Elle traite l'action de l'impression des données
+     * @param mixed $mixe est l'id de l'objet à imprimer
+     * @return JsonResponse
+     */
+    public function traitementActionImprimer(mixed $mixe = null) : JsonResponse
+    {
+        if($mixe)
+        {
+            $data = $this->objetRepository->imprimer_versement(id_versement: $mixe);
+            return $this->traitementImprimerSucces(mixe: $data);
+        }else{
+            return $this->traitementImprimerEchec();
+        }
+    }
+
+    public function traitementImprimerSucces(mixed $mixe = null) : JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => self::SUCCES,
+            'html' => $this->twig->render(name: "_includes/imprimer_versement.html.twig", context: ["data" => $mixe])
+        ]);
+    }
+
+    public function traitementImprimerEchec() : JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => self::ECHEC,
+            'message' => "Impossible d'effectuer cette impression"
         ]);
     }
 

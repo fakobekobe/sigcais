@@ -200,6 +200,17 @@ abstract class TraitementAbstract implements TraitementInterface
             'html' => false
         ]);
     }
+
+    /**
+     * traitementActionImprimer est une méthode héritée de TraitementInterface
+     * Elle traite l'action de l'impression des données
+     * @param mixed $mixe est l'id de l'objet à imprimer
+     * @return JsonResponse
+     */
+    public function traitementActionImprimer(mixed $mixe = null) : JsonResponse
+    {
+        return new JsonResponse(data: []);
+    }
     
     protected function chaine_data(array $tableau, ?string $propriete = null): string
     {

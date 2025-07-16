@@ -1,7 +1,7 @@
 // Les variables locales
 let P_URL = 'versement'; // A modifier *******
 let P_URL_VERSEMENT = 'versements'; // A modifier *******
-let NOM_FORM = "inscription_type_form_"; // A modifier *******
+let NOM_FORM = "inscrire_type_form_"; // A modifier *******
 let NOM_FORM_VERSEMENT = "versement_type_form_"; // A modifier *******
 let texteTitre = "Ajouter une inscription"; // A modifier *******
 const ID_TYPE_FORM = "form_type_inscription",
@@ -58,8 +58,8 @@ function cible_versement(NOM_TABLEAU = 'dataTableInscription') {
             versement_tab = $('#versement-tab'),
             inscription = $('#inscription'),
             versement = $('#versement'),
-            form = $('#form_description'),
-            id = this.dataset.id;
+            matricule = $('#versement_type_form_matricule'),
+            btn_matricule_versement = $('#btn_matricule_versement');
 
         inscription_tab.removeClass('active text-danger');
         inscription_tab.attr('aria-selected', 'false');
@@ -68,6 +68,10 @@ function cible_versement(NOM_TABLEAU = 'dataTableInscription') {
         versement_tab.addClass('active text-danger');
         versement_tab.attr('aria-selected', 'true');
         versement.addClass('show active');
+
+        // On initialise le champ
+        matricule.val(this.dataset.matricule);
+        btn_matricule_versement.trigger('click');
     });
 }
 
@@ -314,6 +318,53 @@ function action_liste_versement(URL, NOM_FORM, NOM_TABLEAU = 'dataTableVersement
     };
 }
 
+// Action imprimer
+function action_imprimer(URL, TABLE, titre)
+{
+    let tableau = $('#' + TABLE);
+    const URL_FETCH = "/" + URL + "/imprimer";
+
+    tableau.on('click', '.printBtn', function(e){
+        e.preventDefault();
+
+        let form = new FormData();
+        form.append('id', this.dataset.id);
+
+        fetch(URL_FETCH, {
+            method: 'POST',
+            body: form
+        })
+        .then(reponse => reponse.json())
+        .then(json => traitementJson(json));
+
+        // Fonction de gestion du traitement du retour des données json du fetch
+        function traitementJson(data) {
+            switch (data.code) {
+                case 'SUCCES':
+                    traitement_succes(data.html);
+                    break;
+
+                case 'ECHEC':
+                    traitement_echec(data.message);
+                    break;
+            }
+        };
+
+        const traitement_succes = function (html) {
+            imprime_zone(titre, html);
+        };
+
+        const traitement_echec = function (message) {
+            Swal.fire({
+                title: "Impression !",
+                text: message,
+                icon: "danger",
+                timer: 1500
+            });
+        };
+        
+    });
+}
 
 // On lance les fonctions -------------------------
 cible_versement();
@@ -328,3 +379,4 @@ action_ajouter(
     traitement_echec_versement
 );
 action_supprimer(P_URL_VERSEMENT, NOM_TABLE_VERSEMENT, true);
+action_imprimer(P_URL_VERSEMENT, NOM_TABLE_VERSEMENT, "Test Impression");
