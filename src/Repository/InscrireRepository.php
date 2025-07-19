@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Inscrire;
+use App\Entity\Reduction;
 use App\Entity\Versement;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -41,6 +42,11 @@ class InscrireRepository extends ServiceEntityRepository
         $objet = new Versement;
         $objet->setDateVersement(dateVersement: new \DateTime);
         return $objet;
+    }
+
+    public function reduction(): Reduction
+    {
+        return new Reduction;
     }
 
     public function initTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?ServiceEntityRepository $repo = null) : void

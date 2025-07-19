@@ -33,7 +33,8 @@ class TypeOperationTypeForm extends AbstractType
                 'trim' => true,
                 'attr' => [
                     'placeholder' => 'Type',
-                    'autocomplete' => 'off',                ]
+                    'autocomplete' => 'off',                
+                ]
             ])            
         ;
     }

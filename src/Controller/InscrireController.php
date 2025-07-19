@@ -8,6 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use App\Form\InscrireTypeForm; // A modifier *******
 use App\Form\VersementTypeForm; // A modifier *******
+use App\Form\ReductionTypeForm; // A modifier *******
 use App\Repository\InscrireRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Controller\TraitementController;
@@ -35,7 +36,7 @@ final class InscrireController extends AbstractController
 
     #[Route(path: '', name: self::PREFIX_NAME , methods:["GET", "POST"])]
     public function index(Request $request): Response
-    {   
+    {    
         /**
          * Cette fonction index du controller permet l'affichage du template et l'ajout d'un nouvelle objet
          */
@@ -46,7 +47,9 @@ final class InscrireController extends AbstractController
             formTypeInscription: InscrireTypeForm::class, 
             nomFormulaireInscription: 'form_type_inscrire',
             formTypeVersement: VersementTypeForm::class, 
-            nomFormulaireVersement: 'form_type_versement'
+            nomFormulaireVersement: 'form_type_versement',
+            formTypeReduction: ReductionTypeForm::class, 
+            nomFormulaireReduction: 'form_type_reduction',
         );
 
         if($contenu['reponse'] instanceof Response)
@@ -57,7 +60,8 @@ final class InscrireController extends AbstractController
                 view: self::VIEW,
                 parameters: [
                     'form_inscription' => $contenu['form_inscription']->createView(),
-                    'form_versement' => $contenu['form_versement']->createView()
+                    'form_versement' => $contenu['form_versement']->createView(),
+                    'form_reduction' => $contenu['form_reduction']->createView(),
                 ]
             );
         }        

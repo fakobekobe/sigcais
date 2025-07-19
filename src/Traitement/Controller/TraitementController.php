@@ -88,7 +88,9 @@ final class TraitementController
         string $formTypeInscription,
         string $nomFormulaireInscription,
         string $formTypeVersement,
-        string $nomFormulaireVersement
+        string $nomFormulaireVersement,
+        string $formTypeReduction,
+        string $nomFormulaireReduction,
     ): array {
         $retour = [];
         // Création du formulaire inscription
@@ -103,9 +105,16 @@ final class TraitementController
             'attr' => ['id' => $nomFormulaireVersement]
         ]);
 
+        // Création du formulaire reduction
+        $objet_reduction = $objetRepo->reduction();
+        $form_reduction = $this->formFactory->create(type: $formTypeReduction, data: $objet_reduction, options: [
+            'attr' => ['id' => $nomFormulaireReduction]
+        ]);
+
         $form_inscription->handleRequest(request: $request);
         $retour['form_inscription'] = $form_inscription;
         $retour['form_versement'] = $form_versement;
+        $retour['form_reduction'] = $form_reduction;
 
         if ($form_inscription->isSubmitted()) {
             // La variable de vérification de la validation du formulaire

@@ -5,13 +5,20 @@ let NOM_FORM = "inscrire_type_form_"; // A modifier *******
 let NOM_FORM_VERSEMENT = "versement_type_form_"; // A modifier *******
 let texteTitre = "Ajouter une inscription"; // A modifier *******
 const ID_TYPE_FORM = "form_type_inscription",
+    NOM_BTN_VERSEMENT = 'btn_matricule_versement',
     NOM_TABLE = "dataTableInscription",
     NOM_TABLE_VERSEMENT = "dataTableVersement",
     ID_BTN_ANNULER = "annuler_versement",
     CHAMP_IGNORE = NOM_FORM_VERSEMENT + 'matricule',
     ID_FORM_ = 'form_type_versement',
     ID_DATE_ = NOM_FORM_VERSEMENT + 'dateVersement',
-    BTN_AJOUTER_VERSEMENT = "ajouter_versement";
+    BTN_AJOUTER_VERSEMENT = "ajouter_versement",
+    P_URL_REDUCTION = "reduction",
+    NOM_FORM_REDUCTION = "reduction_type_form_",
+    ID_FORM_REDUCTION = 'form_type_reduction',
+    CHAMP_IGNORE_REDUCTION = NOM_FORM_REDUCTION + 'matricule',
+    NOM_TABLE_REDUCTION = "dataTableReduction",
+    NOM_BTN_REDUCTION = 'btn_matricule_reduction';
 
 // Fonction de sauvegarde de la date d'enregistrement
 function getDateEnre(ID_DATE = 'inscrire_type_form_dateInscription') {
@@ -46,6 +53,7 @@ close_formulaire();
 
 // Gestion des versements ---------------------------------------------------------
 // Les nouvelles fonctions ---------------------------
+
 // Ciblage onglet versement
 function cible_versement(NOM_TABLEAU = 'dataTableInscription') {
     // Les variables globales
@@ -177,9 +185,8 @@ function initialisation_statut(ETAT = 0) {
 }
 
 // Action rechercher le matricule
-function action_rechercher_matricule(URL, NOM_CHAMP, ID_FORM, ID_DATE, IGNORE_CHAMP) {
+function action_rechercher_matricule(URL, NOM_BTN = 'btn_matricule_versement', NOM_CHAMP, ID_FORM, ID_DATE = null, IGNORE_CHAMP = null, FONCTION_SUCCES = null) {
     // Les variables globales
-    const NOM_BTN = 'btn_matricule_versement';
     let Btn = $('#' + NOM_BTN),
         champ_recherche = $('#' + NOM_CHAMP + 'matricule'),
         matricule = '';
@@ -207,7 +214,7 @@ function action_rechercher_matricule(URL, NOM_CHAMP, ID_FORM, ID_DATE, IGNORE_CH
         const traitementJson = function (data) {
             switch (data.code) {
                 case 'SUCCES':
-                    traitement_succes(data.objet, NOM_CHAMP);
+                    FONCTION_SUCCES(data.objet, NOM_CHAMP);
                     break;
 
                 case 'ECHEC':
@@ -262,8 +269,25 @@ function action_rechercher_matricule(URL, NOM_CHAMP, ID_FORM, ID_DATE, IGNORE_CH
             // On affiche la liste dans le tableau
             action_liste_versement(URL, ID_FORM);
         }
+
+        FONCTION_SUCCES = FONCTION_SUCCES ? FONCTION_SUCCES : traitement_succes;
     });
 }
+
+// Définition des fonctions de traitement succes de la réduction pour l'action rechercher matricule
+const traitement_succes_reduction = function (objet = null, id_nom_champ = null) {
+    let champ = null;
+    // On initialise les champs avec la données
+    $.each(objet.objet, function (label, valeur) {
+        if(label == 'id')
+        {
+            champ = document.getElementById(id_nom_champ + label);
+            champ.value = valeur;
+        }       
+    });
+    // On affiche la liste dans le tableau
+    action_liste_versement(URL, ID_FORM, "dataTableReduction");
+};
 
 const traitement_echec_versement = function (erreurs = null) {
     let errors = '';
@@ -319,12 +343,11 @@ function action_liste_versement(URL, NOM_FORM, NOM_TABLEAU = 'dataTableVersement
 }
 
 // Action imprimer
-function action_imprimer(URL, TABLE, titre)
-{
+function action_imprimer(URL, TABLE, titre) {
     let tableau = $('#' + TABLE);
     const URL_FETCH = "/" + URL + "/imprimer";
 
-    tableau.on('click', '.printBtn', function(e){
+    tableau.on('click', '.printBtn', function (e) {
         e.preventDefault();
 
         let form = new FormData();
@@ -334,8 +357,8 @@ function action_imprimer(URL, TABLE, titre)
             method: 'POST',
             body: form
         })
-        .then(reponse => reponse.json())
-        .then(json => traitementJson(json));
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json));
 
         // Fonction de gestion du traitement du retour des données json du fetch
         function traitementJson(data) {
@@ -362,14 +385,14 @@ function action_imprimer(URL, TABLE, titre)
                 timer: 1500
             });
         };
-        
+
     });
 }
 
 // On lance les fonctions -------------------------
 cible_versement();
 annuler_formulaire(ID_BTN_ANNULER, ID_FORM_, ID_DATE_);
-action_rechercher_matricule(P_URL_VERSEMENT, NOM_FORM_VERSEMENT, ID_FORM_, ID_DATE_, CHAMP_IGNORE, NOM_TABLE_VERSEMENT);
+action_rechercher_matricule(P_URL_VERSEMENT, NOM_BTN_VERSEMENT, NOM_FORM_VERSEMENT, ID_FORM_, ID_DATE_, CHAMP_IGNORE);
 action_ajouter(
     NOM_FORM_VERSEMENT,
     P_URL_VERSEMENT,
@@ -380,3 +403,6 @@ action_ajouter(
 );
 action_supprimer(P_URL_VERSEMENT, NOM_TABLE_VERSEMENT, true);
 action_imprimer(P_URL_VERSEMENT, NOM_TABLE_VERSEMENT, "Test Impression");
+
+// Gestion des Réductions ---------------------------------------------------
+action_rechercher_matricule(P_URL_REDUCTION, NOM_BTN_REDUCTION, NOM_FORM_REDUCTION, ID_FORM_REDUCTION, null, CHAMP_IGNORE_REDUCTION, traitement_succes_reduction);

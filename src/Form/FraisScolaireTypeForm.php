@@ -2,7 +2,7 @@
 
 namespace App\Form;
 
-use App\Entity\AnneeScolaire;
+use App\Entity\Anneescolaire;
 use App\Entity\Classe;
 use App\Entity\FraisScolaire;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -18,7 +18,7 @@ class FraisScolaireTypeForm extends AbstractType
     {
         $builder            
             ->add(child: 'anneescolaire', type: EntityType::class, options: [
-                'class' => AnneeScolaire::class,
+                'class' => Anneescolaire::class,
                 'choice_label' => 'annee',
                 'label' => false,
                 'disabled' => true,

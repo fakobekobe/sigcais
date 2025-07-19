@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\Request;
+use App\Repository\ReductionRepository; // A modifier
+use Doctrine\ORM\EntityManagerInterface;
+use App\Form\ReductionTypeForm; // A modifier
+use App\Traitement\Controller\TraitementController;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Form\FormFactoryInterface;
+
+#[Route(path: '/reduction')]
+final class ReductionController extends AbstractController
+{
+    private const PREFIX_NAME = 'app_reduction';
+    private ServiceEntityRepository $objetRepository;
+    private TraitementController $controller;
+
+    public function __construct(
+        private EntityManagerInterface $em,
+        private ManagerRegistry $registry,
+        private FormFactoryInterface $formFactoryInterface
+    ){
+        $this->objetRepository = new ReductionRepository(registry: $this->registry);
+        $this->controller = new TraitementController(formFactory: $formFactoryInterface);
+    }
+
+    #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["POST"])]
+    public function liste(Request $request): Response
+    {
+        // On récupère l'ID inscrire et on récupère l'inscrire
+        $id_inscrire = (int) ($request->request->all())['reduction_type_form']['id'];
+        $objet = $this->objetRepository->versement()->findInscrireById(id_inscrire: $id_inscrire);
+        $critaire = ['inscrire' => $objet];
+        
+        /**
+         * Cette fonction liste du controller permet la gestion du retour de la liste des objets
+         */
+        return $this->controller->liste(objetRepo: $this->objetRepository, critaire: $critaire);
+    }
+
+    #[Route(path: '/check/{matricule}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['matricule' => '\w+'])]
+    public function check(int $matricule) : Response
+    {
+        //return new JsonResponse(['code'=> 'SUCCES', 'objet'=>$matricule]);
+        /**
+         * Cette méthode liste du controller permet la gestion du chargement des données de la modification du formulaire
+         */
+        return $this->controller->check(objetRepo: $this->objetRepository, id: $matricule);
+    }
+
+    #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function modifier(Request $request, int $id) : Response
+    {
+        /**
+         * Cette méthode modifier du controller permet la modification du formulaire
+         */
+        return $this->controller->modifier(
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+            request: $request, 
+            id: $id,
+            formType: ReductionTypeForm::class
+        );       
+    }
+
+    #[Route(path:'/supprimer/{id}', name: self::PREFIX_NAME . "_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function supprimer(int $id): Response
+    {
+        /**
+         * Cette méthode du controller permet la suppression d'un objet
+         */
+        return $this->controller->supprimer(
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+            id: $id,
+        );
+    }
+}

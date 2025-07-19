@@ -78,6 +78,14 @@ final class VersementTraitement extends TraitementAbstract
         } 
     }
 
+    protected function traitementCheckEchec() : JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => self::ECHEC,
+            'message' => "Ce matricule est incorrecte."
+        ]);
+    }
+
     protected function getObjet(mixed $entity): array
     {
         $objet['id'] = $entity['data']['id_inscrire'];
@@ -93,14 +101,6 @@ final class VersementTraitement extends TraitementAbstract
         $data['objet'] = $objet;
         $data['infos'] = $infos;
         return $data;
-    }
-
-    protected function traitementCheckEchec() : JsonResponse
-    {
-        return new JsonResponse(data: [
-            'code' => self::ECHEC,
-            'message' => "Ce matricule est incorrecte."
-        ]);
     }
 
     /**

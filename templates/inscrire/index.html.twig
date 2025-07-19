@@ -226,12 +226,91 @@
 
 						<!-- REDUCTION -->
 						<div class="tab-pane fade" id="reduction" role="tabpanel" aria-labelledby="reduction-tab">
-							<h1>REDUCTION</h1>
+							<!-- Formulaire -->
+							<div class="row">
+								<div class="col-lg-6 mx-auto">
+									<fieldset class="p-3 bg-info">
+										<legend class="text-center text-white bg-info">Ajouter une réduction</legend>
+										{{form_start(form_reduction)}}
+
+										<div class="row mb-3">
+											<div class="col-lg-12">
+												<div class="input-group">
+													<div class="input-group-prepend">
+														<div class="input-group-text">
+															<i class="typcn typcn-key" style="font-size: 1.4em; color: green;"></i>
+														</div>
+													</div>
+													{{form_widget(form_reduction.matricule)}}
+													<div class="input-group-append">
+														<div class="input-group-text">
+															<button style="border:none;margin:0px;padding:0px;" id="btn_matricule_reduction" title="Cliquez ici pour rechercher">
+																<i class="typcn typcn-folder-add" style="font-size: 1.4em; color: blue;"></i>
+															</button>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+
+
+										<div class="row mb-3">
+											<div class="col-lg-12">
+												{{form_widget(form_reduction.montantReduction)}}
+											</div>
+										</div>
+
+										{{form_end(form_reduction)}}
+									</fieldset>
+								</div>
+							</div>
+
+							<!-- Bouton valider -->
+							<div class="row my-3">
+								<div class="col-lg-6 mx-auto">
+									<div class="row">
+										<div class="col-lg-6">
+											<button type="button" class="btn btn-success btn-block" id="ajouter_reduction">
+												<i class="typcn typcn-plus"></i>
+												Ajouter
+											</button>
+										</div>
+										<div class="col-lg-6">
+											<button type="button" class="btn btn-primary btn-block" id="annuler_reduction">
+												<i class="typcn typcn-delete"></i>
+												Annuler
+											</button>
+										</div>
+									</div>
+
+								</div>
+							</div>
+
+							<!-- Tableau -->
+							<div class="row">
+								<div
+									class="col-lg-12">
+									<!-- Début du Tableau -->
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped" id="dataTableReduction" width="100%" cellspacing="0">
+											<thead>
+												<tr>
+													<th>N°</th>
+													<th>Nom complet</th>
+													<th>Matricule</th>
+													<th>Montant</th>
+													<th>Actions</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+									<!-- FIn du Tableau -->
+								</div>
+							</div>
 						</div>
 
 						<!-- STATISTIQUE -->
-						<div
-							class="tab-pane fade" id="statistique" role="tabpanel" aria-labelledby="statistique-tab">
+						<div class="tab-pane fade" id="statistique" role="tabpanel" aria-labelledby="statistique-tab">
 							<!-- Champs des rechreches-->
 							<form action="" method="post" id="form_recherche">
 								<div class="row">
