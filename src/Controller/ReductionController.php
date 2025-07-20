@@ -31,6 +31,20 @@ final class ReductionController extends AbstractController
         $this->controller = new TraitementController(formFactory: $formFactoryInterface);
     }
 
+        #[Route(path: '/ajouter', name: self::PREFIX_NAME . "_ajouter", methods:["POST"])]
+    public function ajouter(Request $request): Response
+    {   
+        /**
+         * Cette fonction ajouter du controller permet l'ajout d'un nouvelle objet
+         */
+        return $this->controller->ajouter(
+            request: $request, 
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+            nomForm: 'reduction_type_form' 
+        );      
+    }
+
     #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["POST"])]
     public function liste(Request $request): Response
     {
@@ -46,13 +60,22 @@ final class ReductionController extends AbstractController
     }
 
     #[Route(path: '/check/{matricule}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['matricule' => '\w+'])]
-    public function check(int $matricule) : Response
+    public function check(string $matricule) : Response
     {
         //return new JsonResponse(['code'=> 'SUCCES', 'objet'=>$matricule]);
         /**
          * Cette méthode liste du controller permet la gestion du chargement des données de la modification du formulaire
          */
         return $this->controller->check(objetRepo: $this->objetRepository, id: $matricule);
+    }
+
+    #[Route(path: '/verification/{id}', name: self::PREFIX_NAME . '_verification', methods: ["POST"] ,requirements: ['id' => '[0-9]+'])]
+    public function verification(int $id) : Response
+    {
+        /**
+         * Cette méthode liste du controller permet la gestion du chargement des données de la modification du formulaire
+         */
+        return $this->controller->check(objetRepo: $this->objetRepository, id: [$id]);
     }
 
     #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
@@ -66,7 +89,8 @@ final class ReductionController extends AbstractController
             em: $this->em,  
             request: $request, 
             id: $id,
-            formType: ReductionTypeForm::class
+            formType: ReductionTypeForm::class,
+            nomFormulaire: "form_type_reduction"
         );       
     }
 

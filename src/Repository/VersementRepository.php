@@ -181,4 +181,10 @@ class VersementRepository extends ServiceEntityRepository
         return $data;
     }
 
+    public function getSommeReductionByIdInscrire(int $id_inscrire) : int
+    {
+        $this->setObjetRepo(repo: new ReductionRepository(registry: $this->registry));
+        return $this->getObjetRepo()->getSommeReductionByIdInscrire( id_inscrire: $id_inscrire);
+    }
+
 }

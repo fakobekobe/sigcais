@@ -160,12 +160,12 @@ final class InscrireTraitement extends TraitementAbstract
         $eleve->setMatricule(matricule: strtoupper(string: $objet['matricule']));
         $eleve->setContact(contact: $objet['contact']);
         $eleve->setContactparent(contactparent: $objet['contactparent']);
-        $this->entityManager->persist(object: $eleve);
+        //$this->entityManager->persist(object: $eleve);
         $this->entityManager->flush();
 
         
         $data->setEleve(eleve: $eleve);
-        $this->entityManager->persist(object: $data);
+        //$this->entityManager->persist(object: $data);
         $this->entityManager->flush();
 
         return new JsonResponse(data: [

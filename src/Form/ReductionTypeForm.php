@@ -18,7 +18,7 @@ class ReductionTypeForm extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->setAction(action:'reduction/ajouter')
+            ->setAction(action:'/reduction/ajouter')
             ->add(child: 'id', type: HiddenType::class, options: [
                 'mapped' => false,
             ])
@@ -42,7 +42,6 @@ class ReductionTypeForm extends AbstractType
                     new NotBlank,
                 ],
             ])
-            //->add(child: 'envoyer', type: SubmitType::class)
         ;
     }
 

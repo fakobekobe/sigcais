@@ -41,7 +41,8 @@ final class VersementController extends AbstractController
         return $this->controller->ajouter(
             request: $request, 
             objetRepo: $this->objetRepository, 
-            em: $this->em,  
+            em: $this->em, 
+            nomForm: 'versement_type_form' 
         );      
     }
 
@@ -61,7 +62,7 @@ final class VersementController extends AbstractController
 
     #[Route(path: '/check/{matricule}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['matricule' => '\w+'])]
     public function check(string $matricule) : Response
-    {        
+    {       
         /**
          * Cette méthode liste du controller permet la gestion du chargement des données pour l'affichage des infos de l'inscrit
          */

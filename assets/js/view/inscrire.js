@@ -1,11 +1,11 @@
 // Les variables locales
-let P_URL = 'versement'; // A modifier *******
-let P_URL_VERSEMENT = 'versements'; // A modifier *******
-let NOM_FORM = "inscrire_type_form_"; // A modifier *******
-let NOM_FORM_VERSEMENT = "versement_type_form_"; // A modifier *******
-let texteTitre = "Ajouter une inscription"; // A modifier *******
-const ID_TYPE_FORM = "form_type_inscription",
-    NOM_BTN_VERSEMENT = 'btn_matricule_versement',
+let P_URL = 'versement'; 
+let P_URL_VERSEMENT = 'versements'; 
+let NOM_FORM = "inscrire_type_form_"; 
+let NOM_FORM_VERSEMENT = "versement_type_form_"; 
+let texteTitre = "Ajouter une inscription"; // 
+const ID_TYPE_FORM = "form_type_inscrire",
+    NOM_BTN_VERSEMENT = 'btn_matricule_versement', // Partie Versement ------------
     NOM_TABLE = "dataTableInscription",
     NOM_TABLE_VERSEMENT = "dataTableVersement",
     ID_BTN_ANNULER = "annuler_versement",
@@ -13,12 +13,13 @@ const ID_TYPE_FORM = "form_type_inscription",
     ID_FORM_ = 'form_type_versement',
     ID_DATE_ = NOM_FORM_VERSEMENT + 'dateVersement',
     BTN_AJOUTER_VERSEMENT = "ajouter_versement",
-    P_URL_REDUCTION = "reduction",
+    P_URL_REDUCTION = "reduction", // Partie Réduction ---------------
     NOM_FORM_REDUCTION = "reduction_type_form_",
     ID_FORM_REDUCTION = 'form_type_reduction',
     CHAMP_IGNORE_REDUCTION = NOM_FORM_REDUCTION + 'matricule',
     NOM_TABLE_REDUCTION = "dataTableReduction",
-    NOM_BTN_REDUCTION = 'btn_matricule_reduction';
+    NOM_BTN_REDUCTION = 'btn_matricule_reduction',
+    BTN_AJOUTER_REDUCTION = "ajouter_reduction";
 
 // Fonction de sauvegarde de la date d'enregistrement
 function getDateEnre(ID_DATE = 'inscrire_type_form_dateInscription') {
@@ -43,7 +44,7 @@ action_liste(P_URL, NOM_TABLE);
 action_supprimer(P_URL, NOM_TABLE);
 
 // Exécution de la fonction de l'action check
-action_check(P_URL, NOM_FORM, "Modifier une inscription", null, NOM_TABLE); // A modifier *******
+action_check(P_URL, NOM_FORM, "Modifier une inscription", null, NOM_TABLE); 
 
 // On exécute le traitement du bouton de fermeture
 fermer_formulaire();
@@ -185,7 +186,7 @@ function initialisation_statut(ETAT = 0) {
 }
 
 // Action rechercher le matricule
-function action_rechercher_matricule(URL, NOM_BTN = 'btn_matricule_versement', NOM_CHAMP, ID_FORM, ID_DATE = null, IGNORE_CHAMP = null, FONCTION_SUCCES = null) {
+function action_rechercher_matricule(URL, NOM_BTN, NOM_CHAMP, ID_FORM, ID_DATE = null, IGNORE_CHAMP = null, FONCTION_SUCCES = null) {
     // Les variables globales
     let Btn = $('#' + NOM_BTN),
         champ_recherche = $('#' + NOM_CHAMP + 'matricule'),
@@ -193,6 +194,7 @@ function action_rechercher_matricule(URL, NOM_BTN = 'btn_matricule_versement', N
 
     Btn.on('click', function (e) {
         e.preventDefault();
+                            
         matricule = champ_recherche.val();
         if (matricule == '') {
             traitement_echec('Veuillez renseigner un matricule.');
@@ -213,8 +215,8 @@ function action_rechercher_matricule(URL, NOM_BTN = 'btn_matricule_versement', N
 
         const traitementJson = function (data) {
             switch (data.code) {
-                case 'SUCCES':
-                    FONCTION_SUCCES(data.objet, NOM_CHAMP);
+                case 'SUCCES':                          
+                    FONCTION_SUCCES(data.objet, NOM_CHAMP, URL, ID_FORM);
                     break;
 
                 case 'ECHEC':
@@ -224,7 +226,7 @@ function action_rechercher_matricule(URL, NOM_BTN = 'btn_matricule_versement', N
         };
 
         // Définition des fonctions
-        const traitement_succes = function (objet, id_nom_champ) {
+        const traitement_succes = function (objet, id_nom_champ, P_URL, P_ID_FORM) {
             let champ = null;
             // On initialise les champs avec la données
             $.each(objet.objet, function (label, valeur) {
@@ -252,7 +254,7 @@ function action_rechercher_matricule(URL, NOM_BTN = 'btn_matricule_versement', N
             initialisation_statut(etat);
 
             // On affiche la liste dans le tableau
-            action_liste_versement(URL, ID_FORM);
+            action_liste_versement(P_URL, P_ID_FORM);
         };
 
         function traitement_echec(message) {
@@ -275,18 +277,15 @@ function action_rechercher_matricule(URL, NOM_BTN = 'btn_matricule_versement', N
 }
 
 // Définition des fonctions de traitement succes de la réduction pour l'action rechercher matricule
-const traitement_succes_reduction = function (objet = null, id_nom_champ = null) {
+const traitement_succes_reduction = function (objet = null, id_nom_champ = null, P_URL, P_ID_FORM,) {
     let champ = null;
     // On initialise les champs avec la données
-    $.each(objet.objet, function (label, valeur) {
-        if(label == 'id')
-        {
-            champ = document.getElementById(id_nom_champ + label);
-            champ.value = valeur;
-        }       
+    $.each(objet, function (label, valeur) {
+        champ = document.getElementById(id_nom_champ + label);
+        champ.value = valeur; 
     });
     // On affiche la liste dans le tableau
-    action_liste_versement(URL, ID_FORM, "dataTableReduction");
+    action_liste_versement(P_URL, P_ID_FORM, "dataTableReduction");
 };
 
 const traitement_echec_versement = function (erreurs = null) {
@@ -389,6 +388,20 @@ function action_imprimer(URL, TABLE, titre) {
     });
 }
 
+// BTN Réinitialiser formulaire
+function reinitialiser_formulaire(ID_BTN, ID_FORM) {
+    let btn = $('#' + ID_BTN);
+    btn.on('click', function (e) {
+        let form = $('#' + ID_FORM);
+        form[0].reset();
+        let legendajouter = $('#legendajouter'),
+            ajouter_reduction = $('#ajouter_reduction');
+        legendajouter.text('Ajouter une réduction');
+        ajouter_reduction.html('<i class="typcn typcn-plus"></i>Ajouter');
+        id_modifier = 0;
+    });
+}
+
 // On lance les fonctions -------------------------
 cible_versement();
 annuler_formulaire(ID_BTN_ANNULER, ID_FORM_, ID_DATE_);
@@ -399,10 +412,21 @@ action_ajouter(
     ID_FORM_,
     NOM_TABLE_VERSEMENT,
     BTN_AJOUTER_VERSEMENT,
-    traitement_echec_versement
+    [traitement_echec_versement, NOM_BTN_VERSEMENT]
 );
-action_supprimer(P_URL_VERSEMENT, NOM_TABLE_VERSEMENT, true);
+action_supprimer(P_URL_VERSEMENT, NOM_TABLE_VERSEMENT, NOM_BTN_VERSEMENT);
 action_imprimer(P_URL_VERSEMENT, NOM_TABLE_VERSEMENT, "Test Impression");
 
 // Gestion des Réductions ---------------------------------------------------
 action_rechercher_matricule(P_URL_REDUCTION, NOM_BTN_REDUCTION, NOM_FORM_REDUCTION, ID_FORM_REDUCTION, null, CHAMP_IGNORE_REDUCTION, traitement_succes_reduction);
+reinitialiser_formulaire('annuler_reduction', ID_FORM_REDUCTION);
+action_ajouter(
+    NOM_FORM_REDUCTION,
+    P_URL_REDUCTION,
+    ID_FORM_REDUCTION,
+    NOM_TABLE_REDUCTION,
+    BTN_AJOUTER_REDUCTION,
+    [traitement_echec_versement, NOM_BTN_REDUCTION]
+);
+action_supprimer(P_URL_REDUCTION, NOM_TABLE_REDUCTION, NOM_BTN_REDUCTION);
+action_check(P_URL_REDUCTION, NOM_FORM_REDUCTION, "Modifier une réduction", null, NOM_TABLE_REDUCTION, 'legendajouter', BTN_AJOUTER_REDUCTION, "verification"); 

@@ -60,7 +60,6 @@ final class VersementTraitement extends TraitementAbstract
     {      
         // A modifier id_anneescolaire : 18         
         $data = $this->objetRepository->findByMatricule(matricule:strtoupper(string: $mixe), id_anneescolaire: 18);
-
         if($data !== null)
         {            
             // On récupère les infos du versement
@@ -68,7 +67,7 @@ final class VersementTraitement extends TraitementAbstract
             $inscrire = $this->objetRepository->findInscrireById(id_inscrire: $data['id_inscrire']);          
             $liste['scolariteTotal']  = $this->objetRepository->findFraisScolaire(id_classe:$inscrire->getClasse()->getId(), id_anneescolaire: $inscrire->getAnneeScolaire()->getId());          
             $liste['totalVerse']  = $this->objetRepository->findSommeVersementByInscrcire(id_inscrire: $data['id_inscrire']);          
-            $liste['remise'] = 0;          
+            $liste['remise'] = $this->objetRepository->getSommeReductionByIdInscrire(id_inscrire: $data['id_inscrire']);          
             $liste['restePayer']  = $liste['scolariteTotal'] - ($liste['totalVerse'] + $liste['remise']);          
             
             $liste['data'] = $data;
@@ -240,10 +239,10 @@ final class VersementTraitement extends TraitementAbstract
                     if($fraisScolaire)
                     {
                         // On récupère la somme des montants de réduction de l'élève
-                        // A définir plus tard
+                        $remise = $this->objetRepository->getSommeReductionByIdInscrire(id_inscrire: $valide['id']);
 
                         // On détremine le reste à payer
-                        $reste = $fraisScolaire - $somme_versement; // + la remise
+                        $reste = $fraisScolaire - ($somme_versement + $remise);
                         if($reste >= $valide['montant'])
                         {
                             $objet["estValide"] = true;

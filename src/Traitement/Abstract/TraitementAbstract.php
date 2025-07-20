@@ -63,6 +63,7 @@ abstract class TraitementAbstract implements TraitementInterface
     public function traitementActionCheck(mixed $mixe = null) : JsonResponse
     {
         $entity = $this->objetRepository->findOneBy(criteria: ['id' => $mixe]);
+
         if($entity !== null)
         {
             return $this->traitementCheckSucces(entity: $entity, propriete: $this->propriete);

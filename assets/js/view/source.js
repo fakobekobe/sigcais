@@ -305,13 +305,12 @@ function action_ajouter(
 
     btn.on('click', function (e) {
         e.preventDefault();
-
         // Affichage du chargement
         imageChargement(loader, 'flex');
 
         let form = $('#' + NOM_FORMULAIRE);
         let URL = form[0].action;
-
+        
         let data = new FormData(form[0]);
         if (id_modifier) {
             URL = PREFIX_URL_U + id_modifier;
@@ -339,7 +338,7 @@ function action_ajouter(
                 break;
 
             case 'ECHEC':
-                FONCTION_ECHEC(data.erreurs);
+                APPEL_FONCTION_ECHEC[0](data.erreurs);
                 break;
         }
     };
@@ -363,14 +362,19 @@ function action_ajouter(
             timer: 1500
         });
 
-        if (!FONCTION_ECHEC) {
+        if (FONCTION_ECHEC == null) {
             form[0].reset();
             $('#' + NOM_BTN_ANNULER).trigger('click');
             // On charge les nouvelles données avec la fonction de l'action liste
             action_liste(URL_LISTE, NOM_TABLEAU);
         } else {
-            const btn_matricule_versement = $('#btn_matricule_versement');
-            btn_matricule_versement.trigger('click');
+            const btn_matricule = $('#' + FONCTION_ECHEC[1]);
+            btn_matricule.trigger('click');
+            if(id_modifier)
+            {
+                let annuler_reduction = $('#annuler_reduction');
+                annuler_reduction.trigger('click');
+            }
         }    
         
     };
@@ -390,7 +394,7 @@ function action_ajouter(
         });
     };
 
-    FONCTION_ECHEC = FONCTION_ECHEC ? FONCTION_ECHEC : traitement_echec;
+    let APPEL_FONCTION_ECHEC = FONCTION_ECHEC ? FONCTION_ECHEC[0] : traitement_echec;
 
     const creerDiv = function (cible, message) {
         // Créér un div pour afficher l'erreur
@@ -446,7 +450,7 @@ function action_liste(URL, NOM_TABLEAU = 'dataTable') {
 }
 
 // Action supprimer
-function action_supprimer(URL, NOM_TABLEAU = 'dataTable', SUPPRIMER_VERSEMENT = null) {
+function action_supprimer(URL, NOM_TABLEAU = 'dataTable', ACTUALISER_MATRICULE = null) {
     // Les variables globales
     let table = $('#' + NOM_TABLEAU);
     const URL_LISTE = URL;
@@ -500,12 +504,12 @@ function action_supprimer(URL, NOM_TABLEAU = 'dataTable', SUPPRIMER_VERSEMENT = 
         });
 
         // On charge les nouvelles données avec la fonction de l'action liste
-        if(SUPPRIMER_VERSEMENT)
+        if(ACTUALISER_MATRICULE)
         {   
-            const btn_matricule_versement = $('#btn_matricule_versement');
-            btn_matricule_versement.trigger('click');
+            const btn_matricule = $('#' + ACTUALISER_MATRICULE);
+            btn_matricule.trigger('click');
         }else{
-            action_liste(URL_LISTE);
+            action_liste(URL_LISTE, NOM_TABLEAU);
         }
         
     };
@@ -521,9 +525,16 @@ function action_supprimer(URL, NOM_TABLEAU = 'dataTable', SUPPRIMER_VERSEMENT = 
 }
 
 // Action check
-function action_check(URL, NOM_CHAMP, TEXT_TITRE, FONCTION_SUCCES = null, NOM_TABLEAU = 'dataTable', NOM_TITRE = 'ajouterBackdropLabel') {
+function action_check(
+    URL, 
+    NOM_CHAMP, 
+    TEXT_TITRE, 
+    FONCTION_SUCCES = null, 
+    NOM_TABLEAU = 'dataTable', 
+    NOM_TITRE = 'ajouterBackdropLabel', 
+    NOM_BTN = 'ajouter', 
+    CHEMIN = 'check') {
     // Les variables globales
-    const NOM_BTN = 'ajouter';
     let table = $('#' + NOM_TABLEAU);
 
     table.on('click', '.editBtn', function (e) {
@@ -542,8 +553,8 @@ function action_check(URL, NOM_CHAMP, TEXT_TITRE, FONCTION_SUCCES = null, NOM_TA
         let $form = new FormData();
         const id = this.dataset.id;
         $form.append('id', id);
-        let URL_FETCH = "/" + URL + "/check/" + id;
-
+        let URL_FETCH = "/" + URL + "/" + CHEMIN + "/" + id;
+        
         fetch(URL_FETCH, {
             method: 'POST',
             body: $form

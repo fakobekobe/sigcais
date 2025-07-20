@@ -147,9 +147,10 @@ final class TraitementController
         Request $request,
         ServiceEntityRepository $objetRepo,
         EntityManagerInterface $em,
+        string $nomForm
     ): Response {
         // On récupère les données du formulaire;
-        $objet = ($request->request->all())['versement_type_form'];
+        $objet = ($request->request->all())[$nomForm];
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);
 
@@ -171,7 +172,7 @@ final class TraitementController
 
         // On récupère la liste des objets
         $liste = $objetRepo->findBy(criteria: $critaire, orderBy: ['id' => "DESC"]);
-        //return new JsonResponse(['code'=>'SUCCES', 'data' => count(value: $liste)]);
+
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->traitementActionLister(mixe: $liste);
@@ -180,14 +181,14 @@ final class TraitementController
     /**
      * check est une méthode qui permet la gestion du chargement des données pour la modification du formulaire
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
-     * @param int $id
+     * @param mixed $id
      * @return \Symfony\Component\HttpFoundation\Response Un objet contenu les champs du formulaire
      */
     public function check(ServiceEntityRepository $objetRepo, mixed $id): Response
     {
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(repo: $objetRepo);
-
+         
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->traitementActionCheck(mixe: $id);

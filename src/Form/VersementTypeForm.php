@@ -17,7 +17,7 @@ class VersementTypeForm extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->setAction(action:'versements/ajouter')
+            ->setAction(action:'/versements/ajouter')
             ->add(child: 'id', type: HiddenType::class, options: [
                 'mapped' => false,
             ])

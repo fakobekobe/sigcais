@@ -2,13 +2,14 @@
 
 namespace App\Traitement\Model;
 
+use ArrayIterator;
 use Symfony\Component\Form\FormInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Abstract\TraitementAbstract;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use App\Traitement\Trait\TraitementTrait;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use App\Entity\Versement;
+use App\Entity\Reduction;
 
 final class ReductionTraitement extends TraitementAbstract
 {
@@ -22,7 +23,7 @@ final class ReductionTraitement extends TraitementAbstract
         parent::__construct(form: $form, entityManager: $entityManager, objetRepository: $objetRepository);
     }
 
-     // Redéfinition des méthodes de TraitementAbstract -------------------------
+    // Redéfinition des méthodes de TraitementAbstract -------------------------
     protected function chaine_data(array $tableau, ?string $propriete = null): string
     {
         $tab = "";
@@ -33,7 +34,7 @@ final class ReductionTraitement extends TraitementAbstract
         foreach ($tableau as $data) {
             $nomcomplet = htmlspecialchars(string: $data->getInscrire()->getEleve()->getNomComplet());
             $matricule = htmlspecialchars(string: $data->getInscrire()->getEleve()->getMatricule());
-            $montant = number_format(num: $data->getMontantReduction()->getMontant(),decimals: 0,decimal_separator: '', thousands_separator: ' ') ;
+            $montant = number_format(num: $data->getMontantReduction()->getMontant(), decimals: 0, decimal_separator: '', thousands_separator: ' ');
             $i++;
             $v = ($i != $nb) ? '!x!' : '';
             $tab .= $i . $separateur .
@@ -52,19 +53,19 @@ final class ReductionTraitement extends TraitementAbstract
      * @param mixed $mixe est un id
      * @return JsonResponse
      */
-    public function traitementActionCheck(mixed $mixe = null) : JsonResponse
-    {   
-        // A modifier id_anneescolaire : 18         
-        $data = $this->objetRepository->versement()->findByMatricule(matricule:strtoupper(string: $mixe), id_anneescolaire: 18);
-        if($data !== null)
-        {            
+    public function traitementActionCheck(mixed $mixe = null): JsonResponse
+    {
+        // A modifier id_anneescolaire : 18 
+        $data = is_array(value: $mixe) ? $mixe : $this->objetRepository->versement()->findByMatricule(matricule: strtoupper(string: $mixe), id_anneescolaire: 18);
+
+        if ($data !== null) {
             return $this->traitementCheckSucces(entity: $data);
-        }else{            
+        } else {
             return $this->traitementCheckEchec();
-        } 
+        }
     }
 
-    protected function traitementCheckEchec() : JsonResponse
+    protected function traitementCheckEchec(): JsonResponse
     {
         return new JsonResponse(data: [
             'code' => self::ECHEC,
@@ -74,18 +75,19 @@ final class ReductionTraitement extends TraitementAbstract
 
     protected function getObjet(mixed $entity): array
     {
-        $objet['id'] = $entity['data']['id_inscrire'];
-        $objet['classe'] = htmlspecialchars(string: $entity['data']['classe']);
-        $objet['nom'] = htmlspecialchars(string: $entity['data']['nom'] . ' ' . $entity['data']['prenoms']);
+        $data = [];
 
-        $infos['totalVersement'] = $entity['totalVersement'];
-        $infos['scolariteTotal'] = number_format(num: $entity['scolariteTotal'], decimals: 0, decimal_separator: '', thousands_separator: ' '); 
-        $infos['totalVerse'] = number_format(num: $entity['totalVerse'], decimals: 0, decimal_separator: '', thousands_separator: ' ');
-        $infos['remise'] = number_format(num: $entity['remise'], decimals: 0, decimal_separator: '', thousands_separator: ' ');
-        $infos['restePayer'] = number_format(num: $entity['restePayer'], decimals: 0, decimal_separator: '', thousands_separator: ' ');
-
-        $data['objet'] = $objet;
-        $data['infos'] = $infos;
+        if(count(value: $entity) == 1)
+        {
+            // Cas de l'action vérification
+            // On récupère le matricule et l'id MontantReduction grâce à l'id reduction
+            $data = $this->objetRepository->findByIdInscrireVerification(id_reduction: $entity[0]);
+            
+        }else{
+            // Cas de l'action check
+            $data['id'] = $entity['id_inscrire'];
+        }
+        
         return $data;
     }
 
@@ -98,7 +100,7 @@ final class ReductionTraitement extends TraitementAbstract
      */
     public function traitementActionAjouter(mixed $mixe = null, mixed $objet = null): JsonResponse
     {
-        $traitement = $this->traitementData_Versement(tableau: $objet);
+        $traitement = $this->traitementData(tableau: $objet);
         if ($traitement['estValide']) {
             return $this->traitementAjouterSucces(objet: $traitement['champs']);
         } else {
@@ -110,38 +112,22 @@ final class ReductionTraitement extends TraitementAbstract
     {
         // On persiste un versement
         /**
-         * @var Versement
+         * @var Reduction
          */
-        $versement = $this->objetRepository->new();
-        $versement->setInscrire(inscrire: $this->objetRepository->findInscrireById(id_inscrire: $objet['id']));
-        $versement->setUser(user: $this->objetRepository->getUtilisateur());
-        $versement->setMontant(montant: $objet['montant']);
-        $versement->setDateVersement(dateVersement: new \DateTime(datetime: $objet['dateVersement']));
-        $versement->setSupprimer(supprimer: false);
+        $reduction = $this->objetRepository->new();     
+        $reduction->setInscrire(inscrire: $this->objetRepository->versement()->findInscrireById(id_inscrire: $objet['id']));
+        $reduction->setMontantReduction(montantReduction: $this->objetRepository->getMontantReduction(id: $objet['montantReduction']));
 
-        $this->entityManager->persist(object: $versement);
+        $this->entityManager->persist(object: $reduction);
         $this->entityManager->flush();
-
-        // On gère l'envoie de SMS ici
 
         return new JsonResponse(data: [
             'code' => self::SUCCES,
-        ]);
-    }
-
-    protected function traitementSuppressionSucces(mixed $objet) : JsonResponse
-    {
-        $objet->setSupprimer(supprimer: true);
-        $this->entityManager->persist(object: $objet);
-        $this->entityManager->flush();
-        return new JsonResponse(data: [
-            'code' => self::SUCCES,
-            'message' => "Votre données a bien été supprimée."
         ]);
     }
 
     /**
-     * traitementData_Versement permet de traiter les données des champs du formulaire afin de vérifier
+     * traitementData permet de traiter les données des champs du formulaire afin de vérifier
      * la validité des données
      * @param array $tableau Les données du formulaire à valider
      * @return array<array|bool> Un tableau associatif qui contien 3 clés : 
@@ -149,7 +135,7 @@ final class ReductionTraitement extends TraitementAbstract
      * champs: les données des champs du formualire
      * erreurs: la liste des erreurs en cas d'invalidité du formulaire
      */
-    private function traitementData_Versement(array $tableau): array
+    private function traitementData(array $tableau): array
     {
         // Les variables
         $objet = [];
@@ -164,54 +150,21 @@ final class ReductionTraitement extends TraitementAbstract
         $champ['matricule'] = $tableau['matricule'];
         $valide['matricule'] = $champ['matricule'];
 
-        $champ['montant'] = (int) $tableau['montant'];
-        $valide['montant'] = $champ['montant'];
-
-        $champ['dateVersement'] = $tableau['dateVersement'];
+        $champ['montantReduction'] = (int) $tableau['montantReduction'];
+        $valide['montantReduction'] = $champ['montantReduction'];
 
         $objet["champs"] = $champ;
 
-        if ($valide['id'] and $valide['matricule'] and $valide['montant']) {
-            // On vérifie si le montant est correcte
-            $somme_versement = $this->objetRepository->findSommeVersementByInscrcire(id_inscrire: $valide['id']) ;
-            
-            if (!$somme_versement) {
+        if ($valide['id'] and $valide['matricule'] and $valide['montantReduction']) {
+            // On récupère l'inscrire
+            $inscrire = $this->objetRepository->versement()->findInscrireById(id_inscrire: $valide['id']);
+
+            if ($inscrire) {
                 $objet["estValide"] = true;
             } else {
-
-                // On récupère l'inscrire
-                $inscrire = $this->objetRepository->findInscrireById(id_inscrire: $valide['id']);
-
-                if($inscrire)
-                {
-                    // On récupère les frais scolaire
-                    $fraisScolaire = $this->objetRepository->findFraisScolaire(
-                        id_classe: $inscrire->getClasse()->getId(),
-                        id_anneescolaire: $inscrire->getAnneeScolaire()->getId()
-                    );
-
-                    if($fraisScolaire)
-                    {
-                        // On récupère la somme des montants de réduction de l'élève
-                        // A définir plus tard
-
-                        // On détremine le reste à payer
-                        $reste = $fraisScolaire - $somme_versement; // + la remise
-                        if($reste >= $valide['montant'])
-                        {
-                            $objet["estValide"] = true;
-
-                        }else{
-                            $erreurs[] = "Vous avez entré un montant supérieur au reste à payer.";
-                        }
-
-                    }else{
-                        $erreurs[] = "Veuillez ajouter les frais scolaire de cet inscrit.";
-                    }
-                }else{
-                    $erreurs[] = "Cet élève n'existe pas.";
-                }
+                $erreurs[] = "Cet élève n'existe pas.";
             }
+
         } else {
             $erreurs[] = "Veuillez renseigner tous les champs.";
         }
@@ -231,7 +184,7 @@ final class ReductionTraitement extends TraitementAbstract
     {
         return <<<HTML
     <div class="d-sm-inline-flex">
-        <a href="#" class="text-white mr-1 btn btn-success btn-sm printBtn" title="Imprimer" data-id="$id"><i class="typcn typcn-printer"></i></a>
+        <a href="#" class="text-white mr-1 btn btn-success btn-sm editBtn" title="Modifier" data-id="$id"><i class="typcn typcn-edit"></i></a>
         <a href="#" class="text-white btn btn-danger btn-sm deleteBtn" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i></a>
     </div>
 HTML;
