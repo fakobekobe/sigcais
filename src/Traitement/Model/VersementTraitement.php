@@ -66,6 +66,10 @@ final class VersementTraitement extends TraitementAbstract
             $liste['totalVersement']  = $this->objetRepository->findTotalVersementsByIdInscrire(id_inscrire: $data['id_inscrire']);          
             $inscrire = $this->objetRepository->findInscrireById(id_inscrire: $data['id_inscrire']);          
             $liste['scolariteTotal']  = $this->objetRepository->findFraisScolaire(id_classe:$inscrire->getClasse()->getId(), id_anneescolaire: $inscrire->getAnneeScolaire()->getId());          
+            
+            // On retourne le traitement echec lorsque les frais scolaire de cette classe ne sonts pas définies
+            if($liste['scolariteTotal'] === null) return $this->traitementCheckEchec(message:"Veuillez définir les frais scolaire pour cette classe.");
+
             $liste['totalVerse']  = $this->objetRepository->findSommeVersementByInscrcire(id_inscrire: $data['id_inscrire']);          
             $liste['remise'] = $this->objetRepository->getSommeReductionByIdInscrire(id_inscrire: $data['id_inscrire']);          
             $liste['restePayer']  = $liste['scolariteTotal'] - ($liste['totalVerse'] + $liste['remise']);          
@@ -77,11 +81,11 @@ final class VersementTraitement extends TraitementAbstract
         } 
     }
 
-    protected function traitementCheckEchec() : JsonResponse
+    protected function traitementCheckEchec(string $message = "Ce matricule est incorrecte.") : JsonResponse
     {
         return new JsonResponse(data: [
             'code' => self::ECHEC,
-            'message' => "Ce matricule est incorrecte."
+            'message' => $message
         ]);
     }
 

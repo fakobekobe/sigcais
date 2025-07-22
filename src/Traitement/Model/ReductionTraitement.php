@@ -65,11 +65,11 @@ final class ReductionTraitement extends TraitementAbstract
         }
     }
 
-    protected function traitementCheckEchec(): JsonResponse
+    protected function traitementCheckEchec(string $message = "Ce matricule est incorrecte."): JsonResponse
     {
         return new JsonResponse(data: [
             'code' => self::ECHEC,
-            'message' => "Ce matricule est incorrecte."
+            'message' => $message
         ]);
     }
 

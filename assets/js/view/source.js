@@ -333,12 +333,12 @@ function action_ajouter(
         suppressionErreurs();
 
         switch (data.code) {
-            case 'SUCCES':
+            case 'SUCCES':                
                 traitement_succes();
                 break;
 
             case 'ECHEC':
-                APPEL_FONCTION_ECHEC[0](data.erreurs);
+                APPEL_FONCTION_ECHEC(data.erreurs);
                 break;
         }
     };
@@ -485,7 +485,7 @@ function action_supprimer(URL, NOM_TABLEAU = 'dataTable', ACTUALISER_MATRICULE =
 
     const traitementJson = function (data) {
         switch (data.code) {
-            case 'SUCCES':
+            case 'SUCCES':                
                 traitement_succes(data.message);
                 break;
 
@@ -605,7 +605,7 @@ function action_check(
                 title: "Traitement !",
                 text: message,
                 icon: "danger",
-                timer: 1500
+                timer: 3000
             });
         };
 

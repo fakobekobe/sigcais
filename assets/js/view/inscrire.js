@@ -56,25 +56,25 @@ close_formulaire();
 // Les nouvelles fonctions ---------------------------
 
 // Ciblage onglet versement
-function cible_versement(NOM_TABLEAU = 'dataTableInscription') {
+function cible_onglet(P_BTN = "versement", NOM_TABLEAU = 'dataTableInscription') {
     // Les variables globales
     let table = $('#' + NOM_TABLEAU);
 
-    table.on('click', '.versementBtn', function (e) {
+    table.on('click', '.' + P_BTN + 'Btn', function (e) {
         e.preventDefault();
 
         let inscription_tab = $('#inscription-tab'),
-            versement_tab = $('#versement-tab'),
+            versement_tab = $('#' + P_BTN + '-tab'),
             inscription = $('#inscription'),
-            versement = $('#versement'),
-            matricule = $('#versement_type_form_matricule'),
-            btn_matricule_versement = $('#btn_matricule_versement');
+            versement = $('#' + P_BTN),
+            matricule = $('#' + P_BTN + '_type_form_matricule'),
+            btn_matricule_versement = $('#btn_matricule_' + P_BTN);
 
-        inscription_tab.removeClass('active text-danger');
+        inscription_tab.removeClass('active');
         inscription_tab.attr('aria-selected', 'false');
         inscription.removeClass('show active');
 
-        versement_tab.addClass('active text-danger');
+        versement_tab.addClass('active');
         versement_tab.attr('aria-selected', 'true');
         versement.addClass('show active');
 
@@ -83,6 +83,7 @@ function cible_versement(NOM_TABLEAU = 'dataTableInscription') {
         btn_matricule_versement.trigger('click');
     });
 }
+
 
 // Initialisation du formulaire et du statut
 function execute_initialisation(ID_FORM, ID_DATE, CHAMP_IGNORE = null) {
@@ -277,7 +278,7 @@ function action_rechercher_matricule(URL, NOM_BTN, NOM_CHAMP, ID_FORM, ID_DATE =
 }
 
 // Définition des fonctions de traitement succes de la réduction pour l'action rechercher matricule
-const traitement_succes_reduction = function (objet = null, id_nom_champ = null, P_URL, P_ID_FORM,) {
+const traitement_succes_reduction = function (objet = null, id_nom_champ = null, P_URL, P_ID_FORM) {
     let champ = null;
     // On initialise les champs avec la données
     $.each(objet, function (label, valeur) {
@@ -403,7 +404,8 @@ function reinitialiser_formulaire(ID_BTN, ID_FORM) {
 }
 
 // On lance les fonctions -------------------------
-cible_versement();
+cible_onglet();
+cible_onglet(P_URL_REDUCTION)
 annuler_formulaire(ID_BTN_ANNULER, ID_FORM_, ID_DATE_);
 action_rechercher_matricule(P_URL_VERSEMENT, NOM_BTN_VERSEMENT, NOM_FORM_VERSEMENT, ID_FORM_, ID_DATE_, CHAMP_IGNORE);
 action_ajouter(

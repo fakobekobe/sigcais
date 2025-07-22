@@ -80,11 +80,11 @@ abstract class TraitementAbstract implements TraitementInterface
         ]);
     }
 
-    protected function traitementCheckEchec() : JsonResponse
+    protected function traitementCheckEchec(string $message = "Impossible de référencer cette données.") : JsonResponse
     {
         return new JsonResponse(data: [
             'code' => self::ECHEC,
-            'message' => "Impossible de référencer cette données."
+            'message' => $message
         ]);
     }
 

@@ -127,7 +127,7 @@ final class InscrireTraitement extends TraitementAbstract
     public function traitementActionModifier(mixed $mixe = null, bool $select = false): JsonResponse
     {   
         $traitement = $this->traitementData(form: $this->form, id_objet: $mixe->getEleve()->getId());   
-
+        //return new JsonResponse(['code'=>'SUCCES', 'data'=>$mixe]);
         if ($this->form->isSubmitted()) {
             if ($mixe) {
                 if ($traitement['estValide']) {
@@ -153,19 +153,16 @@ final class InscrireTraitement extends TraitementAbstract
 
         // On persiste un eleve
         $RepoEleve = $this->entityManager->getRepository(className: Eleve::class);
-        $eleve = $RepoEleve->findOneBy(criteria: ['id' => $data->getId()]);
+        $eleve = $RepoEleve->findOneBy(criteria: ['id' => $data->getEleve()->getId()]);
 
         $eleve->setNom(nom: strtoupper(string: $objet['nom']));
         $eleve->setPrenoms(prenoms: strtoupper(string: $objet['prenoms']));
         $eleve->setMatricule(matricule: strtoupper(string: $objet['matricule']));
         $eleve->setContact(contact: $objet['contact']);
         $eleve->setContactparent(contactparent: $objet['contactparent']);
-        //$this->entityManager->persist(object: $eleve);
         $this->entityManager->flush();
-
         
         $data->setEleve(eleve: $eleve);
-        //$this->entityManager->persist(object: $data);
         $this->entityManager->flush();
 
         return new JsonResponse(data: [
@@ -251,8 +248,8 @@ final class InscrireTraitement extends TraitementAbstract
         return <<<HTML
     <div class="d-sm-inline-flex">
         <a href="#" class="text-white mr-1 btn btn-success btn-sm editBtn" title="Modifier" data-id="$id" data-toggle="modal" data-target="#ajouterBackdrop"><i class="typcn typcn-edit"></i></a>
-        <a href="#" class="text-white mr-1 btn btn-secondary btn-sm versementBtn" title="Versement" data-id="$id" data-matricule="$matricule"><i class="typcn typcn-credit-card"></i></a>
-        <a href="#" class="text-white mr-1 btn btn-warning btn-sm reductionBtn" title="Réduction" data-id="$id"><i class="typcn typcn-puzzle"></i></a>
+        <a href="#" class="text-white mr-1 btn btn-secondary btn-sm versementBtn" title="Versement" data-matricule="$matricule"><i class="typcn typcn-credit-card"></i></a>
+        <a href="#" class="text-white mr-1 btn btn-warning btn-sm reductionBtn" title="Réduction" data-matricule="$matricule"><i class="typcn typcn-puzzle"></i></a>
         <a href="#" class="text-white btn btn-danger btn-sm deleteBtn" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i></a>
     </div>
 HTML;
