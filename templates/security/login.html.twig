@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+		<title>SIGCaiS : Connexion</title>
+		<link
+		rel="shortcut icon" href="{{ asset('images/favicon.png') }}"/>
+		<!-- DATABASE -->
+		<link rel="stylesheet" href="https://cdn.datatables.net/v/bs4/jszip-3.10.1/dt-2.1.8/b-3.2.0/b-html5-3.2.0/b-print-3.2.0/datatables.min.css">
+		<link rel="stylesheet" href="{{ asset('styles/typicons.font/font/typicons.css') }}"/>
+		<link rel="stylesheet" href="{{ asset('styles/vendor.bundle.base.css') }}"/>
+		<link rel="stylesheet" href="{{ asset('styles/vertical-layout-light/style.css') }}"/>
+		<link rel="stylesheet" href="{{ asset('styles/sb-admin-2.min.css') }}"/>
+		<link rel="stylesheet" href="{{ asset('styles/app.css') }}"/>
+
+	</head>
+
+	<body class="bg-gradient-primary">
+
+		<div
+			class="container">
+			<!-- bloc de chargement -->
+			<div id="bloc-loader">
+				<div class="loader"></div>
+			</div>
+			<!-- Outer Row -->
+			<div class="row justify-content-center">
+
+				<div class="col-xl-10 col-lg-12 col-md-9">
+
+					<div class="card o-hidden border-0 shadow-lg my-5">
+						<div
+							class="card-body p-0">
+							<!-- Nested Row within Card Body -->
+							<div class="row">
+								<div class="col-lg-6 d-none d-lg-block text-center px-5">
+									<h5 class="mt-5 text-primary">Bienvenue sur le Système Intégré de Gestion de Caisse Scolaire (SIGCaiS)</h1>
+									<h1 style="font-size:15em;">
+										<i class="typcn typcn-chart-pie-outline"></i>
+									</h1>
+								</div>
+								<div class="col-lg-6">
+									<div class="p-5">
+										<div class="text-center">
+											<h1 class="h4 text-gray-900 mb-4">CONNEXION</h1>
+										</div>
+										<form class="user" method="post" action="/login" id="connexion">
+                                            {% if error %}
+                                                <div class="alert alert-danger">
+                                                    Données invalides
+                                                </div>
+                                            {% endif %}
+											<div class="form-group">
+												<input type="email" class="form-control form-control-user" id="email" name="email" placeholder="Email" value="{{ last_username }}" autocomplete="email" autofocus required>
+											</div>
+											<div class="form-group">
+												<input type="password" name="password" class="form-control form-control-user" id="password" placeholder="Mot de passe" autocomplete="current-password" required>
+											</div>
+											<input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+											<div class="form-group">
+												<div class="custom-control custom-checkbox small">
+													<input type="checkbox" class="custom-control-input" name="_remember_me" id="check">
+													<label class="custom-control-label" for="check">
+														Se souvenir de moi ?
+													</label>
+												</div>
+											</div>
+											<button class="btn btn-primary btn-user btn-block" id="btn-connexion">
+												Se connecter
+											</button>
+										</form>
+										<hr>
+										<div class="text-center">
+											<a style="cursor:pointer;" class="small" id="pw-oublie">Mot de passe oublié ?</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+		<!-- Javascript principale de toutes les pages -->
+		{% include '_partials/_js.html.twig' %}
+		<!-- Fin du Javascript principale de toutes les pages -->
+
+	</body>
+
+</html>
