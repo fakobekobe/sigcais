@@ -1,0 +1,32 @@
+{% extends '_layout/_template_admin.html.twig' %}
+
+{% block title %}Réinitialiser votre mot de passe
+{% endblock %}
+
+{% block body %}
+<div class="col-lg-8 p-5 mx-auto">
+	<div class="text-center">
+		<h1 class="h4 text-gray-900 mb-4">Réinitialiser votre mot de passe</h1>
+	</div>
+	<div>
+		{% for flash_error in app.flashes('reset_password_error') %}
+			<div class="alert alert-danger" role="alert">{{ flash_error }}</div>
+		{% endfor %}
+
+		{{ form_start(requestForm) }}
+		{{ form_row(requestForm.email) }}
+		<div>
+			<small>
+				Entrer votre adresse email et nous vous enverons un lien de réinitialisation de votre mot de passe.
+			</small>
+		</div>
+		<div class="text-center mt-3">
+			<button class="btn btn-primary btn-block">Envoyer l'email de réinitialisation</button>
+		</div>
+		<p class="text-center mt-3">
+			<a href="{{path('app_login')}}">Se Connecter</a>
+		</p>
+		{{ form_end(requestForm) }}
+	</div>
+</div>
+{% endblock %}
