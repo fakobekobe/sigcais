@@ -7,6 +7,7 @@ use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
@@ -14,6 +15,21 @@ class ChangePasswordForm extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        if($options['afficher_mot_de_passe_courant']){
+            $builder
+                ->add(child:'mot_de_passe_courant', type: PasswordType::class, options:[
+                    'mapped' => false,
+                    'label' => 'Mot de passe courant',
+                    'attr' => [
+                        'autofocus' => true,
+                    ], 
+                    'constraints' => [
+                        new NotBlank,
+                        new UserPassword
+                    ],
+                ]);
+        }
+
         $builder
             ->add(child: 'plainPassword', type: RepeatedType::class, options: [
                 'type' => PasswordType::class,
@@ -47,6 +63,8 @@ class ChangePasswordForm extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([]);
+        $resolver->setDefaults(defaults: [
+            'afficher_mot_de_passe_courant' => false,
+        ]);
     }
 }
