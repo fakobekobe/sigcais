@@ -52,7 +52,7 @@ class RegistrationController extends AbstractController
                     ->htmlTemplate(template: 'registration/confirmation_email.html.twig')
             );
 
-            // do anything else you need here, like send an email
+            $this->addFlash(type: 'success', message: 'Consultez votre adresse email pour confirmer votre inscription.');
 
             return $security->login(user: $user, authenticatorName: AppUserAuthenticator::class, firewallName: 'main');
         }
@@ -79,7 +79,6 @@ class RegistrationController extends AbstractController
             return $this->redirectToRoute(route: 'app_register');
         }
 
-        // @TODO Change the redirect on success and handle or remove the flash message in your templates
         $this->addFlash(type: 'success', message: 'Votre adresse email a été vérifié avec succès.');
 
         return $this->redirectToRoute(route: 'app_tableaudebord');

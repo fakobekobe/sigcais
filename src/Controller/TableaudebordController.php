@@ -13,6 +13,7 @@ final class TableaudebordController extends AbstractController
     #[Route(path: '', name: 'app_tableaudebord')]
     public function index(): Response
     {
-        return $this->render('tableaudebord/index.html.twig');
+        //$this->addFlash(type: 'success', message: 'Consultez votre adresse email pour confirmer votre inscription.');
+        return $this->render(view: 'tableaudebord/index.html.twig');
     }
 }
