@@ -7,11 +7,11 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
@@ -45,7 +45,6 @@ class RegistrationForm extends AbstractType
                 'options' => [
                     'attr' => [
                         'autocomplete' => 'new-password',
-                        'class' => 'form-control-user',
                     ],
                 ],
                 'first_options' => [
@@ -63,28 +62,22 @@ class RegistrationForm extends AbstractType
                     'label' => false,
                     'attr' => [
                         'placeholder' => 'Mot de passe',
-                        'class' => 'form-control-user',
                     ],
                 ],
                 'second_options' => [
                     'label' => false,
                     'attr' => [
                         'placeholder' => 'Confirmez mot de passe',
-                        'class' => 'form-control-user',
                     ],
                 ],
                 'invalid_message' => 'Le mot de passe est différent',
                 'mapped' => false,
             ])
-            ->add(child: 'agreeTerms', type: CheckboxType::class, options: [
-                'mapped' => false,
-                'label' => "J'accepte les conditions",
-                'constraints' => [
-                    new IsTrue(options: [
-                        'message' => "Veuillez accepter les conditions d'utilisations.",
-                    ]),
-                ],
+            ->add(child: 'actif', type: CheckboxType::class, options: [
+                'label' => "Est actif",
+                'required' => false,
             ])
+            ->add(child: 'envoyer', type: SubmitType::class)
         ;
     }
 

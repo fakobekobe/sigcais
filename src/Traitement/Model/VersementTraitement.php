@@ -281,8 +281,8 @@ final class VersementTraitement extends TraitementAbstract
     {
         return <<<HTML
     <div class="d-sm-inline-flex">
-        <a href="#" class="text-white mr-1 btn btn-success btn-sm printBtn" title="Imprimer" data-id="$id"><i class="typcn typcn-printer"></i></a>
-        <a href="#" class="text-white btn btn-danger btn-sm deleteBtn" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i></a>
+        <a href="#" class="mr-1 text-success printBtn h1" title="Imprimer" data-id="$id"><i class="typcn typcn-printer"></i></a>
+        <a href="#" class="text-danger deleteBtn h1" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i></a>
     </div>
 HTML;
     }

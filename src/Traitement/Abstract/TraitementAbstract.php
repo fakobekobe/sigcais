@@ -251,8 +251,10 @@ abstract class TraitementAbstract implements TraitementInterface
     protected function lien_a(int $id, string $nom): string
     {
         return <<<HTML
-    <a href="#" class="text-white mr-3 btn btn-success btn-sm editBtn" title="Modifier" data-id="$id" data-toggle="modal" data-target="#ajouterBackdrop"><i class="typcn typcn-edit"></i> Modifier</a>
-    <a href="#" class="text-white btn btn-danger btn-sm  deleteBtn" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i> Supprimer</a>
+    <div class="d-sm-inline-flex">
+        <a href="#" class="text-white mr-1 text-success editBtn h1" title="Modifier" data-id="$id" data-toggle="modal" data-target="#ajouterBackdrop"><i class="typcn typcn-edit"></i></a>
+        <a href="#" class="text-white text-danger deleteBtn h1" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i></a>
+    </div>
 HTML;
     }
 

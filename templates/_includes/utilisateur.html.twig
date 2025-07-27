@@ -1,0 +1,10 @@
+{{form_start(form)}}
+{{form_widget(form.nom, {'attr' : {'class' : 'form-control mb-3'}})}}
+{{form_widget(form.email, {'attr' : {'class' : 'form-control mb-3'}})}}
+{{form_widget(form.plainPassword, {'attr' : {'class' : 'form-control mb-3'}})}}
+<div class="form-group">
+	<div class="custom-control custom-checkbox small">
+		{{form_widget(form.actif)}}
+	</div>
+</div>
+{{form_end(form)}}

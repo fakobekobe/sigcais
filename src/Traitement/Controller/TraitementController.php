@@ -256,7 +256,7 @@ final class TraitementController
     }
 
     /**
-     * index est une méthode qui permet la gestion de l'affichage du template et de l'ajout d'un objet
+     * select est une méthode qui permet la gestion de la sélection d'une liste déroulante d'un objet
      * @param \Symfony\Component\HttpFoundation\Request $request
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
      * @return Response est un tableau qui contient le contenu json ou null selon le cas et un formulaire.
@@ -273,9 +273,7 @@ final class TraitementController
 
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
-        /**
-         * @var TraitementAbstract
-         */
+       
         $ob = $objetRepo->getTraitement();
         return $ob->traitementActionSelect(label: $label, mixe: $id);
     }

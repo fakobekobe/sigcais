@@ -5,15 +5,22 @@ namespace App\Repository;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
+use App\Traitement\Model\UserTraitement;
+use Symfony\Component\Form\FormInterface;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Trait\TraitementTrait;
 
 /**
  * @extends ServiceEntityRepository<User>
  */
 class UserRepository extends ServiceEntityRepository implements PasswordUpgraderInterface
 {
+    use TraitementTrait;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct(registry: $registry, entityClass: User::class);
@@ -38,28 +45,20 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         return new User;
     }
 
-//    /**
-//     * @return User[] Returns an array of User objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('u')
-//            ->andWhere('u.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('u.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    public function initTraitement(
+        ?FormInterface $formInterface = null, 
+        ?EntityManagerInterface $entityManager = null, 
+        ?ServiceEntityRepository $repo = null,
+        ?UserPasswordHasherInterface $userPasswordHasher = null,
+        ) : void
+    {
+        $objetT = new UserTraitement(
+            form: $formInterface, 
+            entityManager: $entityManager, 
+            objetRepository: $repo, 
+            userPasswordHasher: $userPasswordHasher
+        );
+        $this->setTraitement(traitement: $objetT);
+    }
 
-//    public function findOneBySomeField($value): ?User
-//    {
-//        return $this->createQueryBuilder('u')
-//            ->andWhere('u.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
 }

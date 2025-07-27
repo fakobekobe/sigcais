@@ -2,32 +2,105 @@
 
 namespace App\Controller;
 
-use App\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Repository\UserRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Form\RegistrationForm;
+use App\Traitement\Controller\TraitementController;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Form\FormFactoryInterface;
 
 #[Route(path: '/utilisateur')]
 final class UserController extends AbstractController
 {
-    #[Route('', name: 'app_user')]
-    public function index(UserRepository $userRepo, EntityManagerInterface $em): Response
-    {
-        /*        
-         
-        $user = $userRepo->new();
-        $user->setNom(nom: "Tano Jean-Fabien");
-        $user->setEmail(email: "fabien@exemple.com");
-        $user->setActif(actif:true);
-        $user->setPassword(password: '$2y$13$sVUDV0no2jRe.O4jNLAFGO2/MX7jSUGWUJz.5wCVrinZG1ln5Pc9S');
-        $em->persist(object: $user);
-        $em->flush();
-        dd(vars: $user);
-        */
+    private const PREFIX_NAME = 'app_utilisateur';
+    private const VIEW = 'user/index.html.twig';
 
-        return $this->render(view: 'user/index.html.twig', parameters: [
-            'controller_name' => 'UserController',
-        ]);
+     private ServiceEntityRepository $objetRepository;
+    private TraitementController $controller;
+
+    public function __construct(
+        private EntityManagerInterface $em,
+        private ManagerRegistry $registry,
+        private FormFactoryInterface $formFactoryInterface,
+    ){
+        $this->objetRepository = new UserRepository(registry: $this->registry);
+        $this->controller = new TraitementController(formFactory: $formFactoryInterface);
+    }
+
+    #[Route(path: '', name: self::PREFIX_NAME , methods:["GET", "POST"])]
+    public function index(Request $request): Response
+    {   
+        /**
+         * Cette fonction index du controller permet l'affichage du template et l'ajout d'un nouvelle objet
+         */
+        $contenu = $this->controller->index(
+            request: $request, 
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+            formType: RegistrationForm::class,
+        );
+
+        if($contenu['reponse'] instanceof Response)
+        {
+            return $contenu['reponse'];
+        }else{
+            return $this->render(
+                view: self::VIEW,
+                parameters: [
+                    'form' => $contenu['form']->createView()
+                ]
+            );
+        }        
+    }
+
+    #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["GET"])]
+    public function liste(): Response
+    {
+        /**
+         * Cette fonction liste du controller permet la gestion du retour de la liste des objets
+         */
+        return $this->controller->liste(objetRepo: $this->objetRepository);
+    }
+
+    #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['id' => '[0-9]+'])]
+    public function check(int $id) : Response
+    {
+        /**
+         * Cette méthode liste du controller permet la gestion du chargement des données de la modification du formulaire
+         */
+        return $this->controller->check(objetRepo: $this->objetRepository, id: $id);
+    }
+
+    #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function modifier(Request $request, int $id) : Response
+    {
+        /**
+         * Cette méthode modifier du controller permet la modification du formulaire
+         */
+        return $this->controller->modifier(
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+            request: $request, 
+            id: $id,
+            formType: RegistrationForm::class
+        );       
+    }
+
+    #[Route(path:'/supprimer/{id}', name: self::PREFIX_NAME . "_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function supprimer(int $id): Response
+    {
+        /**
+         * Cette méthode du controller permet la suppression d'un objet
+         */
+        return $this->controller->supprimer(
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+            id: $id,
+        );
     }
 }

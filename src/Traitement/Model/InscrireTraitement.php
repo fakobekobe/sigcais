@@ -247,10 +247,10 @@ final class InscrireTraitement extends TraitementAbstract
     {
         return <<<HTML
     <div class="d-sm-inline-flex">
-        <a href="#" class="text-white mr-1 btn btn-success btn-sm editBtn" title="Modifier" data-id="$id" data-toggle="modal" data-target="#ajouterBackdrop"><i class="typcn typcn-edit"></i></a>
-        <a href="#" class="text-white mr-1 btn btn-secondary btn-sm versementBtn" title="Versement" data-matricule="$matricule"><i class="typcn typcn-credit-card"></i></a>
-        <a href="#" class="text-white mr-1 btn btn-warning btn-sm reductionBtn" title="Réduction" data-matricule="$matricule"><i class="typcn typcn-puzzle"></i></a>
-        <a href="#" class="text-white btn btn-danger btn-sm deleteBtn" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i></a>
+        <a href="#" class="mr-1 text-success editBtn h1" title="Modifier" data-id="$id" data-toggle="modal" data-target="#ajouterBackdrop"><i class="typcn typcn-edit"></i></a>
+        <a href="#" class="mr-1 text-secondary versementBtn h1" title="Versement" data-matricule="$matricule"><i class="typcn typcn-credit-card"></i></a>
+        <a href="#" class="mr-1 text-warning reductionBtn h1" title="Réduction" data-matricule="$matricule"><i class="typcn typcn-puzzle"></i></a>
+        <a href="#" class="text-danger deleteBtn h1" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i></a>
     </div>
 HTML;
     }
