@@ -18,7 +18,6 @@ class AnneescolaireTypeForm extends AbstractType
                 'label' => false,
                 'trim' => true,
                 'attr' => [
-                    'autofocus' => true,
                     'placeholder' => 'Année scolaire. Ex: 2025-2026',
                     'autocomplete' => 'off',
                 ]

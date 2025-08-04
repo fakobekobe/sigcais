@@ -176,6 +176,35 @@ final class TraitementController
      * @param \Symfony\Component\HttpFoundation\Request $request
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
      * @param \Doctrine\ORM\EntityManagerInterface $em
+     * @return array est un tableau qui contient le contenu json ou null selon le cas et un formulaire.
+     */
+    public function index_page(
+        Request $request,
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+    ): array {
+        $retour = [];
+
+        if ($request->isMethod(method: 'POST')) {
+
+            // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+            $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);
+
+            // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+            // Ensuite on appelle la méthode appropriée pour traiter l'action
+            $retour['reponse'] = ($objetRepo->getTraitement())->traitementActionAjouter(mixe: true, objet: null);
+            return $retour;
+        } else {
+            $retour['reponse'] = null;
+            return $retour;
+        }
+    }
+
+    /**
+     * index est une méthode qui permet la gestion de l'affichage du template et de l'ajout d'un objet
+     * @param \Symfony\Component\HttpFoundation\Request $request
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @param \Doctrine\ORM\EntityManagerInterface $em
      * @param string $formType
      * @param string $nomFormulaire
      * @return array est un tableau qui contient le contenu json ou null selon le cas et un formulaire.
