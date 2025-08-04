@@ -8,6 +8,8 @@ use App\Traitement\Abstract\TraitementAbstract;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use App\Entity\User;
+use App\Traitement\Utilitaire\Utilitaire;
 
 final class UserTraitement extends TraitementAbstract
 {
@@ -15,25 +17,90 @@ final class UserTraitement extends TraitementAbstract
         protected ?FormInterface $form = null,
         protected ?EntityManagerInterface $entityManager = null,
         protected ?ServiceEntityRepository $objetRepository = null,
-        ?UserPasswordHasherInterface $userPasswordHasher = null
+        protected ?UserPasswordHasherInterface $userPasswordHasher = null
     ) {
         parent::__construct(form: $form, entityManager: $entityManager, objetRepository: $objetRepository);
     }
 
     // Redéfinition des méthodes de TraitementAbstract -------------------------
+    protected function chaine_data(array $tableau, ?string $propriete = null): string
+    {
+        $tab = "";
+        $i = 0;
+        $separateur = ';x;';
+        $nb = count(value: $tableau);
+
+        foreach ($tableau as $data) {
+            $nom = htmlspecialchars(string: $data->getNom());
+            $email = $data->getEmail();
+            $estActif = $data->isActif() ? 'Oui' : 'Non';
+            $estVerifie = $data->isVerified() ? 'Oui' : 'Non';
+
+            $i++;
+            $v = ($i != $nb) ? '!x!' : '';
+            $tab .= $i . $separateur .
+                $nom . $separateur .
+                $email . $separateur .
+                $estActif . $separateur .
+                $estVerifie . $separateur .
+                $this->lien_a(id: $data->getId(), nom: $nom) . $v;
+        }
+
+        return $tab;
+    }
+
     protected function getObjet(mixed $entity): array
     {
-        $propriete = "get" . ucfirst(string: $this->propriete);
         $objet['id'] = $entity->getId();
-        $objet[$this->propriete] = $entity->$propriete();
+        $objet['nom'] = $entity->getNom();
+        $objet['email'] = $entity->getEmail();
+        $objet['actif'] = $entity->isActif();//? 1 : 0;
         return $objet;
     }
 
     public function traitementAjouterSucces(mixed $objet): JsonResponse
     {
+        /**
+         * @var User
+         */
         $objet = $this->form->getData();
+        $objet->setPassword(password: $this->userPasswordHasher->hashPassword(user: $objet, plainPassword: $this->form->get(name: 'plainPassword')->getData()));
         $this->entityManager->persist(object: $objet);
         $this->entityManager->flush();
+        return new JsonResponse(data: [
+            'code' => self::SUCCES,
+        ]);
+    }
+
+    public function traitementAjouterEchec(mixed $erreurs): JsonResponse
+    {
+        if (!$erreurs)
+            $erreurs = ['plainPassword_first' => ['0' => "Mot de passe invalide"]];
+        return new JsonResponse(data: [
+            'code' => self::ECHEC,
+            'erreurs' => $erreurs,
+        ]);
+    }
+
+    public function traitementActionModifier(mixed $mixe = null, bool $select = false): JsonResponse
+    {
+        if ($this->form->isSubmitted() and $this->form->isValid()) {
+            return $this->traitementModifierSucces();
+        } else {
+            // traitementAjouterEchec = traitementModifierEchec (c'est le même code)
+            return $this->traitementAjouterEchec(erreurs: Utilitaire::getErreur(form: $this->form));
+        }
+    }
+
+    public function traitementModifierSucces(mixed $objet = null): JsonResponse
+    {
+        /**
+         * @var User
+         */
+        $objet = $this->form->getData();
+        $objet->setPassword(password: $this->userPasswordHasher->hashPassword(user: $objet, plainPassword: $this->form->get(name: 'plainPassword')->getData()));
+        $this->entityManager->flush();
+
         return new JsonResponse(data: [
             'code' => self::SUCCES,
         ]);

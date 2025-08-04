@@ -13,6 +13,7 @@ use App\Traitement\Controller\TraitementController;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[Route(path: '/utilisateur')]
 final class UserController extends AbstractController
@@ -27,6 +28,7 @@ final class UserController extends AbstractController
         private EntityManagerInterface $em,
         private ManagerRegistry $registry,
         private FormFactoryInterface $formFactoryInterface,
+        private UserPasswordHasherInterface $userPasswordHasher
     ){
         $this->objetRepository = new UserRepository(registry: $this->registry);
         $this->controller = new TraitementController(formFactory: $formFactoryInterface);
@@ -38,11 +40,12 @@ final class UserController extends AbstractController
         /**
          * Cette fonction index du controller permet l'affichage du template et l'ajout d'un nouvelle objet
          */
-        $contenu = $this->controller->index(
+        $contenu = $this->controller->index_utilisateur(
             request: $request, 
             objetRepo: $this->objetRepository, 
             em: $this->em,  
             formType: RegistrationForm::class,
+            userPasswordHasher: $this->userPasswordHasher
         );
 
         if($contenu['reponse'] instanceof Response)
@@ -67,7 +70,7 @@ final class UserController extends AbstractController
         return $this->controller->liste(objetRepo: $this->objetRepository);
     }
 
-    #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['id' => '[0-9]+'])]
+    #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"], requirements: ['id' => '[0-9]+'])]
     public function check(int $id) : Response
     {
         /**
@@ -87,7 +90,8 @@ final class UserController extends AbstractController
             em: $this->em,  
             request: $request, 
             id: $id,
-            formType: RegistrationForm::class
+            formType: RegistrationForm::class,
+            userPasswordHasher: $this->userPasswordHasher
         );       
     }
 

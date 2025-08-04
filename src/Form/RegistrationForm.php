@@ -7,13 +7,13 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Email;
 
 class RegistrationForm extends AbstractType
 {
@@ -24,11 +24,13 @@ class RegistrationForm extends AbstractType
                 'label' => false,
                 'trim' => true,
                 'attr' => [
-                    'autofocus' => true,
                     'placeholder' => 'Nom complet',
                     'class' => 'form-control-user',
                     'autocomplete' => 'off',
                 ],
+                'constraints' => [
+                    new NotBlank(),
+                ]
             ])
             ->add(child: 'email', type: EmailType::class, options: [
                 'label' => false,
@@ -38,6 +40,9 @@ class RegistrationForm extends AbstractType
                     'placeholder' => 'Email',
                     'class' => 'form-control-user',
                     'autocomplete' => 'email',
+                ],
+                'constraints' => [
+                    new Email(),
                 ]
             ])
             ->add(child: 'plainPassword', type: RepeatedType::class, options: [
@@ -77,7 +82,6 @@ class RegistrationForm extends AbstractType
                 'label' => "Est actif",
                 'required' => false,
             ])
-            ->add(child: 'envoyer', type: SubmitType::class)
         ;
     }
 

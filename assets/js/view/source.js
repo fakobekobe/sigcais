@@ -33,6 +33,7 @@ function suppressionErreurs() {
 function fermer_formulaire() {
     let btn = $('#annulerajouter');
     btn.on('click', function (e) {
+
         // On initialise le formulaire
         initialiser();
 
@@ -57,7 +58,6 @@ function close_formulaire() {
 function initialiser() {
     const NOM_TITRE = 'ajouterBackdropLabel';
     const NOM_BTN = 'ajouter';
-
     let titre = $('#' + NOM_TITRE);
     titre.text(texteTitre);
 
@@ -66,11 +66,14 @@ function initialiser() {
 
     // On initialise le formulaire avec la données
     let FORM = document.getElementsByTagName('form');
-    $.each(FORM[0], function (i, element) {
-
+    $.each(FORM[1], function (i, element) {
         if (element.nodeName.toLowerCase() == 'input') {
             if (element.type != 'hidden') {
-                element.value = '';
+                if (element.type == 'checkbox') {
+                    element.removeAttribute('checked');
+                } else {
+                    element.value = '';
+                }                
             }
         } else if (element.nodeName.toLowerCase() == 'select') {
             let options = Array.from(element.options);
@@ -102,7 +105,7 @@ function initialiser() {
 // Fonction de sauvegarde de l'id_desabled
 function getId_disabled() {
     let FORM = document.getElementsByTagName('form');
-    $.each(FORM[0], function (i, element) {
+    $.each(FORM[1], function (i, element) {
 
         if (element.nodeName.toLowerCase() == 'select') {
             if (element.getAttribute('disabled')) {
@@ -258,13 +261,12 @@ function tableau_data(table, reponse) {
 }
 
 
-function imprime_zone(titre, contenu, largeur = '0', hauteur = '0')
-{
+function imprime_zone(titre, contenu, largeur = '0', hauteur = '0') {
     // Définie la zone à imprimer
     //let zi = document.getElementById(contenu).innerHTML;
     // Ouvre une nouvelle fenetre
-    let f = window.open("", "ZoneImpr", "height="+ hauteur +", width="+ largeur +", toolbar=0, menubar=0, scrollbars=1, resizable=1,status=0, location=0, left=0, top=0");
-    
+    let f = window.open("", "ZoneImpr", "height=" + hauteur + ", width=" + largeur + ", toolbar=0, menubar=0, scrollbars=1, resizable=1,status=0, location=0, left=0, top=0");
+
     // Définit le Style de la page
     f.document.body.style.color = '#000000';
     f.document.body.style.backgroundColor = '#FFFFFF';
@@ -288,7 +290,7 @@ function imprime_zone(titre, contenu, largeur = '0', hauteur = '0')
 
 // Action ajouter
 function action_ajouter(
-    PREFIX_CHAMP, 
+    PREFIX_CHAMP,
     PREFIX_URL,
     NOM_FORMULAIRE = 'form_type',
     NOM_TABLEAU = 'dataTable',
@@ -310,7 +312,7 @@ function action_ajouter(
 
         let form = $('#' + NOM_FORMULAIRE);
         let URL = form[0].action;
-        
+
         let data = new FormData(form[0]);
         if (id_modifier) {
             URL = PREFIX_URL_U + id_modifier;
@@ -333,7 +335,7 @@ function action_ajouter(
         suppressionErreurs();
 
         switch (data.code) {
-            case 'SUCCES':                
+            case 'SUCCES':
                 traitement_succes();
                 break;
 
@@ -370,17 +372,24 @@ function action_ajouter(
         } else {
             const btn_matricule = $('#' + FONCTION_ECHEC[1]);
             btn_matricule.trigger('click');
-            if(id_modifier)
-            {
+            if (id_modifier) {
                 let annuler_reduction = $('#annuler_reduction');
                 annuler_reduction.trigger('click');
             }
-        }    
-        
+        }
+
     };
 
     const traitement_echec = function (erreurs) {
-        if (erreurs.length == 0) return;
+        if (erreurs.length == 0) {
+            Swal.fire({
+                title: "Erreur",
+                text: "Veuillez renseiller tous les champs.",
+                icon: "error",
+                timer: 3000
+            });
+            return;
+        }
 
         $.each(erreurs, function (key, valeur) {
             // On récupère le champ cible
@@ -485,7 +494,7 @@ function action_supprimer(URL, NOM_TABLEAU = 'dataTable', ACTUALISER_MATRICULE =
 
     const traitementJson = function (data) {
         switch (data.code) {
-            case 'SUCCES':                
+            case 'SUCCES':
                 traitement_succes(data.message);
                 break;
 
@@ -504,14 +513,13 @@ function action_supprimer(URL, NOM_TABLEAU = 'dataTable', ACTUALISER_MATRICULE =
         });
 
         // On charge les nouvelles données avec la fonction de l'action liste
-        if(ACTUALISER_MATRICULE)
-        {   
+        if (ACTUALISER_MATRICULE) {
             const btn_matricule = $('#' + ACTUALISER_MATRICULE);
             btn_matricule.trigger('click');
-        }else{
+        } else {
             action_liste(URL_LISTE, NOM_TABLEAU);
         }
-        
+
     };
 
     const traitement_echec = function (message) {
@@ -526,13 +534,13 @@ function action_supprimer(URL, NOM_TABLEAU = 'dataTable', ACTUALISER_MATRICULE =
 
 // Action check
 function action_check(
-    URL, 
-    NOM_CHAMP, 
-    TEXT_TITRE, 
-    FONCTION_SUCCES = null, 
-    NOM_TABLEAU = 'dataTable', 
-    NOM_TITRE = 'ajouterBackdropLabel', 
-    NOM_BTN = 'ajouter', 
+    URL,
+    NOM_CHAMP,
+    TEXT_TITRE,
+    FONCTION_SUCCES = null,
+    NOM_TABLEAU = 'dataTable',
+    NOM_TITRE = 'ajouterBackdropLabel',
+    NOM_BTN = 'ajouter',
     CHEMIN = 'check') {
     // Les variables globales
     let table = $('#' + NOM_TABLEAU);
@@ -554,7 +562,7 @@ function action_check(
         const id = this.dataset.id;
         $form.append('id', id);
         let URL_FETCH = "/" + URL + "/" + CHEMIN + "/" + id;
-        
+
         fetch(URL_FETCH, {
             method: 'POST',
             body: $form
@@ -579,14 +587,23 @@ function action_check(
         const traitement_succes = function (objet, id_nom_champ) {
             // On sauvegarde l'id dans la variable globale pour la modification
             id_modifier = objet.id;
-            let champ = null;            
+            let champ = null;
 
             // On initialise les champs avec la données
             $.each(objet, function (label, valeur) {
+
                 if (label != 'id') {
                     champ = document.getElementById(id_nom_champ + label);
                     if (champ.nodeName.toLowerCase() == 'input') {
-                        champ.value = valeur;
+                        if (champ.getAttribute('type') == 'checkbox') {
+                            champ.removeAttribute('checked');
+                            if (valeur) {
+                                champ.setAttribute('checked', 'checked');
+                            }
+                        } else {
+                            champ.value = valeur;
+                        }
+
                     } else if (champ.nodeName.toLowerCase() == 'select') {
                         // Selection de select
                         let options = Array.from(champ.options);

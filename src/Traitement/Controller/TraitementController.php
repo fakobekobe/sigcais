@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Utilitaire\Utilitaire;
 use Twig\Environment as TwigE;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
 
 final class TraitementController
 {
@@ -61,6 +63,41 @@ final class TraitementController
 
             // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
             $objetRepo->initTraitement(formInterface: $form, entityManager: $em, repo: $objetRepo);
+
+            // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+            // Ensuite on appelle la méthode appropriée pour traiter l'action
+            $retour['reponse'] = ($objetRepo->getTraitement())->traitementActionAjouter(mixe: $is_valide, objet: $objet);
+            return $retour;
+        } else {
+            $retour['reponse'] = null;
+            return $retour;
+        }
+    }
+
+    public function index_utilisateur(
+        Request $request,
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+        string $formType,
+        string $nomFormulaire = "form_type",
+        ?UserPasswordHasherInterface $userPasswordHasher = null
+    ): array {
+        $retour = [];
+        $objet = $objetRepo->new();
+        $form = $this->formFactory->create(type: $formType, data: $objet, options: [
+            'attr' => ['id' => $nomFormulaire,]
+        ]);
+
+        $form->handleRequest(request: $request);
+        $retour['form'] = $form;
+        
+        if ($form->isSubmitted()) {
+            // La variable de vérification de la validation du formulaire
+            $is_valide = $form->isValid();
+            $objet = null;
+
+            // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+            $objetRepo->initTraitement(formInterface: $form, entityManager: $em, repo: $objetRepo, userPasswordHasher: $userPasswordHasher);
 
             // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
             // Ensuite on appelle la méthode appropriée pour traiter l'action
@@ -211,7 +248,8 @@ final class TraitementController
         int $id,
         string $formType,
         string $nomFormulaire = "form_type",
-        mixed $mixe = null
+        mixed $mixe = null,
+        ?UserPasswordHasherInterface $userPasswordHasher = null
     ): Response {
         $objet = $objetRepo->findOneBy(criteria: ['id' => $id]);
         $form = $this->formFactory->create(type: $formType, data: $objet, options: [
@@ -231,8 +269,14 @@ final class TraitementController
         //--------------------------------------------------------------------------------
 
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
-        $objetRepo->initTraitement(formInterface: $form, entityManager: $em);
+        if($userPasswordHasher)
+        {
+            $objetRepo->initTraitement(formInterface: $form, entityManager: $em, userPasswordHasher: $userPasswordHasher);
 
+        }else{
+            $objetRepo->initTraitement(formInterface: $form, entityManager: $em);
+        }        
+        
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->traitementActionModifier(mixe: $objet, select: $is_select);

@@ -31,7 +31,7 @@ abstract class TraitementAbstract implements TraitementInterface
         if($mixe)
         {
             return $this->traitementAjouterSucces(objet: $objet);
-        }else{
+        }else{            
             return $this->traitementAjouterEchec(erreurs : Utilitaire::getErreur(form: $this->form));
         }
     }
@@ -95,21 +95,22 @@ abstract class TraitementAbstract implements TraitementInterface
      * @return JsonResponse
      */
     public function traitementActionModifier(mixed $mixe = null, bool $select = false) : JsonResponse
-    {
+    {        
         if($this->form->isSubmitted()) 
-        {            
+        {                      
             if($mixe)
             {
                 if($select)
                 {
                     return $this->traitementModifierSucces();
-                }else{
+                }else{                    
                     $erreurs = Utilitaire::getErreur(form: $this->form);
+                                    
                     if(!count(value: $erreurs))
                     {
-                        return $this->traitementModifierSucces();
+                         return $this->traitementModifierSucces();
                     }else{
-                        return $this->traitementModifierEchec(erreurs: Utilitaire::getErreur(form: $this->form));
+                        return $this->traitementModifierEchec(erreurs: $erreurs);
                     }
                 }                
 

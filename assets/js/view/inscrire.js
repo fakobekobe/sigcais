@@ -394,7 +394,7 @@ function reinitialiser_formulaire(ID_BTN, ID_FORM) {
     let btn = $('#' + ID_BTN);
     btn.on('click', function (e) {
         let form = $('#' + ID_FORM);
-        form[0].reset();
+        form[1].reset();
         let legendajouter = $('#legendajouter'),
             ajouter_reduction = $('#ajouter_reduction');
         legendajouter.text('Ajouter une réduction');

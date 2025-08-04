@@ -1,7 +1,8 @@
 // Les variables locales
 let P_URL = 'utilisateur'; // A modifier *******
-let NOM_FORM = "registration_Form_"; // A modifier *******
+let NOM_FORM = "registration_form_"; // A modifier *******
 let texteTitre = 'Ajouter un utilisateur'; // A modifier *******
+
 
 // Appel des fonctions d'action-------------
 
@@ -22,6 +23,3 @@ fermer_formulaire();
 
 // On exécute le traitement du bouton de close
 close_formulaire();
-
-
-

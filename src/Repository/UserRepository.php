@@ -56,8 +56,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             form: $formInterface, 
             entityManager: $entityManager, 
             objetRepository: $repo, 
-            userPasswordHasher: $userPasswordHasher
-        );
+            userPasswordHasher: $userPasswordHasher);
         $this->setTraitement(traitement: $objetT);
     }
 
