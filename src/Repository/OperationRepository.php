@@ -18,7 +18,7 @@ class OperationRepository extends ServiceEntityRepository
 {
     use TraitementTrait;
 
-    private TypeOperationRepository $categorieRepo;
+    private TypeOperationRepository $typeRepo;
 
     public function __construct(ManagerRegistry $registry)
     {

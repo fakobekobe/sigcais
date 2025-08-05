@@ -90,7 +90,7 @@ final class TraitementController
 
         $form->handleRequest(request: $request);
         $retour['form'] = $form;
-        
+
         if ($form->isSubmitted()) {
             // La variable de vérification de la validation du formulaire
             $is_valide = $form->isValid();
@@ -172,7 +172,7 @@ final class TraitementController
     }
 
     /**
-     * index est une méthode qui permet la gestion de l'affichage du template et de l'ajout d'un objet
+     * index_page est une méthode qui permet la gestion de l'affichage du template et de l'ajout d'un objet
      * @param \Symfony\Component\HttpFoundation\Request $request
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
      * @param \Doctrine\ORM\EntityManagerInterface $em
@@ -193,6 +193,37 @@ final class TraitementController
             // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
             // Ensuite on appelle la méthode appropriée pour traiter l'action
             $retour['reponse'] = ($objetRepo->getTraitement())->traitementActionAjouter(mixe: true, objet: null);
+            return $retour;
+        } else {
+            $retour['reponse'] = null;
+            return $retour;
+        }
+    }
+
+    /**
+     * index_page est une méthode qui permet la gestion de l'affichage du template et de l'ajout d'un objet
+     * @param \Symfony\Component\HttpFoundation\Request $request
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @param \Doctrine\ORM\EntityManagerInterface $em
+     * @return array est un tableau qui contient le contenu json ou null selon le cas et un formulaire.
+     */
+    public function index_groupe_utilisateur(
+        Request $request,
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+    ): array {
+        $retour = [];
+
+        if ($request->isMethod(method: 'POST')) {
+            // On récupère les données du formulaire (groupe et gerant)
+            $objet = $request->request->all();
+            
+            // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+            $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);
+
+            // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+            // Ensuite on appelle la méthode appropriée pour traiter l'action
+            $retour['reponse'] = ($objetRepo->getTraitement())->traitementActionAjouter(mixe: true, objet: $objet);
             return $retour;
         } else {
             $retour['reponse'] = null;
@@ -226,6 +257,26 @@ final class TraitementController
     }
 
     /**
+     * index est une méthode qui permet la gestion de l'affichage du template et de l'ajout d'un objet
+     * @param \Symfony\Component\HttpFoundation\Request $request
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @param \Doctrine\ORM\EntityManagerInterface $em
+     * @return array est un tableau qui contient le contenu json ou null selon le cas et un formulaire.
+     */
+    public function formulaire(
+        Request $request,
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+    ): Response {
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($objetRepo->getTraitement())->traitementActionFormulaire(mixe: null);
+    }
+
+    /**
      * liste est une méthode qui permet la gestion de l'affichage de la liste des objets
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
      * @return \Symfony\Component\HttpFoundation\Response une liste d'objet ou une liste vide
@@ -234,7 +285,7 @@ final class TraitementController
     {
         $critaire = $critaire ?: [];
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
-        $objetRepo->initTraitement();
+        $objetRepo->initTraitement(repo: $objetRepo);
 
         // On récupère la liste des objets
         $liste = $objetRepo->findBy(criteria: $critaire, orderBy: ['id' => "DESC"]);
@@ -254,7 +305,7 @@ final class TraitementController
     {
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(repo: $objetRepo);
-         
+
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->traitementActionCheck(mixe: $id);
@@ -298,14 +349,13 @@ final class TraitementController
         //--------------------------------------------------------------------------------
 
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
-        if($userPasswordHasher)
-        {
+        if ($userPasswordHasher) {
             $objetRepo->initTraitement(formInterface: $form, entityManager: $em, userPasswordHasher: $userPasswordHasher);
 
-        }else{
+        } else {
             $objetRepo->initTraitement(formInterface: $form, entityManager: $em);
-        }        
-        
+        }
+
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->traitementActionModifier(mixe: $objet, select: $is_select);
@@ -346,7 +396,7 @@ final class TraitementController
 
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
-       
+
         $ob = $objetRepo->getTraitement();
         return $ob->traitementActionSelect(label: $label, mixe: $id);
     }

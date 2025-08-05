@@ -14,4 +14,5 @@ interface TraitementInterface
     public function traitementActionLister(mixed $mixe = null) : JsonResponse;
     public function traitementActionCheck(mixed $mixe = null) : JsonResponse;
     public function traitementActionImprimer(mixed $mixe = null) : JsonResponse;
+    public function traitementActionFormulaire(mixed $mixe = null) : JsonResponse;
 }

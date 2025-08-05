@@ -282,6 +282,34 @@ function imprime_zone(titre, contenu, largeur = '0', hauteur = '0') {
     return true;
 }
 
+/**
+ * check_box Permet de cocher et de décocher une liste de case à cocher
+ * @param {*} check_groupe Id de la case à cocher source
+ */
+function check_box(check_groupe){
+    $('#' + check_groupe).on('change', function(e){
+        let groupes = $('.' + check_groupe);
+        if($(this).is(':checked'))
+        {
+            groupes.each(function(e){
+                $(this).prop('checked', true);
+            });
+        }else{
+            groupes.each(function(e){
+                $(this).prop('checked', false);
+            });
+        }
+    });
+}
+
+function decocher_checkbox(check_groupe){
+    $('#' + check_groupe).prop('checked', false);
+    let groupes = $('.' + check_groupe);
+    groupes.each(function(e){
+        $(this).prop('checked', false);
+    });
+}
+
 //---------------------------------------------------
 
 
@@ -300,7 +328,7 @@ function action_ajouter(
     // Les variables globales
     const NOM_BTN_ANNULER = 'annulerajouter';
     const URL_LISTE = PREFIX_URL;
-    let PREFIX_URL_U = '/' + PREFIX_URL + '/modifier/'
+    let PREFIX_URL_U = '/' + PREFIX_URL + '/modifier/';
     let loader = $('#bloc-loader');
 
     let btn = $('#' + NOM_BTN_AJOUTER);

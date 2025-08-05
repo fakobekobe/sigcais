@@ -266,4 +266,15 @@ HTML;
      */
     abstract protected function getObjet(mixed $entity) : array;
 
+    /**
+     * traitementActionFormulaire est une méthode héritée de TraitementInterface
+     * Elle traite l'action de l'affichage des formulaire
+     * @param mixed $mixe
+     * @return JsonResponse
+     */
+    public function traitementActionFormulaire(mixed $mixe = null) : JsonResponse
+    {
+        return new JsonResponse(data: []);
+    }
+
 }
