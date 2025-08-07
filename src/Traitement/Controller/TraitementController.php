@@ -217,7 +217,7 @@ final class TraitementController
         if ($request->isMethod(method: 'POST')) {
             // On récupère les données du formulaire (groupe et gerant)
             $objet = $request->request->all();
-            
+
             // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
             $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);
 
@@ -267,13 +267,14 @@ final class TraitementController
         Request $request,
         ServiceEntityRepository $objetRepo,
         EntityManagerInterface $em,
+        mixed $objet = null,
     ): Response {
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);
 
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
-        return ($objetRepo->getTraitement())->traitementActionFormulaire(mixe: null);
+        return ($objetRepo->getTraitement())->traitementActionFormulaire(mixe: $objet);
     }
 
     /**
@@ -360,6 +361,35 @@ final class TraitementController
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->traitementActionModifier(mixe: $objet, select: $is_select);
     }
+
+        /**
+     * modifier_groupe_gerant est une méthode qui permet la modification du formulaire
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @param \Doctrine\ORM\EntityManagerInterface $em
+     * @param \Symfony\Component\HttpFoundation\Request $request
+     * @param int $id
+     * @return \Symfony\Component\HttpFoundation\Response Le code SUCCES ou ECHEC
+     */
+    public function modifier_groupe_utilisateur(
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+        Request $request,
+        int $id,
+    ): Response {
+        // On récupère les données du formulaire (groupe et gerant)
+        $objet['data'] = $request->request->all();
+        $objet['id'] = $id;
+
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);
+
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($objetRepo->getTraitement())->traitementActionModifier(mixe: $objet, select: false);
+    }
+
+
 
     /**
      * supprimer est une méthode qui permet la suppression d'un objet

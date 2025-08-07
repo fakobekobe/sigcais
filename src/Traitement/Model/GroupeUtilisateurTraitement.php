@@ -28,13 +28,13 @@ final class GroupeUtilisateurTraitement extends TraitementAbstract
         $reponse = [];
 
         if ($groupes) {
-            $reponse['groupe'] = Utilitaire::chaineFormulaire(tableau: $groupes, class: 'cocher_groupe', nom: 'getNom', input_name: 'groupe', type: 'groupe');
+            $reponse['groupe'] = Utilitaire::chaineFormulaire(tableau: $groupes, class: 'cocher_groupe', nom: 'getNom', input_name: 'groupe', type: 'groupe', data: $mixe, objetRepository: $this->objetRepository);
         } else {
             $reponse['groupe'] = '<h6>Aucun Groupe disponible</h6>';
         }
 
         if ($utilisateurs) {
-            $reponse['utilisateur'] = Utilitaire::chaineFormulaire(tableau: $utilisateurs, class: 'cocher_gerant', nom: 'getNom', input_name: 'gerant', type: 'gerant');
+            $reponse['utilisateur'] = Utilitaire::chaineFormulaire(tableau: $utilisateurs, class: 'cocher_gerant', nom: 'getNom', input_name: 'gerant', type: 'gerant', data: $mixe, objetRepository: $this->objetRepository);
         } else {
             $reponse['utilisateur'] = '<h6>Aucun Utilisateur disponible</h6>';
         }
@@ -54,25 +54,24 @@ final class GroupeUtilisateurTraitement extends TraitementAbstract
     }
 
     protected function chaine_data(array $tableau, ?string $propriete = null): string
-    {    
-        $tableau = $this->objetRepository->getGroupeUtilisateur();   
+    {
+        $tableau = $this->objetRepository->getGroupeUtilisateur();
         $tab = "";
         $i = 0;
         $separateur = ';x;';
         $nb = count(value: $tableau);
 
-        foreach($tableau as $data)
-        {
+        foreach ($tableau as $data) {
             $id = $data['id'];
             $groupe = ucfirst(string: htmlspecialchars(string: $data['groupe']));
             $utilisateurs = ucfirst(string: htmlspecialchars(string: $data['utilisateurs']));
 
             $i++;
-            $v = ($i != $nb) ? '!x!':'';
-            $tab .=  $i . $separateur . 
-            $groupe . $separateur . 
-            $utilisateurs . $separateur . 
-            $this->lien_a(id: $id, nom: $groupe) . $v;
+            $v = ($i != $nb) ? '!x!' : '';
+            $tab .= $i . $separateur .
+                $groupe . $separateur .
+                $utilisateurs . $separateur .
+                $this->lien_a(id: $id, nom: $groupe) . $v;
         }
 
         return $tab;
@@ -82,57 +81,80 @@ final class GroupeUtilisateurTraitement extends TraitementAbstract
     {
         $code = self::ECHEC;
 
-        if(!empty($objet['groupe']) and !empty($objet['gerant']))
-        {
-            foreach($objet['groupe'] as $id_groupe)
-            {
-                foreach($objet['gerant'] as $id_utilisateur)
-                {
-                    if($utilisateur = $this->objetRepository->utilisateur(id_utilisateur: $id_utilisateur) and 
-                    $groupe = $this->objetRepository->groupe(id_groupe: $id_groupe))
-                    {
-                        if(! $this->objetRepository->existe(groupe: $groupe, user: $utilisateur))
-                        {
+        if (!empty($objet['groupe']) and !empty($objet['gerant'])) {
+            foreach ($objet['groupe'] as $id_groupe) {
+                foreach ($objet['gerant'] as $id_utilisateur) {
+                    if (
+                        $utilisateur = $this->objetRepository->utilisateur(id_utilisateur: $id_utilisateur) and
+                        $groupe = $this->objetRepository->groupe(id_groupe: $id_groupe)
+                    ) {
+                        if (!$this->objetRepository->existe(groupe: $groupe, user: $utilisateur)) {
                             $data = $this->objetRepository->new();
                             $data->setUser($utilisateur);
                             $data->setGroupe($groupe);
                             $this->entityManager->persist(object: $data);
                             $this->entityManager->flush();
                             $code = self::SUCCES;
-                        }                        
+                        }
                     }
-                    
+
                 }
-            }            
+            }
         }
-        
+
         return new JsonResponse(data: [
             'code' => $code,
         ]);
     }
 
-    public function traitementActionSupprimer(mixed $mixe = null) : JsonResponse
+    public function traitementActionSupprimer(mixed $mixe = null): JsonResponse
     {
         $objet = $this->objetRepository->findBy(criteria: ['groupe' => $mixe]);
-        if($objet)
-        {
+        if ($objet) {
             return $this->traitementSuppressionSucces(objet: $objet);
-        }else{
+        } else {
             return $this->traitementSuppressionEchec();
-        } 
+        }
     }
 
-    protected function traitementSuppressionSucces(mixed $objet) : JsonResponse
+    protected function traitementSuppressionSucces(mixed $objet): JsonResponse
     {
-        foreach($objet as $data)
-        {
+        foreach ($objet as $data) {
             $this->entityManager->remove(object: $data);
             $this->entityManager->flush();
         }
-        
+
         return new JsonResponse(data: [
             'code' => self::SUCCES,
             'message' => "Votre données a bien été supprimée."
+        ]);
+    }
+
+    public function traitementActionModifier(mixed $mixe = null, bool $select = false): JsonResponse
+    {
+        if ($mixe['data']) {
+            return $this->traitementModifierSucces(objet: $mixe);
+        }else{
+            return $this->traitementModifierEchec(erreurs: []);
+        }
+    }
+
+    public function traitementModifierSucces(mixed $objet = null): JsonResponse
+    {
+        // On supprime tous les utilisateurs du groupe
+        $this->traitementActionSupprimer(mixe: $objet['id']);
+
+        // On ajoute les utilisateurs dans le groupe
+        $this->traitementAjouterSucces(objet: $objet['data']);
+
+        return new JsonResponse(data: ['code' => self::SUCCES]);
+    }
+
+    public function traitementModifierEchec(array $erreurs): JsonResponse
+    {
+        return new JsonResponse(data: [
+            'code' => self::ECHEC,
+            'erreurs' => 'Aucune donnée sélectionnée',
         ]);
     }
 }

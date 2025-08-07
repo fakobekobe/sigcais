@@ -260,6 +260,13 @@ function tableau_data(table, reponse) {
     });
 }
 
+// Cette function permet de remonter vers le haut lorsqu'on clique sur le lien qui a la class .editBtn
+function ciblage() {
+    let href = $('#btn-cible').attr('href');
+    $('.editBtn').each(function (e) {
+        $(this).attr('href', href);
+    });
+}
 
 function imprime_zone(titre, contenu, largeur = '0', hauteur = '0') {
     // Définie la zone à imprimer

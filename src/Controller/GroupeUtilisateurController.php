@@ -75,12 +75,17 @@ final class GroupeUtilisateurController extends AbstractController
     }
 
     #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['id' => '[0-9]+'])]
-    public function check(int $id) : Response
+    public function check(int $id, Request $request) : Response
     {
         /**
-         * Cette méthode liste du controller permet la gestion du chargement des données de la modification du formulaire
+         * Cette méthode check du controller permet la gestion du chargement des données pour la modification du formulaire
          */
-        return $this->controller->check(objetRepo: $this->objetRepository, id: $id);
+        return $this->controller->formulaire(
+            request: $request, 
+            objetRepo: $this->objetRepository, 
+            em: $this->em, 
+            objet: $id, 
+        ); 
     }
 
     #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
@@ -89,12 +94,11 @@ final class GroupeUtilisateurController extends AbstractController
         /**
          * Cette méthode modifier du controller permet la modification du formulaire
          */
-        return $this->controller->modifier(
+        return $this->controller->modifier_groupe_utilisateur(
             objetRepo: $this->objetRepository, 
             em: $this->em,  
             request: $request, 
             id: $id,
-            formType: AnneescolaireTypeForm::class
         );       
     }
 

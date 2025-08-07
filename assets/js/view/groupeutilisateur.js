@@ -56,7 +56,7 @@ function action_ajouter(
         for (const valeur of data_u.values()) {
             data.append('gerant[]', valeur);
         }
-
+        
         if (id_modifier) {
             URL = PREFIX_URL_U + id_modifier;
         }
@@ -80,7 +80,7 @@ function action_ajouter(
                 break;
 
             case 'ECHEC':
-                traitement_echec();
+                traitement_echec(data.erreurs);
                 break;
         }
     };
@@ -112,11 +112,52 @@ function action_ajouter(
     const traitement_echec = function (erreurs) {
         Swal.fire({
             title: "Erreur",
-            text: "Aucun utilisateur enregistré",
+            text: erreurs,
             icon: "error",
             timer: 3000
         });
     };
+}
+
+function action_check(PARM_URL, P_TABLE = "dataTable") {
+    let table = $('#' + P_TABLE);
+
+    table.on('click', '.editBtn', function (e) {
+            
+        // On décoche la champs
+        decocher_checkbox('cocher_groupe');
+        decocher_checkbox('cocher_gerant');
+
+        let $form = new FormData();
+        const id = this.dataset.id;
+        $form.append('id', id);
+        let URL_FETCH = "/" + PARM_URL + "/check/" + id;
+
+        fetch(URL_FETCH, {
+            method: 'POST',
+            body: $form
+        })
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json));
+
+        const traitementJson = function (data) {
+            switch (data.code) {
+                case 'SUCCES':
+                    traitement_succes(data.html);
+                    break;
+            }
+        };
+
+        // Définition des fonctions
+        const traitement_succes = function (html) {
+            // On sauvegarde l'id dans la variable globale pour la modification
+            id_modifier = id;
+            $('#btn-appliquer-groupe-gerant span[class=text]').text('Modifier la sélection');
+            $('#bloc-groupe').html(html.groupe);
+            $('#bloc-gerant').html(html.utilisateur);
+        }
+
+    });
 }
 
 
@@ -140,11 +181,11 @@ $('#btn-annuler-groupe-gerant').on('click', function (e) {
 action_liste(P_URL);
 
 // Exécution de la fonction de l'action ajouter
-action_ajouter(P_URL, 'form-bloc-groupe', 'form-bloc-gerant'); // A modifier *******
+action_ajouter(P_URL, 'form-bloc-groupe', 'form-bloc-gerant');
 
 // Exécution de la fonction de l'action supprimer
 action_supprimer(P_URL);
 
 // Exécution de la fonction de l'action check
-//action_check(P_URL, NOM_FORM, "Modifier une année scolaire"); // A modifier *******
+action_check(P_URL);
 

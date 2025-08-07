@@ -2,6 +2,7 @@
 
 namespace App\Traitement\Utilitaire;
 
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\Form\FormInterface;
 
 abstract class Utilitaire
@@ -73,7 +74,7 @@ abstract class Utilitaire
         return $liste_pages;
     }
 
-    public static function chaineFormulaire(array $tableau, string $class, string $nom, string $input_name, string $type, mixed $objet1 = null): string
+    public static function chaineFormulaire(array $tableau, string $class, string $nom, string $input_name, string $type, mixed $data = null, ?ServiceEntityRepository $objetRepository = null): string
     {
         $tab = '<div class="row"><div class="col-lg-4 col-sm-12">';
         $i = 1;
@@ -81,33 +82,32 @@ abstract class Utilitaire
         $id_gerants = [];
         $id_pages = [];
 
-        $objet = $objet1;
-        /*
+        $objet = $data;
+        
         if ($objet) {
             if ($type == 'gerant') {
                 // Cas du gerant
-                $db = new Groupe_gerantDB(pdo: connexion());
-                $gerants = $db->liste_gerant(id_groupe: $objet->getId_groupe());
+                $gerants = $objetRepository->findBy(criteria: ['groupe' => $objet]);
                 foreach ($gerants as $gerant) {
-                    $id_gerants[] = $gerant->getId();
+                    $id_gerants[] = $gerant->getUser()->getId();
                 }
-            } elseif ($type == 'page') {
+            /*} elseif ($type == 'page') {
                 // Cas du gerant
                 $db = new Droit_groupe_pageDB(pdo: connexion());
                 $pages = $db->liste_page(id_groupe: $objet->getId_groupe(), id_droit: $objet->getId_droit());
                 foreach ($pages as $page) {
                     $id_pages[] = $page->getId();
-                }
+                }*/
             }
 
         }
-        */
+        
         foreach ($tableau as $data) {
             $valeur = htmlspecialchars(string: ucfirst(string: $data->$nom()));
             if ($objet) {
                 if ($type == 'groupe') {
                     // Cas du groupe
-                    $checked = ($data->getId() == $objet->getId_groupe()) ? 'checked' : '';
+                    $checked = ($data->getId() == $objet) ? 'checked' : '';
                 } elseif ($type == 'gerant') {
                     // Cas du gerant
                     $checked = in_array(needle: $data->getId(), haystack: $id_gerants) ? 'checked' : '';

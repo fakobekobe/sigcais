@@ -8,7 +8,7 @@
 
 		<div class="row">
 			<div class="col-sm-6">
-				<h5 class="mb-0 font-weight-bold">Admin > Groupe par utilisateur</h5>
+				<h5 class="mb-0 font-weight-bold" id="titre">Admin > Groupe par utilisateur</h5>
 				<p class="mb-4">
 					Cette page vous permet la gestion des groupes d'utilisateurs.<br/>
 					Le groupe d'utilisateur vous permet :
@@ -16,6 +16,7 @@
 					- D'ajouter des utilisateurs dans un ou plusieurs groupes
 					<br/>
 					- De retirer des utilisateurs dans un ou plusieurs groupes
+                    <a href="{{path('app_groupeutilisateur')}}#titre" style="display:none;" id="btn-cible"></a>
 				</p>
 			</div>
 			<div class="col-sm-6">
@@ -101,7 +102,7 @@
 					<div class="col-lg-4">
 						<a href="#" class="btn btn-success" id="btn-appliquer-groupe-gerant">
 							<i class="typcn typcn-input-checked"></i>
-							Appliquer la sélection
+							<span class="text">Appliquer la sélection</span>
 						</a>
 					</div>
 
