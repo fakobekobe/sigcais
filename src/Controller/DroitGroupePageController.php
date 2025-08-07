@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\Request;
+use App\Repository\DroitGroupePageRepository; 
+use Doctrine\ORM\EntityManagerInterface;
+use App\Traitement\Controller\TraitementController;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Form\FormFactoryInterface;
+
+#[Route(path: '/droit-groupe-page')]
+final class DroitGroupePageController extends AbstractController
+{
+    private const PREFIX_NAME = 'app_droitgroupepage';
+    private const VIEW = 'droit_groupe_page/index.html.twig';
+    private ServiceEntityRepository $objetRepository;
+    private TraitementController $controller;
+
+    public function __construct(
+        private EntityManagerInterface $em,
+        private ManagerRegistry $registry,
+        private FormFactoryInterface $formFactoryInterface
+    ){
+        $this->objetRepository = new DroitGroupePageRepository(registry: $this->registry);
+        $this->controller = new TraitementController(formFactory: $formFactoryInterface);
+    }
+
+    #[Route(path: '', name: self::PREFIX_NAME , methods:["GET", "POST"])]
+    public function index(Request $request): Response
+    {   
+        /**
+         * Cette fonction index du controller permet l'affichage du template et l'ajout d'un nouvelle objet
+         */
+        $contenu = $this->controller->index_groupe_utilisateur(
+            request: $request, 
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+        );
+
+        if($contenu['reponse'] instanceof Response)
+        {
+            return $contenu['reponse'];
+        }else{
+            return $this->render(
+                view: self::VIEW,
+            );
+        }        
+    }
+
+    #[Route(path: '/formulaire', name: self::PREFIX_NAME . "_formulaire", methods:["POST"])]
+    public function formulaire(Request $request): Response
+    {   
+        /**
+         * Cette fonction formulaire du controller permet l'affichage des formulaires
+         */
+        return $this->controller->formulaire(
+            request: $request, 
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+        );       
+    }
+
+    #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["GET"])]
+    public function liste(): Response
+    {
+        /**
+         * Cette fonction liste du controller permet la gestion du retour de la liste des objets
+         */
+        return $this->controller->liste(objetRepo: $this->objetRepository);
+    }
+
+    #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['id' => '[0-9]+'])]
+    public function check(int $id, Request $request) : Response
+    {
+        /**
+         * Cette méthode check du controller permet la gestion du chargement des données pour la modification du formulaire
+         */
+        return $this->controller->formulaire(
+            request: $request, 
+            objetRepo: $this->objetRepository, 
+            em: $this->em, 
+            objet: $id, 
+        ); 
+    }
+
+    #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function modifier(Request $request, int $id) : Response
+    {
+        /**
+         * Cette méthode modifier du controller permet la modification du formulaire
+         */
+        return $this->controller->modifier_groupe_utilisateur(
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+            request: $request, 
+            id: $id,
+        );       
+    }
+
+    #[Route(path:'/supprimer/{id}', name: self::PREFIX_NAME . "_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function supprimer(int $id): Response
+    {
+        /**
+         * Cette méthode du controller permet la suppression d'un objet
+         */
+        return $this->controller->supprimer(
+            objetRepo: $this->objetRepository, 
+            em: $this->em,  
+            id: $id,
+        );
+    }
+}

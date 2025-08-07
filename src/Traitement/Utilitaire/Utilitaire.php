@@ -91,13 +91,12 @@ abstract class Utilitaire
                 foreach ($gerants as $gerant) {
                     $id_gerants[] = $gerant->getUser()->getId();
                 }
-            /*} elseif ($type == 'page') {
+            } elseif ($type == 'page') {
                 // Cas du gerant
-                $db = new Droit_groupe_pageDB(pdo: connexion());
-                $pages = $db->liste_page(id_groupe: $objet->getId_groupe(), id_droit: $objet->getId_droit());
+                $pages = $objetRepository->findBy(criteria: ['groupe' => $objet['groupe'], 'droit' => $objet['droit']]);
                 foreach ($pages as $page) {
                     $id_pages[] = $page->getId();
-                }*/
+                }
             }
 
         }

@@ -32,4 +32,14 @@ class PageRepository extends ServiceEntityRepository
         $objetT = new PageTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);
         $this->setTraitement(traitement: $objetT);
     }
+
+    public function pages() : array
+    {
+        return $this->findBy(criteria: [], orderBy: ['id' => 'DESC']);
+    }
+
+    public function page(int $id_page) : ?Page
+    {
+        return $this->findOneBy(criteria: ['id' => $id_page]);
+    }
 }

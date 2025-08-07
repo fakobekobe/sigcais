@@ -27,6 +27,16 @@ class GroupeRepository extends ServiceEntityRepository
         return new Groupe;
     }
 
+    public function groupe(int $id_groupe) : ?Groupe
+    {
+        return $this->findOneBy(criteria: ['id' => $id_groupe]);
+    }
+
+    public function groupes() : array
+    {
+        return $this->findBy(criteria: [], orderBy:['id' => 'DESC']);
+    }
+
     public function initTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?ServiceEntityRepository $repo = null) : void
     {
         $objetT = new GroupeTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);

@@ -45,6 +45,16 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         return new User;
     }
 
+    public function utilisateur(int $id_utilisateur) : ?User
+    {
+        return $this->findOneBy(criteria: ['id' => $id_utilisateur]);
+    }
+
+    public function utilisateurs() : array
+    {
+        return $this->findBy(criteria: [], orderBy:['id' => 'DESC']);
+    }
+
     public function initTraitement(
         ?FormInterface $formInterface = null, 
         ?EntityManagerInterface $entityManager = null, 

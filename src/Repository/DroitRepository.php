@@ -27,6 +27,15 @@ class DroitRepository extends ServiceEntityRepository
         return new Droit;
     }
 
+    public function droits() : array
+    {
+        return $this->findBy(criteria: [], orderBy: ['id' => 'DESC']);
+    }
+    public function droit(int $id_droit) : ?Droit
+    {
+        return $this->findOneBy(criteria: ['id' => $id_droit]);
+    }
+
     public function initTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?ServiceEntityRepository $repo = null) : void
     {
         $objetT = new DroitTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);

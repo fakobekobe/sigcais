@@ -54,7 +54,7 @@ final class PageTraitement extends TraitementAbstract
                 }
             }
 
-            if($i)
+            if(! $cpt)
             {
                 $code = static::ECHEC;
                 $message = "$i pages non enregistrées car elles existent déjà.";

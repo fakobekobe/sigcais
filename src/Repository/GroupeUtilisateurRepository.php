@@ -18,14 +18,11 @@ use App\Trait\TraitementTrait;
 class GroupeUtilisateurRepository extends ServiceEntityRepository
 {
     use TraitementTrait;
-    private GroupeRepository $groupeRepo;
-    private UserRepository $userRepo;
 
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(private ManagerRegistry $registry)
     {
         parent::__construct(registry: $registry, entityClass: GroupeUtilisateur::class);
-        $this->groupeRepo = new GroupeRepository(registry: $registry);
-        $this->userRepo = new UserRepository(registry: $registry);
+
     }
 
     public function new() : GroupeUtilisateur
@@ -40,22 +37,26 @@ class GroupeUtilisateurRepository extends ServiceEntityRepository
 
     public function utilisateur(int $id_utilisateur) : ?User
     {
-        return $this->userRepo->findOneBy(criteria: ['id' => $id_utilisateur]);
+        $this->setObjetRepo(repo: new UserRepository(registry: $this->registry));
+        return $this->getObjetRepo()->findOneBy(criteria: ['id' => $id_utilisateur]);
     }
 
     public function groupe(int $id_groupe) : ?Groupe
     {
-        return $this->groupeRepo->findOneBy(criteria: ['id' => $id_groupe]);
+        $this->setObjetRepo(repo: new GroupeRepository(registry: $this->registry));
+        return $this->getObjetRepo()->findOneBy(criteria: ['id' => $id_groupe]);
     }
 
     public function utilisateurs() : array
     {
-        return $this->userRepo->findBy(criteria: [], orderBy: ['id' => 'DESC']);
+        $this->setObjetRepo(repo: new UserRepository(registry: $this->registry));
+        return $this->getObjetRepo()->findBy(criteria: [], orderBy: ['id' => 'DESC']);
     }
 
     public function groupes() : array
     {
-        return $this->groupeRepo->findBy(criteria: [], orderBy: ['id' => 'DESC']);
+        $this->setObjetRepo(repo: new GroupeRepository(registry: $this->registry));
+        return $this->getObjetRepo()->findBy(criteria: [], orderBy: ['id' => 'DESC']);
     }
 
     public function initTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?ServiceEntityRepository $repo = null) : void
@@ -78,29 +79,4 @@ class GroupeUtilisateurRepository extends ServiceEntityRepository
             ->getResult()
             ;
     }
-
-//    /**
-//     * @return GroupeUtilisateur[] Returns an array of GroupeUtilisateur objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('g')
-//            ->andWhere('g.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('g.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?GroupeUtilisateur
-//    {
-//        return $this->createQueryBuilder('g')
-//            ->andWhere('g.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
 }
