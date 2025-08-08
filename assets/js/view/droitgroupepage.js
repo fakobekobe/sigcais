@@ -136,7 +136,8 @@ function action_check(PARM_URL, P_TABLE = "dataTable") {
             
         // On décoche la champs
         decocher_checkbox('cocher_groupe');
-        decocher_checkbox('cocher_gerant');
+        decocher_checkbox('cocher_droit');
+        decocher_checkbox('cocher_page');
 
         let $form = new FormData();
         const id = this.dataset.id;
@@ -164,7 +165,8 @@ function action_check(PARM_URL, P_TABLE = "dataTable") {
             id_modifier = id;
             $('#btn-appliquer-groupe-gerant span[class=text]').text('Modifier la sélection');
             $('#bloc-groupe').html(html.groupe);
-            $('#bloc-gerant').html(html.utilisateur);
+            $('#bloc-droit').html(html.droit);
+            $('#bloc-page').html(html.page);
         }
 
     });

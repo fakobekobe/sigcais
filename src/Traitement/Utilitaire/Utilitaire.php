@@ -93,9 +93,9 @@ abstract class Utilitaire
                 }
             } elseif ($type == 'page') {
                 // Cas du gerant
-                $pages = $objetRepository->findBy(criteria: ['groupe' => $objet['groupe'], 'droit' => $objet['droit']]);
+                $pages = $objetRepository->findBy(criteria: ['groupe' => $objet[0]->getGroupe()->getId(), 'droit' => $objet[0]->getDroit()->getId()]);
                 foreach ($pages as $page) {
-                    $id_pages[] = $page->getId();
+                    $id_pages[] = $page->getPage()->getId();
                 }
             }
 
@@ -106,13 +106,13 @@ abstract class Utilitaire
             if ($objet) {
                 if ($type == 'groupe') {
                     // Cas du groupe
-                    $checked = ($data->getId() == $objet) ? 'checked' : '';
+                    $checked = ($data->getId() == (is_array(value: $objet) ? $objet[0]->getGroupe()->getId() : $objet)) ? 'checked' : '';
                 } elseif ($type == 'gerant') {
                     // Cas du gerant
                     $checked = in_array(needle: $data->getId(), haystack: $id_gerants) ? 'checked' : '';
                 } elseif ($type == 'droit') {
                     // Cas du droit
-                    $checked = ($data->getId() == $objet->getId_droit()) ? 'checked' : '';
+                    $checked = ($data->getId() == $objet[0]->getDroit()->getId()) ? 'checked' : '';
                 } elseif ($type == 'page') {
                     // Cas du gerant
                     $checked = in_array(needle: $data->getId(), haystack: $id_pages) ? 'checked' : '';

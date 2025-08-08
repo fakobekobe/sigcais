@@ -27,7 +27,7 @@ final class DroitGroupePageTraitement extends TraitementAbstract
         $pages = $this->objetRepository->pages();
 
         $reponse = [];
-
+        
         if ($groupes) {
             $reponse['groupe'] = Utilitaire::chaineFormulaire(tableau: $groupes, class: 'cocher_groupe', nom: 'getNom', input_name: 'groupe', type: 'groupe', data: $mixe, objetRepository: $this->objetRepository);
         } else {
@@ -123,10 +123,12 @@ final class DroitGroupePageTraitement extends TraitementAbstract
 
     public function traitementActionSupprimer(mixed $mixe = null): JsonResponse
     {
-        $objet = $this->objetRepository->findBy(criteria: ['groupe' => $mixe]);
-        if ($objet) {
+        $objet = $this->objetRepository->findOneBy(criteria: ['id' => $mixe]);
+        if($objet)
+        {
+            $objet = $this->objetRepository->findBy(criteria: ['groupe' => $objet->getGroupe()->getId(), 'droit' => $objet->getDroit()->getId()]);
             return $this->traitementSuppressionSucces(objet: $objet);
-        } else {
+        }else{
             return $this->traitementSuppressionEchec();
         }
     }

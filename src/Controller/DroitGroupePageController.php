@@ -84,7 +84,7 @@ final class DroitGroupePageController extends AbstractController
             request: $request, 
             objetRepo: $this->objetRepository, 
             em: $this->em, 
-            objet: $id, 
+            objet: $this->objetRepository->findBy(criteria: ['id' => $id]), 
         ); 
     }
 
