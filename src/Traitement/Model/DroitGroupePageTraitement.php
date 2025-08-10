@@ -108,6 +108,11 @@ final class DroitGroupePageTraitement extends TraitementAbstract
                                 $data->setPage($page);
                                 $this->entityManager->persist(object: $data);
                                 $this->entityManager->flush();
+
+                                 // On ajoute les roles de l'utilisateurs
+                                Utilitaire::AjouteDroitUtilisateur(id_groupe: $id_groupe, objetRepo: $this->objetRepository);
+                           
+                                $this->entityManager->flush();
                                 $code = self::SUCCES;
                             }
                         }
@@ -123,10 +128,12 @@ final class DroitGroupePageTraitement extends TraitementAbstract
 
     public function traitementActionSupprimer(mixed $mixe = null): JsonResponse
     {
-        $objet = $this->objetRepository->findOneBy(criteria: ['id' => $mixe]);
-        if($objet)
+        $data = $this->objetRepository->findOneBy(criteria: ['id' => $mixe]);
+        if($data)
         {
-            $objet = $this->objetRepository->findBy(criteria: ['groupe' => $objet->getGroupe()->getId(), 'droit' => $objet->getDroit()->getId()]);
+            $objet['id_groupe'] = $data->getGroupe()->getId();
+            $objet['id_droit'] = $data->getDroit()->getId();
+            $objet['data'] = $this->objetRepository->findBy(criteria: ['groupe' => $data->getGroupe()->getId(), 'droit' => $data->getDroit()->getId()]);
             return $this->traitementSuppressionSucces(objet: $objet);
         }else{
             return $this->traitementSuppressionEchec();
@@ -135,10 +142,13 @@ final class DroitGroupePageTraitement extends TraitementAbstract
 
     protected function traitementSuppressionSucces(mixed $objet): JsonResponse
     {
-        foreach ($objet as $data) {
+        // On Supprime tous les roles du groupe de la liste des utilisateurs du groupe
+        Utilitaire::SupprimeDroitUtilisateur(id_groupe: $objet['id_groupe'], objetRepo: $this->objetRepository, id_droit: $objet['id_droit']);
+        
+        foreach ($objet['data'] as $data) {
             $this->entityManager->remove(object: $data);
-            $this->entityManager->flush();
         }
+        $this->entityManager->flush();
 
         return new JsonResponse(data: [
             'code' => self::SUCCES,

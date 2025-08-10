@@ -112,9 +112,9 @@ class GroupeUtilisateurRepository extends ServiceEntityRepository
     /**
      * @see DroitGroupePageRepository::getDroitsPagesByGroupe
      */
-    public function getDroitsPagesByGroupe(int $id_groupe) : array
+    public function getDroitsPagesByGroupe(int $id_groupe, ?int $id_droit = null) : array
     {
         $this->setObjetRepo(repo: new DroitGroupePageRepository(registry: $this->registry));
-        return $this->getObjetRepo()->getDroitsPagesByGroupe(id_groupe: $id_groupe);
+        return $this->getObjetRepo()->getDroitsPagesByGroupe(id_groupe: $id_groupe, id_droit: $id_droit);
     }
 }

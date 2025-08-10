@@ -180,7 +180,7 @@ abstract class Utilitaire
         }
     }
 
-    public static function SupprimeDroitUtilisateur(int $id_groupe, ServiceEntityRepository $objetRepo, ?array $utilisateurs = null): void
+    public static function SupprimeDroitUtilisateur(int $id_groupe, ServiceEntityRepository $objetRepo, ?array $utilisateurs = null, ?int $id_droit = null): void
     {
         // On récupère les utilisateurs du groupe au cas ou nous sommes au niveau de Droit par Groupe de Page
         if ($utilisateurs === null) {
@@ -188,7 +188,7 @@ abstract class Utilitaire
         }
 
         // On récupère la liste des droit par page selon le groupe
-        $droitsPages = $objetRepo->getDroitsPagesByGroupe(id_groupe: $id_groupe);
+        $droitsPages = $objetRepo->getDroitsPagesByGroupe(id_groupe: $id_groupe, id_droit: $id_droit);
         $listeDroitpage = [];
         foreach ($droitsPages as $droit) 
         {

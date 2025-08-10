@@ -12,6 +12,8 @@ use App\Traitement\Model\DroitGroupePageTraitement;
 use Symfony\Component\Form\FormInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Trait\TraitementTrait;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\Query\Parameter;
 
 /**
  * @extends ServiceEntityRepository<DroitGroupePage>
@@ -108,17 +110,35 @@ class DroitGroupePageRepository extends ServiceEntityRepository
      * @param int $id_groupe est la variable de l'id du groupe
      * @return array La liste des droit et page du groupe ou un tableau vide
      */
-    public function getDroitsPagesByGroupe(int $id_groupe) : array
+    public function getDroitsPagesByGroupe(int $id_groupe, ?int $id_droit = null) : array
     {
+        // Les paramètres
+        $requete = "a.groupe = :id_groupe";
+        $parametres[] = new Parameter(name: 'id_groupe', value: $id_groupe);
+        if($id_droit)
+        {
+            $requete .= " AND a.droit = :id_droit";
+            $parametres[] = new Parameter(name: 'id_droit', value: $id_droit);
+        }
+
         return $this->createQueryBuilder(alias: 'a')
             ->select('d.nom as droit, p.nom as page')
             ->leftJoin(join: 'a.droit', alias: 'd')
             ->leftJoin(join: 'a.page', alias: 'p')
-            ->where('a.groupe = :id_groupe')
-            ->setParameter(key: 'id_groupe', value: $id_groupe)
+            ->where($requete)
+            ->setParameters(new ArrayCollection(elements: $parametres))
             ->getQuery()
             ->getResult()
             ;
+    }
+
+    /**
+     * @see GroupeUtilisateurRepository::getUtilisateursByGroupe()
+     */
+    public function getUtilisateursByGroupe(int $id_groupe) : array
+    {
+        $this->setObjetRepo(repo: new GroupeUtilisateurRepository(registry: $this->registry));
+        return $this->getObjetRepo()->getUtilisateursByGroupe(id_groupe: $id_groupe);
     }
 
 }
