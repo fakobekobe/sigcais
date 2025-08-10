@@ -41,5 +41,5 @@ class GroupeRepository extends ServiceEntityRepository
     {
         $objetT = new GroupeTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);
         $this->setTraitement(traitement: $objetT);
-    }
+    }    
 }

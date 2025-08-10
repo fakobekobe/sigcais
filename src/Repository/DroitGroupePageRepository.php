@@ -102,4 +102,23 @@ class DroitGroupePageRepository extends ServiceEntityRepository
             ;
     }
 
+    /**
+     * getDroitsPagesByGroupe est une fonction qui permet de récupérer un tableau contenant une liste de droit et page
+     * selon l'id_ du groupe
+     * @param int $id_groupe est la variable de l'id du groupe
+     * @return array La liste des droit et page du groupe ou un tableau vide
+     */
+    public function getDroitsPagesByGroupe(int $id_groupe) : array
+    {
+        return $this->createQueryBuilder(alias: 'a')
+            ->select('d.nom as droit, p.nom as page')
+            ->leftJoin(join: 'a.droit', alias: 'd')
+            ->leftJoin(join: 'a.page', alias: 'p')
+            ->where('a.groupe = :id_groupe')
+            ->setParameter(key: 'id_groupe', value: $id_groupe)
+            ->getQuery()
+            ->getResult()
+            ;
+    }
+
 }

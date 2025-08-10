@@ -68,7 +68,7 @@ class InscrireRepository extends ServiceEntityRepository
             ->select(['i.id as id_inscrire','c.classe', 'e.nom', 'e.prenoms'])
             ->leftJoin(join: 'i.eleve', alias: 'e')
             ->leftJoin(join: 'i.classe', alias: 'c')
-            ->Where('e.matricule = :matricule AND i.anneescolaire = :id_anneescolaire')
+            ->where('e.matricule = :matricule AND i.anneescolaire = :id_anneescolaire')
             ->setParameters(new ArrayCollection([
                 new Parameter(name: 'matricule', value: $matricule),
                 new Parameter(name: 'id_anneescolaire', value: $id_anneescolaire)

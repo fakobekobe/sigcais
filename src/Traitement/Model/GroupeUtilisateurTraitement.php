@@ -93,7 +93,11 @@ final class GroupeUtilisateurTraitement extends TraitementAbstract
                             $data->setUser($utilisateur);
                             $data->setGroupe($groupe);
                             $this->entityManager->persist(object: $data);
+                            // On ajoute les roles de l'utilisateurs
+                            Utilitaire::AjouteDroitUtilisateur(id_groupe: $id_groupe, objetRepo: $this->objetRepository, utilisateurs: [$utilisateur]);
                             $this->entityManager->flush();
+
+                            
                             $code = self::SUCCES;
                         }
                     }
@@ -109,8 +113,9 @@ final class GroupeUtilisateurTraitement extends TraitementAbstract
 
     public function traitementActionSupprimer(mixed $mixe = null): JsonResponse
     {
-        $objet = $this->objetRepository->findBy(criteria: ['groupe' => $mixe]);
-        if ($objet) {
+        $objet['data'] = $this->objetRepository->findBy(criteria: ['groupe' => $mixe]);
+        if ($objet['data']) {
+            $objet['id_groupe'] = $mixe;
             return $this->traitementSuppressionSucces(objet: $objet);
         } else {
             return $this->traitementSuppressionEchec();
@@ -119,10 +124,22 @@ final class GroupeUtilisateurTraitement extends TraitementAbstract
 
     protected function traitementSuppressionSucces(mixed $objet): JsonResponse
     {
-        foreach ($objet as $data) {
-            $this->entityManager->remove(object: $data);
-            $this->entityManager->flush();
+        $utilisateurs = [];
+        // On récupère tous les utilisateurs
+        foreach ($objet['data'] as $data) {
+            $utilisateurs[] = $data->getUser();
         }
+
+        // On Supprime tous les roles du groupe de la liste des utilisateurs du groupe
+        Utilitaire::SupprimeDroitUtilisateur(id_groupe: $objet['id_groupe'], objetRepo: $this->objetRepository, utilisateurs: $utilisateurs);
+                           
+
+        // On supprime tous les Utilisateurs du groupe dans GroupeUtilisateur
+        foreach ($objet['data'] as $data) {
+            $this->entityManager->remove(object: $data);
+        }
+
+        $this->entityManager->flush();
 
         return new JsonResponse(data: [
             'code' => self::SUCCES,

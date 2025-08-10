@@ -83,7 +83,7 @@ abstract class Utilitaire
         $id_pages = [];
 
         $objet = $data;
-        
+
         if ($objet) {
             if ($type == 'gerant') {
                 // Cas du gerant
@@ -100,7 +100,7 @@ abstract class Utilitaire
             }
 
         }
-        
+
         foreach ($tableau as $data) {
             $valeur = htmlspecialchars(string: ucfirst(string: $data->$nom()));
             if ($objet) {
@@ -144,6 +144,70 @@ abstract class Utilitaire
 
         $tab .= "</div></div>";
         return $tab;
+    }
+
+    /**
+     * AjouteDroitUtilisateur permet d'ajouter des roles (droit des pages) aux utilisateurs
+     * @param int $id_groupe Id du groupe
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @param mixed $utilisateurs Tableau des utilisateurs
+     * @return void
+     */
+    public static function AjouteDroitUtilisateur(int $id_groupe, ServiceEntityRepository $objetRepo, ?array $utilisateurs = null): void
+    {
+        // On récupère les utilisateurs du groupe au cas ou nous sommes au niveau de Droit par Groupe de Page
+        if ($utilisateurs === null) {
+            $utilisateurs = $objetRepo->getUtilisateursByGroupe(id_groupe: $id_groupe);
+        }
+
+        // On récupère la liste des droit par page selon le groupe
+        $droitsPages = $objetRepo->getDroitsPagesByGroupe(id_groupe: $id_groupe);
+
+        foreach ($utilisateurs as $user) {
+            $roles = [];
+            foreach ($droitsPages as $droit) {
+                $droitpage = strtolower(string: $droit['droit'] . '_' . $droit['page']);
+                if (!in_array(needle: $droitpage, haystack: $user->getRoles())) {
+                    $roles[] = $droitpage;
+                }
+            }
+
+            // On fusionne les roles
+            $roles = array_merge($user->getRoles(), $roles);
+
+            // On ajoute les roles de l'utilisateur
+            $user->setRoles(roles: $roles);
+        }
+    }
+
+    public static function SupprimeDroitUtilisateur(int $id_groupe, ServiceEntityRepository $objetRepo, ?array $utilisateurs = null): void
+    {
+        // On récupère les utilisateurs du groupe au cas ou nous sommes au niveau de Droit par Groupe de Page
+        if ($utilisateurs === null) {
+            $utilisateurs = $objetRepo->getUtilisateursByGroupe(id_groupe: $id_groupe);
+        }
+
+        // On récupère la liste des droit par page selon le groupe
+        $droitsPages = $objetRepo->getDroitsPagesByGroupe(id_groupe: $id_groupe);
+        $listeDroitpage = [];
+        foreach ($droitsPages as $droit) 
+        {
+            $listeDroitpage[] = strtolower(string: $droit['droit'] . '_' . $droit['page']);
+        }
+
+        foreach ($utilisateurs as $user) {
+            $roles = $user->getRoles();
+            $copieRoles = $roles;
+
+            for ($i = 0; $i < count(value: $roles); $i++) {
+                if (in_array(needle: $roles[$i], haystack: $listeDroitpage)) {
+                    unset($copieRoles[$i]);
+                }
+            }
+
+            // On ajoute les roles de l'utilisateur
+            $user->setRoles(roles: array_values(array: $copieRoles));
+        }
     }
 
 }

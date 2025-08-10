@@ -79,4 +79,42 @@ class GroupeUtilisateurRepository extends ServiceEntityRepository
             ->getResult()
             ;
     }
+
+    /**
+     * getUtilisateursByGroupe est une function qui retoune un tableau d'utilisateurs selon l'id_groupe
+     * @param int $id_groupe Le groupe à rechercher
+     * @return array La liste des utilisateurs ou un tableau vide.
+     */
+    public function getUtilisateursByGroupe(int $id_groupe) : array
+    {
+        $liste = $this->createQueryBuilder(alias: 'a')
+            ->select('a')
+            ->where('a.groupe = :id_groupe')
+            ->setParameter(key: 'id_groupe', value: $id_groupe)
+            ->getQuery()
+            ->getResult()
+            ;
+        
+        if($liste)
+        {
+            $utilisateurs = [];
+            foreach($liste as $objet)
+            {
+               $utilisateurs[] = $objet->getUser(); 
+            }
+
+            $liste = $utilisateurs;
+        }
+
+        return $liste;
+    }
+
+    /**
+     * @see DroitGroupePageRepository::getDroitsPagesByGroupe
+     */
+    public function getDroitsPagesByGroupe(int $id_groupe) : array
+    {
+        $this->setObjetRepo(repo: new DroitGroupePageRepository(registry: $this->registry));
+        return $this->getObjetRepo()->getDroitsPagesByGroupe(id_groupe: $id_groupe);
+    }
 }

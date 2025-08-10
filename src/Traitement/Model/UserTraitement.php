@@ -31,7 +31,7 @@ final class UserTraitement extends TraitementAbstract
         $nb = count(value: $tableau);
 
         foreach ($tableau as $data) {
-            $nom = htmlspecialchars(string: $data->getNom());
+            $nom = ucwords(string: htmlspecialchars(string: $data->getNom())) ;
             $email = $data->getEmail();
             $estActif = $data->isActif() ? 'Oui' : 'Non';
             $estVerifie = $data->isVerified() ? 'Oui' : 'Non';
