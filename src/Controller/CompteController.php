@@ -12,14 +12,18 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/compte')]
 final class CompteController extends AbstractController
 {
-    public function __construct(private EntityManagerInterface $em){
+    private const PAGE = '_compte';
 
+    public function __construct(private EntityManagerInterface $em){
     }
+
     #[Route(path: '', name: 'app_compte', methods: ['GET', 'POST'])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function index(Request $request): Response
     {
         $user = $this->getUser();
@@ -37,6 +41,7 @@ final class CompteController extends AbstractController
     }
 
     #[Route(path:"/changer-mot-de-passe", name:"app_compte_change_password", methods: ['GET', 'POST'])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function changerMotDePasse(
         Request $request, 
         UserPasswordHasherInterface $passwordHasher,

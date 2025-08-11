@@ -14,6 +14,7 @@ use App\Traitement\Controller\TraitementController;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/reduction')]
 final class ReductionController extends AbstractController
@@ -21,6 +22,7 @@ final class ReductionController extends AbstractController
     private const PREFIX_NAME = 'app_reduction';
     private ServiceEntityRepository $objetRepository;
     private TraitementController $controller;
+    private const PAGE = '_reduction';
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -31,7 +33,8 @@ final class ReductionController extends AbstractController
         $this->controller = new TraitementController(formFactory: $formFactoryInterface);
     }
 
-        #[Route(path: '/ajouter', name: self::PREFIX_NAME . "_ajouter", methods:["POST"])]
+    #[Route(path: '/ajouter', name: self::PREFIX_NAME . "_ajouter", methods:["POST"])]
+    #[IsGranted(attribute: "ajouter" . self::PAGE)]
     public function ajouter(Request $request): Response
     {   
         /**
@@ -46,6 +49,7 @@ final class ReductionController extends AbstractController
     }
 
     #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["POST"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function liste(Request $request): Response
     {
         // On récupère l'ID inscrire et on récupère l'inscrire
@@ -60,6 +64,7 @@ final class ReductionController extends AbstractController
     }
 
     #[Route(path: '/check/{matricule}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['matricule' => '\w+'])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function check(string $matricule) : Response
     {
         //return new JsonResponse(['code'=> 'SUCCES', 'objet'=>$matricule]);
@@ -70,6 +75,7 @@ final class ReductionController extends AbstractController
     }
 
     #[Route(path: '/verification/{id}', name: self::PREFIX_NAME . '_verification', methods: ["POST"] ,requirements: ['id' => '[0-9]+'])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function verification(int $id) : Response
     {
         /**
@@ -79,6 +85,7 @@ final class ReductionController extends AbstractController
     }
 
     #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    #[IsGranted(attribute: "modifier" . self::PAGE)]
     public function modifier(Request $request, int $id) : Response
     {
         /**
@@ -95,6 +102,7 @@ final class ReductionController extends AbstractController
     }
 
     #[Route(path:'/supprimer/{id}', name: self::PREFIX_NAME . "_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    #[IsGranted(attribute: "supprimer" . self::PAGE)]
     public function supprimer(int $id): Response
     {
         /**

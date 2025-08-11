@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,12 +12,15 @@ use App\Traitement\Controller\TraitementController;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Twig\Environment as TwigE;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 
 #[Route(path: '/versements')]
 final class VersementController extends AbstractController
 {
     private const PREFIX_NAME = 'app_versement'; // A modifier *******
     private const VIEW = 'versement/index.html.twig'; // A modifier *******
+    private const PAGE = '_versement';
 
     private ServiceEntityRepository $objetRepository;
     private TraitementController $controller;
@@ -33,6 +35,7 @@ final class VersementController extends AbstractController
     }
 
     #[Route(path: '/ajouter', name: self::PREFIX_NAME . "_ajouter", methods:["POST"])]
+    #[IsGranted(attribute: "ajouter" . self::PAGE)]
     public function ajouter(Request $request): Response
     {   
         /**
@@ -47,6 +50,7 @@ final class VersementController extends AbstractController
     }
 
     #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["POST"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function liste(Request $request): Response
     {
         // On récupère l'ID inscrire et on récupère l'inscrire
@@ -61,6 +65,7 @@ final class VersementController extends AbstractController
     }
 
     #[Route(path: '/check/{matricule}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['matricule' => '\w+'])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function check(string $matricule) : Response
     {       
         /**
@@ -70,6 +75,7 @@ final class VersementController extends AbstractController
     }
 
     #[Route(path:'/supprimer/{id}', name: self::PREFIX_NAME . "_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    #[IsGranted(attribute: "supprimer" . self::PAGE)]
     public function supprimer(int $id): Response
     {
         /**
@@ -83,6 +89,7 @@ final class VersementController extends AbstractController
     }
 
     #[Route(path:'/imprimer', name: self::PREFIX_NAME . "_imprimer", methods: ["POST"])]
+    #[IsGranted(attribute: "imprimer" . self::PAGE)]
     public function imprimer(Request $request): Response
     {
         // On récupère l'ID versement

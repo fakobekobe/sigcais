@@ -12,12 +12,14 @@ use App\Traitement\Controller\TraitementController;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/droit-groupe-page')]
 final class DroitGroupePageController extends AbstractController
 {
     private const PREFIX_NAME = 'app_droitgroupepage';
     private const VIEW = 'droit_groupe_page/index.html.twig';
+    private const PAGE = '_droitgroupepage';
     private ServiceEntityRepository $objetRepository;
     private TraitementController $controller;
 
@@ -31,6 +33,7 @@ final class DroitGroupePageController extends AbstractController
     }
 
     #[Route(path: '', name: self::PREFIX_NAME , methods:["GET", "POST"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function index(Request $request): Response
     {   
         /**
@@ -53,6 +56,7 @@ final class DroitGroupePageController extends AbstractController
     }
 
     #[Route(path: '/formulaire', name: self::PREFIX_NAME . "_formulaire", methods:["POST"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function formulaire(Request $request): Response
     {   
         /**
@@ -66,6 +70,7 @@ final class DroitGroupePageController extends AbstractController
     }
 
     #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["GET"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function liste(): Response
     {
         /**
@@ -75,6 +80,7 @@ final class DroitGroupePageController extends AbstractController
     }
 
     #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['id' => '[0-9]+'])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function check(int $id, Request $request) : Response
     {
         /**
@@ -89,6 +95,7 @@ final class DroitGroupePageController extends AbstractController
     }
 
     #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    #[IsGranted(attribute: "modifier" . self::PAGE)]
     public function modifier(Request $request, int $id) : Response
     {
         /**
@@ -103,6 +110,7 @@ final class DroitGroupePageController extends AbstractController
     }
 
     #[Route(path:'/supprimer/{id}', name: self::PREFIX_NAME . "_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    #[IsGranted(attribute: "supprimer" . self::PAGE)]
     public function supprimer(int $id): Response
     {
         /**

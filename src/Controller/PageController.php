@@ -12,12 +12,14 @@ use App\Traitement\Controller\TraitementController;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/page')]
 final class PageController extends AbstractController
 {
     private const PREFIX_NAME = 'app_page';
     private const VIEW = 'page/index.html.twig';
+    private const PAGE = '_page';
     private ServiceEntityRepository $objetRepository;
     private TraitementController $controller;
 
@@ -31,6 +33,7 @@ final class PageController extends AbstractController
     }
 
     #[Route(path: '', name: self::PREFIX_NAME , methods:["GET", "POST"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function index(Request $request): Response
     {   
         /**
@@ -53,6 +56,7 @@ final class PageController extends AbstractController
     }
 
     #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["GET"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function liste(): Response
     {
         /**

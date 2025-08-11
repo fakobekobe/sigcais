@@ -13,12 +13,14 @@ use App\Traitement\Controller\TraitementController;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/groupe')]
 final class GroupeController extends AbstractController
 {
     private const PREFIX_NAME = 'app_groupe';
     private const VIEW = 'groupe/index.html.twig';
+    private const PAGE = '_groupe';
     private ServiceEntityRepository $objetRepository;
     private TraitementController $controller;
 
@@ -32,6 +34,7 @@ final class GroupeController extends AbstractController
     }
 
     #[Route(path: '', name: self::PREFIX_NAME , methods:["GET", "POST"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function index(Request $request): Response
     {   
         /**
@@ -58,6 +61,7 @@ final class GroupeController extends AbstractController
     }
 
     #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["GET"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function liste(): Response
     {
         /**
@@ -67,6 +71,7 @@ final class GroupeController extends AbstractController
     }
 
     #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['id' => '[0-9]+'])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function check(int $id) : Response
     {
         /**
@@ -76,6 +81,7 @@ final class GroupeController extends AbstractController
     }
 
     #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    #[IsGranted(attribute: "modifier" . self::PAGE)]
     public function modifier(Request $request, int $id) : Response
     {
         /**
@@ -91,6 +97,7 @@ final class GroupeController extends AbstractController
     }
 
     #[Route(path:'/supprimer/{id}', name: self::PREFIX_NAME . "_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    #[IsGranted(attribute: "supprimer" . self::PAGE)]
     public function supprimer(int $id): Response
     {
         /**

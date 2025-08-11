@@ -5,12 +5,15 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Twig\Environment as TwigE;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/')]
 final class TableaudebordController extends AbstractController
 {
-    #[Route(path: '', name: 'app_tableaudebord')]
+    private const PAGE = '_tableaudebord';
+
+    #[Route(path: '', name: 'app_tableaudebord', method: ["GET"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function index(): Response
     {
         //$this->addFlash(type: 'success', message: 'Consultez votre adresse email pour confirmer votre inscription.');
