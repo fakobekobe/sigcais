@@ -12,7 +12,7 @@ final class TableaudebordController extends AbstractController
 {
     private const PAGE = '_tableaudebord';
 
-    #[Route(path: '', name: 'app_tableaudebord', method: ["GET"])]
+    #[Route(path: '', name: 'app_tableaudebord', methods: ["GET"])]
     #[IsGranted(attribute: "afficher" . self::PAGE)]
     public function index(): Response
     {
