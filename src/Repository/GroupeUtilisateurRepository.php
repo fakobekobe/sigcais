@@ -81,7 +81,7 @@ class GroupeUtilisateurRepository extends ServiceEntityRepository
     }
 
     /**
-     * getUtilisateursByGroupe est une function qui retoune un tableau d'utilisateurs selon l'id_groupe
+     * getUtilisateursByGroupe est une fonction qui retoune un tableau d'utilisateurs selon l'id_groupe
      * @param int $id_groupe Le groupe à rechercher
      * @return array La liste des utilisateurs ou un tableau vide.
      */
@@ -104,6 +104,35 @@ class GroupeUtilisateurRepository extends ServiceEntityRepository
             }
 
             $liste = $utilisateurs;
+        }
+
+        return $liste;
+    }
+
+    /**
+     * getGroupesByUtilisateur est une fonction qui retoune la liste des groupes selon l'id_utilisateur
+     * @param int $id_groupe L'utilisateur à rechercher
+     * @return array La liste des groupes ou un tableau vide.
+     */
+    public function getGroupesByUtilisateur(int $id_utilisateur) : array
+    {
+        $liste = $this->createQueryBuilder(alias: 'a')
+            ->select('a')
+            ->where('a.user = :id_user')
+            ->setParameter(key: 'id_user', value: $id_utilisateur)
+            ->getQuery()
+            ->getResult()
+            ;
+        
+        if($liste)
+        {
+            $groupes = [];
+            foreach($liste as $objet)
+            {
+               $groupes[] = $objet->getGroupe()->getNom(); 
+            }
+
+            $liste = $groupes;
         }
 
         return $liste;

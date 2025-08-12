@@ -317,6 +317,10 @@ function decocher_checkbox(check_groupe){
     });
 }
 
+function strUcFirst(a) {
+    return (a + '').charAt(0).toUpperCase() + (a + '').substr(1);
+}
+
 //---------------------------------------------------
 
 
@@ -662,6 +666,73 @@ function action_check(
         };
 
         // Condition de récupération de la fonction de succes par défaut
+        FONCTION_SUCCES = FONCTION_SUCCES ? FONCTION_SUCCES : traitement_succes;
+    });
+}
+
+// Action afficher
+function action_afficher(URL, FONCTION_SUCCES = null, NOM_TABLEAU ='dataTable') {
+    // Les variables globales
+    let table = $('#' + NOM_TABLEAU);
+
+    table.on('click', '.showBtn', function (e) {
+
+        let $form = new FormData();
+        const id = this.dataset.id;
+        $form.append('id', id);
+        let URL_FETCH = "/" + URL + "/afficher";
+
+        fetch(URL_FETCH, {
+            method: 'POST',
+            body: $form
+        })
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json))
+            ;
+
+        const traitementJson = function (data) {
+            switch (data.code) {
+                case 'SUCCES':
+                    FONCTION_SUCCES(data.html);
+                    break;
+
+                case 'ECHEC':
+                    traitement_echec();
+                    break;
+            }
+        };
+
+        // Définition des fonctions
+        const traitement_succes = function (objet) {
+            let nomComplet = $('#d-nomcomplet'),
+                email = $('#d-email'),
+                actif = $('#d-actif'),
+                verifie = $('#d-verifie'),
+                groupe = $('#d-groupe'),
+                liste = "<ul>";
+
+                nomComplet.html(objet.nomComplet); 
+                email.html(objet.email); 
+                actif.html(objet.actif); 
+                verifie.html(objet.verifie); 
+
+                objet.groupes.forEach(function(valeur,key){
+                    liste += '<li>' + strUcFirst(valeur) + '</li>'
+                });
+
+                liste += "</ul>";
+                groupe.html(liste); 
+        };
+
+        const traitement_echec = function () {
+            Swal.fire({
+                title: "Détails !",
+                text: 'Aucune donnée trouvée',
+                icon: "danger",
+                timer: 3000
+            });
+        };
+    // Condition de récupération de la fonction de succes par défaut
         FONCTION_SUCCES = FONCTION_SUCCES ? FONCTION_SUCCES : traitement_succes;
     });
 }

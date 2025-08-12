@@ -122,4 +122,15 @@ final class GroupeUtilisateurController extends AbstractController
             id: $id,
         );
     }
+
+    #[Route(path:'/afficher', name: self::PREFIX_NAME . "_afficher", methods:["POST"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
+    public function afficher(Request $request): Response
+    {
+        $id = (int) $request->request->get(key: 'id'); // Id de l'utilisateur
+        /**
+         * Cette fonction afficher du controller permet l'affichage des détails de l'objet
+         */
+        return $this->controller->afficher(objetRepo: $this->objetRepository, id: $id);
+    }
 }

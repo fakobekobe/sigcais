@@ -5,6 +5,9 @@
 
 {% block body %}
 	<div class="content-wrapper">
+		<!-- Appel de la fonction d'extension de twig -->
+		{{app_modal_show(titre: "Détails du groupe", html: "getHTMLUtilisateur") | raw }}
+		<!-- -->
 
 		<div class="row">
 			<div class="col-sm-6">
@@ -146,9 +149,9 @@
 					</div>
 				</div>
 			</div>
-		</div>
-
+		</div>	
 	</div>
+	
 {% endblock %}
 
 {% block scripts %}

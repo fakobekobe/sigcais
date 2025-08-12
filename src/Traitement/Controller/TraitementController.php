@@ -451,4 +451,14 @@ final class TraitementController
         return ($objetRepo->getTraitement())->traitementActionImprimer(mixe: $id);
     }
 
+    public function afficher(ServiceEntityRepository $objetRepo, int $id): Response
+    {
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initTraitement(repo: $objetRepo);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($objetRepo->getTraitement())->traitementActionAfficher(mixe: $id);
+    }
+
 }

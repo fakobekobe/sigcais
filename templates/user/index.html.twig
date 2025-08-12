@@ -37,6 +37,7 @@ Utilisateur
 
 								<!-- Appel de la fonction d'extension de twig -->
 								{{app_modal_btn(form: form, nomFormulaire: 'utilisateur', titre: 'Ajouter un utilisateur') | raw }}
+								{{app_modal_show(titre: "Détails de l'utilisateur", html: 'getHTMLGroupe') | raw }}
 								<!-- -->
 
 							</div>

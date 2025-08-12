@@ -56,7 +56,7 @@ function action_ajouter(
         for (const valeur of data_u.values()) {
             data.append('gerant[]', valeur);
         }
-        
+
         if (id_modifier) {
             URL = PREFIX_URL_U + id_modifier;
         }
@@ -123,7 +123,7 @@ function action_check(PARM_URL, P_TABLE = "dataTable") {
     let table = $('#' + P_TABLE);
 
     table.on('click', '.editBtn', function (e) {
-            
+
         // On décoche la champs
         decocher_checkbox('cocher_groupe');
         decocher_checkbox('cocher_gerant');
@@ -188,4 +188,25 @@ action_supprimer(P_URL);
 
 // Exécution de la fonction de l'action check
 action_check(P_URL);
+
+// Exécution de la fonction de l'action afficher
+// Définition des fonctions
+let traitement_succes_afficher = function (objet) {
+
+    let nom = $('#d-nom'),
+        nombre = $('#d-nombre'),
+        utilisateur = $('#d-utilisateur'),
+        liste = "<ul>";
+
+    nom.html(objet.nom);
+    nombre.html(objet.utilisateurs.length);
+
+    objet.utilisateurs.forEach(function (valeur, key) {
+        liste += '<li>' + valeur + '</li>'
+    });
+    
+    liste += "</ul>";
+    utilisateur.html(liste);
+};
+action_afficher(P_URL, traitement_succes_afficher);
 

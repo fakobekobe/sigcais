@@ -277,4 +277,14 @@ HTML;
         return new JsonResponse(data: []);
     }
 
+    /**
+     * traitementActionAfficher permet l'affichage des détails de l'enregistrement
+     * @param mixed $mixe est l'ID de l'enregistrement
+     * @return JsonResponse
+     */
+    public function traitementActionAfficher(mixed $mixe = null) : JsonResponse
+    {
+        return new JsonResponse(data: []);
+    }
+
 }

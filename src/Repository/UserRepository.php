@@ -21,7 +21,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 {
     use TraitementTrait;
 
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(private ManagerRegistry $registry)
     {
         parent::__construct(registry: $registry, entityClass: User::class);
     }
@@ -68,6 +68,12 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             objetRepository: $repo, 
             userPasswordHasher: $userPasswordHasher);
         $this->setTraitement(traitement: $objetT);
+    }
+
+    public function getGroupesByUtilisateur(int $id_utilisateur) : array
+    {
+        $this->setObjetRepo(repo: new GroupeUtilisateurRepository(registry: $this->registry));
+        return $this->getObjetRepo()->getGroupesByUtilisateur(id_utilisateur: $id_utilisateur);
     }
 
 }

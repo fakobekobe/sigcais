@@ -23,3 +23,6 @@ fermer_formulaire();
 
 // On exécute le traitement du bouton de close
 close_formulaire();
+
+// Exécution de la fonction de l'action afficher
+action_afficher(P_URL);

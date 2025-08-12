@@ -105,4 +105,43 @@ final class UserTraitement extends TraitementAbstract
             'code' => self::SUCCES,
         ]);
     }
+
+    /**
+     * @see AbstractTraitement
+     */
+    public function traitementActionAfficher(mixed $mixe = null) : JsonResponse
+    {
+        $code = self::ECHEC;
+        $data = [];
+
+        $objet = $this->objetRepository->findOneBy(criteria: ['id' => $mixe]);
+        if($objet)
+        {
+            $data['nomComplet'] = ucwords(string: htmlspecialchars(string: $objet->getNom())) ;
+            $data['email'] = $objet->getEmail();
+            $data['actif'] = $objet->isActif() ? 'Oui' : 'Non';
+            $data['verifie'] = $objet->isVerified() ? 'Oui' : 'Non';
+            // On récupère les groupes de l'utilisateur
+            $groupes = $this->objetRepository->getGroupesByUtilisateur(id_utilisateur: $mixe);
+            $data['groupes'] = $groupes;
+
+            $code = self::SUCCES;
+        }
+
+        return new JsonResponse(data: [
+            'code' => $code,
+            'html' => $data,
+        ]);
+    }
+
+    protected function lien_a(int $id, string $nom): string
+    {
+        return <<<HTML
+    <div class="d-sm-inline-flex">
+        <a href="#" class="text-white mr-1 text-success editBtn h1" title="Modifier" data-id="$id" data-toggle="modal" data-target="#ajouterBackdrop"><i class="typcn typcn-edit"></i></a>
+        <a href="#" class="text-white mr-1 text-secondary showBtn h1" title="AFficher" data-id="$id" data-toggle="modal" data-target="#afficherBackdrop"><i class="typcn typcn-eye"></i></a>
+        <a href="#" class="text-white text-danger deleteBtn h1" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i></a>
+    </div>
+HTML;
+    }
 }
