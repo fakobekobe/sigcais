@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use App\Traitement\Utilitaire\Utilitaire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -47,8 +48,8 @@ class AppUserAuthenticator extends AbstractLoginFormAuthenticator
         if ($targetPath = $this->getTargetPath(session: $request->getSession(), firewallName: $firewallName)) {
             return new RedirectResponse(url: $targetPath);
         }
-
-        $path = $this->urlGenerator->generate(name: 'app_tableaudebord');
+        
+        $path = $this->urlGenerator->generate(name: 'app_anneescolaire_selection');
         return new RedirectResponse(url: $path);
     }
 

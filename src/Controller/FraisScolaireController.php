@@ -14,6 +14,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 #[Route(path: '/frais-scolaire')]
 final class FraisScolaireController extends AbstractController
@@ -28,9 +29,10 @@ final class FraisScolaireController extends AbstractController
     public function __construct(
         private EntityManagerInterface $em,
         private ManagerRegistry $registry,
-        private FormFactoryInterface $formFactoryInterface
+        private FormFactoryInterface $formFactoryInterface,
+        private RequestStack $requestStack
     ){
-        $this->objetRepository = new FraisScolaireRepository(registry: $this->registry); // A modifier *******
+        $this->objetRepository = new FraisScolaireRepository(registry: $this->registry, requestStack: $requestStack); // A modifier *******
         $this->controller = new TraitementController(formFactory: $formFactoryInterface);
     }
 

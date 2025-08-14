@@ -7,6 +7,9 @@ use Symfony\Component\Form\FormInterface;
 
 abstract class Utilitaire
 {
+    // Déclaration des constantes 
+    public const ID_ANNEESCOLAIRE = 'id_anneescolaire';
+
     /**
      * Résumé de getErreur :
      * Cette méthode reçoit un objet de type FormInterface et retourne la liste des erreurs

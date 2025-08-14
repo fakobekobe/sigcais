@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Form\SelectionTypeForm;
+use App\Traitement\Utilitaire\Utilitaire;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,7 +30,7 @@ final class AnneescolaireController extends AbstractController
     public function __construct(
         private EntityManagerInterface $em,
         private ManagerRegistry $registry,
-        private FormFactoryInterface $formFactoryInterface
+        private FormFactoryInterface $formFactoryInterface,
     ){
         $this->objetRepository = new AnneescolaireRepository(registry: $this->registry);
         $this->controller = new TraitementController(formFactory: $formFactoryInterface);
@@ -109,5 +111,22 @@ final class AnneescolaireController extends AbstractController
             em: $this->em,  
             id: $id,
         );
+    }
+
+    #[Route(path:'/selection', name: self::PREFIX_NAME . "_selection", methods:["GET", "POST"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
+    public function selection(Request $request): Response
+    {
+        $objet = $this->objetRepository->dernier();
+        $form = $this->createForm(type: SelectionTypeForm::class, data: $objet);
+        $form->handleRequest(request: $request);
+        if($form->isSubmitted())
+        {
+            $id_anneeScolaire = $form->get(name: 'annee')->getData()->getId();
+            // On sauvegarde l'id_anneescolaire dans la session
+            $request->getSession()->set(name: Utilitaire::ID_ANNEESCOLAIRE, value: $id_anneeScolaire);
+            return $this->redirectToRoute(route: 'app_tableaudebord');
+        }
+        return $this->render(view: 'anneescolaire/selection.html.twig', parameters: ['form' => $form->createView()]);
     }
 }

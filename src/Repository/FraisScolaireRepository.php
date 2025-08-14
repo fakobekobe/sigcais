@@ -10,7 +10,7 @@ use Symfony\Component\Form\FormInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Trait\TraitementTrait;
 use App\Repository\AnneescolaireRepository;
-
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * @extends ServiceEntityRepository<FraisScolaire>
@@ -21,7 +21,7 @@ class FraisScolaireRepository extends ServiceEntityRepository
 
     private AnneescolaireRepository $anneeRepo;
 
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, private ?RequestStack $requestStack = null)
     {
         parent::__construct(registry: $registry, entityClass: FraisScolaire::class);
         $this->anneeRepo = new AnneescolaireRepository(registry: $registry);
@@ -30,7 +30,7 @@ class FraisScolaireRepository extends ServiceEntityRepository
     public function new() : FraisScolaire
     {
         $frais = new FraisScolaire;
-        $anneescolaire = $this->anneeRepo->findOneBy(criteria: ['id' => 18]);// A modifier avec l'année scolaire en cours
+        $anneescolaire = $this->anneeRepo->getAnneeScolaireEnCours(request: $this->requestStack);// A modifier avec l'année scolaire en cours
         $frais->setAnneescolaire(anneescolaire: $anneescolaire);
         return $frais;
     }

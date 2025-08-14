@@ -1,0 +1,34 @@
+{% extends '_layout/_template_admin.html.twig' %}
+
+{% block title %}Sélectionnez l'année scolaire en cours
+{% endblock %}
+
+{% block body %}
+	<div class="col-lg-6 d-none d-lg-block text-center px-5">
+		<h5 class="mt-5 text-primary">Bienvenue sur le Système Intégré de Gestion de Caisse Scolaire (SIGCaiS)</h1>
+		<h1 style="font-size:15em;">
+			<i class="typcn typcn-chart-pie-outline"></i>
+		</h1>
+	</div>
+	<div class="col-lg-6">
+		<div class="p-5">
+			<div class="text-center">
+				<h1 class="h4 text-gray-900 mb-4">Sélectionnez l'année scolaire</h1>
+			</div>
+
+            <div class="mb-3">	
+                {{form_start(form)}}
+                    {{form_row(form.annee)}}
+                    <button class="btn btn-primary btn-user btn-block">
+                        Valider
+                    </button>
+                {{form_end(form)}}		
+            </div>
+            
+			<hr>
+			<div class="text-center">
+				<a href="{{ path('app_logout') }}?_csrf_token={{csrf_token('logout')}}" style="cursor:pointer;" class="small">Se déconnecter</a>
+			</div>
+		</div>
+	</div>
+{% endblock %}

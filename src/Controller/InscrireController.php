@@ -17,6 +17,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 #[Route(path: '/versement')]
 final class InscrireController extends AbstractController
@@ -31,9 +32,10 @@ final class InscrireController extends AbstractController
     public function __construct(
         private EntityManagerInterface $em,
         private ManagerRegistry $registry,
-        private FormFactoryInterface $formFactoryInterface
+        private FormFactoryInterface $formFactoryInterface,
+        RequestStack $requestStack  
     ){
-        $this->objetRepository = new InscrireRepository(registry: $registry); // A modifier *******
+        $this->objetRepository = new InscrireRepository(registry: $registry, requestStack: $requestStack ); // A modifier *******
         $this->controller = new TraitementController(formFactory: $formFactoryInterface);
     }
 

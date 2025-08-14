@@ -13,6 +13,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Trait\TraitementTrait;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Query\Parameter;
+use Symfony\Component\HttpFoundation\RequestStack;
+
 
 /**
  * @extends ServiceEntityRepository<Inscrire>
@@ -22,7 +24,7 @@ class InscrireRepository extends ServiceEntityRepository
     use TraitementTrait;
     private AnneescolaireRepository $anneeRepo;
 
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, private ?RequestStack $requestStack = null)
     {
         parent::__construct(registry: $registry, entityClass: Inscrire::class);
         $this->anneeRepo = new AnneescolaireRepository(registry: $registry);
@@ -31,7 +33,7 @@ class InscrireRepository extends ServiceEntityRepository
     public function new() : Inscrire
     {
         $objet = new Inscrire;
-        $anneescolaire = $this->anneeRepo->findOneBy(criteria: ['id' => 18]);// A modifier avec l'année scolaire en cours
+        $anneescolaire = $this->anneeRepo->getAnneeScolaireEnCours(request: $this->requestStack);
         $objet->setAnneescolaire(anneescolaire: $anneescolaire);
         $objet->setDateInscription(dateInscription: new \DateTime);
         return $objet;
