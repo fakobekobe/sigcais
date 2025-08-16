@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Utilitaire\Utilitaire;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Twig\Environment as TwigE;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -375,10 +376,12 @@ final class TraitementController
         EntityManagerInterface $em,
         Request $request,
         int $id,
+        ?UserInterface $user = null,
     ): Response {
         // On récupère les données du formulaire (groupe et gerant)
         $objet['data'] = $request->request->all();
         $objet['id'] = $id;
+        $objet['user'] = $user;
 
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);

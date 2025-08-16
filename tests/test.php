@@ -1,13 +1,1 @@
-<?php
-$liste = ['papa', 'maman', 'fabien', 'jean', 'bebe'];
-$data = ['djo', 'maman', 'kassi', 'claude', 'bebe'];
-$data2 = $data;
-
-for ($i = 0; $i < count(value: $data); $i++) {
-    if (in_array(needle: $data[$i], haystack: $liste)) {
-        unset($data2[$i]);
-    }
-}
-
-var_dump(array_values($data2));
-
+["ROLE_USER","afficher_configuration","afficher_groupeutilisateur","afficher_droitgroupepage","afficher_droit","afficher_versement","afficher_user","afficher_typesms","afficher_typeoperation","afficher_tableaudebord","afficher_statutsms","afficher_security","afficher_resetpassword","afficher_registration","afficher_reduction","afficher_page","afficher_operation","afficher_montantreduction","afficher_inscrire","afficher_groupe","afficher_fraisscolaire","afficher_compte","afficher_classe","afficher_categorieoperation","afficher_anneescolaire","modifier_configuration","modifier_groupeutilisateur","modifier_droitgroupepage","modifier_droit","modifier_versement","modifier_user","modifier_typesms","modifier_typeoperation","modifier_tableaudebord","modifier_statutsms","modifier_security","modifier_resetpassword","modifier_registration","modifier_reduction","modifier_page","modifier_operation","modifier_montantreduction","modifier_inscrire","modifier_groupe","modifier_fraisscolaire","modifier_compte","modifier_classe","modifier_categorieoperation","modifier_anneescolaire","supprimer_configuration","supprimer_groupeutilisateur","supprimer_droitgroupepage","supprimer_droit","supprimer_versement","supprimer_user","supprimer_typeoperation","supprimer_tableaudebord","supprimer_statutsms","supprimer_security","supprimer_resetpassword","supprimer_registration","supprimer_reduction","supprimer_page","supprimer_operation","supprimer_montantreduction","supprimer_inscrire","supprimer_groupe","supprimer_fraisscolaire","supprimer_compte","supprimer_classe","supprimer_categorieoperation","supprimer_anneescolaire","imprimer_configuration","imprimer_groupeutilisateur","imprimer_droitgroupepage","imprimer_droit","imprimer_versement","imprimer_user","imprimer_typesms","imprimer_typeoperation","imprimer_tableaudebord","imprimer_statutsms","imprimer_security","imprimer_resetpassword","imprimer_registration","imprimer_reduction","imprimer_page","imprimer_operation","imprimer_montantreduction","imprimer_inscrire","imprimer_groupe","imprimer_fraisscolaire","imprimer_compte","imprimer_classe","imprimer_categorieoperation","imprimer_anneescolaire"]

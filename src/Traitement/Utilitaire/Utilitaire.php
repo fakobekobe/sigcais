@@ -4,6 +4,7 @@ namespace App\Traitement\Utilitaire;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\Form\FormInterface;
+use App\Entity\User;
 
 abstract class Utilitaire
 {
@@ -156,7 +157,7 @@ abstract class Utilitaire
      * @param mixed $utilisateurs Tableau des utilisateurs
      * @return void
      */
-    public static function AjouteDroitUtilisateur(int $id_groupe, ServiceEntityRepository $objetRepo, ?array $utilisateurs = null): void
+    public static function AjouteDroitUtilisateur(int $id_groupe, ServiceEntityRepository $objetRepo, ?array $utilisateurs = null, ?User $utilisateurEnCours = null): void
     {
         // On récupère les utilisateurs du groupe au cas ou nous sommes au niveau de Droit par Groupe de Page
         if ($utilisateurs === null) {
@@ -167,6 +168,7 @@ abstract class Utilitaire
         $droitsPages = $objetRepo->getDroitsPagesByGroupe(id_groupe: $id_groupe);
 
         foreach ($utilisateurs as $user) {
+            if(!empty($utilisateurEnCours) and $user->getId() == $utilisateurEnCours->getId()) continue; // Pour éviter les erreurs
             $roles = [];
             foreach ($droitsPages as $droit) {
                 $droitpage = strtolower(string: $droit['droit'] . '_' . $droit['page']);
@@ -179,11 +181,12 @@ abstract class Utilitaire
             $roles = array_merge($user->getRoles(), $roles);
 
             // On ajoute les roles de l'utilisateur
-            $user->setRoles(roles: $roles);
+            $user->setRoles(roles: array_values(array: $roles));
+            $objetRepo->getEntityManager()->flush();
         }
     }
 
-    public static function SupprimeDroitUtilisateur(int $id_groupe, ServiceEntityRepository $objetRepo, ?array $utilisateurs = null, ?int $id_droit = null): void
+    public static function SupprimeDroitUtilisateur(int $id_groupe, ServiceEntityRepository $objetRepo, ?array $utilisateurs = null, ?int $id_droit = null, ?User $utilisateurEnCours = null): void
     {
         // On récupère les utilisateurs du groupe au cas ou nous sommes au niveau de Droit par Groupe de Page
         if ($utilisateurs === null) {
@@ -199,6 +202,7 @@ abstract class Utilitaire
         }
 
         foreach ($utilisateurs as $user) {
+            if(!empty($utilisateurEnCours) and $user->getId() == $utilisateurEnCours->getId()) continue;
             $roles = $user->getRoles();
             $copieRoles = $roles;
 
@@ -210,6 +214,9 @@ abstract class Utilitaire
 
             // On ajoute les roles de l'utilisateur
             $user->setRoles(roles: array_values(array: $copieRoles));
+
+            // On effectue la modification
+            $objetRepo->getEntityManager()->flush();
         }
     }
 

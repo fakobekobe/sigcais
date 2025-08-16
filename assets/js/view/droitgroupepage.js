@@ -86,6 +86,7 @@ function action_ajouter(
 
         switch (data.code) {
             case 'SUCCES':
+                //console.log(data.message);
                 traitement_succes();
                 break;
 
@@ -113,6 +114,9 @@ function action_ajouter(
             icon: "success",
             timer: 1500
         });
+
+        // On initialise le texte du bouton
+        $('#btn-appliquer-groupe-gerant span[class=text]').text('Appliquer la sélection');
 
         // Exécution de la fonction de l'action liste
         action_liste(PREFIX_URL);

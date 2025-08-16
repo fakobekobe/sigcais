@@ -90,31 +90,32 @@ final class DroitGroupePageTraitement extends TraitementAbstract
     public function traitementAjouterSucces(mixed $objet): JsonResponse
     {
         $code = self::ECHEC;
+        $utilisateurEnCours = null;
+        if(!empty($objet['user'])) $utilisateurEnCours = $objet['user'];
 
         if (!empty($objet['groupe']) and !empty($objet['droit']) and !empty($objet['page'])) {
             foreach ($objet['groupe'] as $id_groupe) {
                 foreach($objet['droit'] as $id_droit)
                 {
                     foreach ($objet['page'] as $id_page) {
-                    if (
-                        $page = $this->objetRepository->page(id_page: $id_page) and
-                        $droit = $this->objetRepository->droit(id_droit: $id_droit) and
-                        $groupe = $this->objetRepository->groupe(id_groupe: $id_groupe)
-                        ) {
-                            if (!$this->objetRepository->existe(groupe: $groupe, droit: $droit, page: $page)) {
-                                $data = $this->objetRepository->new();
-                                $data->setGroupe($groupe);
-                                $data->setDroit($droit);
-                                $data->setPage($page);
-                                $this->entityManager->persist(object: $data);
-                                $this->entityManager->flush();
+                        if (
+                            $page = $this->objetRepository->page(id_page: $id_page) and
+                            $droit = $this->objetRepository->droit(id_droit: $id_droit) and
+                            $groupe = $this->objetRepository->groupe(id_groupe: $id_groupe)
+                            ) {
+                                if (!$this->objetRepository->existe(groupe: $groupe, droit: $droit, page: $page)) {
+                                    $data = $this->objetRepository->new();
+                                    $data->setGroupe($groupe);
+                                    $data->setDroit($droit);
+                                    $data->setPage($page);
+                                    $this->entityManager->persist(object: $data);
+                                    $this->entityManager->flush();
 
-                                 // On ajoute les roles de l'utilisateurs
-                                Utilitaire::AjouteDroitUtilisateur(id_groupe: $id_groupe, objetRepo: $this->objetRepository);
-                           
-                                $this->entityManager->flush();
-                                $code = self::SUCCES;
-                            }
+                                    // On ajoute les roles de l'utilisateurs
+                                    Utilitaire::AjouteDroitUtilisateur(id_groupe: $id_groupe, objetRepo: $this->objetRepository, utilisateurEnCours: $utilisateurEnCours);
+                            
+                                    $code = self::SUCCES;
+                                }
                         }
                     }
                 }
@@ -128,12 +129,23 @@ final class DroitGroupePageTraitement extends TraitementAbstract
 
     public function traitementActionSupprimer(mixed $mixe = null): JsonResponse
     {
-        $data = $this->objetRepository->findOneBy(criteria: ['id' => $mixe]);
+        $id_droit_groupe_page = $mixe;
+        if(is_array(value: $mixe))
+        {
+            $id_droit_groupe_page = $mixe['id'];
+        }
+
+        $data = $this->objetRepository->findOneBy(criteria: ['id' => $id_droit_groupe_page]);
         if($data)
         {
             $objet['id_groupe'] = $data->getGroupe()->getId();
             $objet['id_droit'] = $data->getDroit()->getId();
             $objet['data'] = $this->objetRepository->findBy(criteria: ['groupe' => $data->getGroupe()->getId(), 'droit' => $data->getDroit()->getId()]);
+            if(is_array(value: $mixe))
+            {
+                $objet['user'] = $mixe['user'];
+            }
+            
             return $this->traitementSuppressionSucces(objet: $objet);
         }else{
             return $this->traitementSuppressionEchec();
@@ -142,9 +154,11 @@ final class DroitGroupePageTraitement extends TraitementAbstract
 
     protected function traitementSuppressionSucces(mixed $objet): JsonResponse
     {
+        $utilisateurEnCours = null;
+        if(!empty($objet['user'])) $utilisateurEnCours = $objet['user'];
         // On Supprime tous les roles du groupe de la liste des utilisateurs du groupe
-        Utilitaire::SupprimeDroitUtilisateur(id_groupe: $objet['id_groupe'], objetRepo: $this->objetRepository, id_droit: $objet['id_droit']);
-        
+        Utilitaire::SupprimeDroitUtilisateur(id_groupe: $objet['id_groupe'], objetRepo: $this->objetRepository, id_droit: $objet['id_droit'], utilisateurEnCours: $utilisateurEnCours);
+ 
         foreach ($objet['data'] as $data) {
             $this->entityManager->remove(object: $data);
         }
@@ -168,7 +182,7 @@ final class DroitGroupePageTraitement extends TraitementAbstract
     public function traitementModifierSucces(mixed $objet = null): JsonResponse
     {
         // On supprime tous les utilisateurs du groupe
-        $this->traitementActionSupprimer(mixe: $objet['id']);
+        $this->traitementActionSupprimer(mixe: $objet); 
 
         // On ajoute les utilisateurs dans le groupe
         $this->traitementAjouterSucces(objet: $objet['data']);

@@ -50,21 +50,7 @@
         <!-- Début du menu latéral -->
         <nav class="sidebar sidebar-offcanvas" id="sidebar">
             <ul class="nav">
-                <li class="nav-item">
-                    <div class="d-flex sidebar-profile">
-                    <div class="sidebar-profile-image">
-                        <img src="assets/images/faces/face29.png" alt="image">
-                        <span class="sidebar-status-indicator"></span>
-                    </div>
-                    <div class="sidebar-profile-name">
-                        <p class="sidebar-name">
-                        {{app.user.getNom()|default('Utilisateur')}}
-                        </p>
-                        <p class="sidebar-designation">
-                        Admin
-                        </p>
-                    </div>
-                    </div>                
+                <li class="nav-item">               
                     <p class="sidebar-menu-title">Menu</p>
                 </li>
                 <li class="nav-item">
@@ -141,7 +127,7 @@
                         <li class="nav-item"> <a class="nav-link" href="{{ path('app_droit') }}">Droit</a></li>
                         <li class="nav-item"> <a class="nav-link" href="{{ path('app_groupeutilisateur') }}">Groupe par utilisateur</a></li>
                         <li class="nav-item"> <a class="nav-link" href="{{ path('app_droitgroupepage') }}">Droit des groupes par page</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="#">Configuration</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{{ path('app_configuration') }}">Configuration</a></li>
                     </ul>
                     </div>
                 </li>            
