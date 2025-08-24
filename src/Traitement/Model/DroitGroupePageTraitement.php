@@ -156,14 +156,15 @@ final class DroitGroupePageTraitement extends TraitementAbstract
     {
         $utilisateurEnCours = null;
         if(!empty($objet['user'])) $utilisateurEnCours = $objet['user'];
+        
         // On Supprime tous les roles du groupe de la liste des utilisateurs du groupe
         Utilitaire::SupprimeDroitUtilisateur(id_groupe: $objet['id_groupe'], objetRepo: $this->objetRepository, id_droit: $objet['id_droit'], utilisateurEnCours: $utilisateurEnCours);
- 
+        
         foreach ($objet['data'] as $data) {
             $this->entityManager->remove(object: $data);
         }
         $this->entityManager->flush();
-
+        
         return new JsonResponse(data: [
             'code' => self::SUCCES,
             'message' => "Votre données a bien été supprimée."

@@ -245,10 +245,12 @@ final class TraitementController
         Request $request,
         ServiceEntityRepository $objetRepo,
         EntityManagerInterface $em,
-        string $nomForm
+        ?string $nomForm = null,
+        ?array $data = null,
     ): Response {
-        // On récupère les données du formulaire;
-        $objet = ($request->request->all())[$nomForm];
+        // On récupère les données soit à partir de la requête ou de data
+        $objet = $data ?: ($request->request->all())[$nomForm];
+
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         $objetRepo->initTraitement(entityManager: $em, repo: $objetRepo);
 

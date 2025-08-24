@@ -40,26 +40,27 @@ final class ConfigurationController extends AbstractController
     public function index(Request $request): Response
     {   
         /**
-         * Cette fonction index du controller permet l'affichage du template et l'ajout d'un nouvelle objet
+         * Cette fonction index du controller permet l'affichage du template et l'ajout/modification des données
          */
-        $contenu = $this->controller->index(
-            request: $request, 
-            objetRepo: $this->objetRepository, 
-            em: $this->em,  
-            formType: ConfigurationTypeForm::class
-        );
-
-        if($contenu['reponse'] instanceof Response)
+        $data = [];
+        if($request->isMethod(method: "POST"))
         {
-            return $contenu['reponse'];
-        }else{
-            return $this->render(
-                view: self::VIEW,
-                parameters: [
-                    'form' => $contenu['form']->createView()
-                ]
+            $all = $request->request->all(); // le tableau des données
+            $file = $request->files->all(); // Le tableau des fichiers
+            // On récupère les données du formulaire
+            $data['denomination'] = $all['denomination'];
+            $data['contact'] = $all['contact'];
+            $data['image'] = $file['image'];
+            $data['sms'] = ! empty($all['sms']) ? true : false ;
+
+            return $this->controller->ajouter(
+                request: $request, 
+                objetRepo: $this->objetRepository, 
+                em: $this->em,
+                data: $data
             );
-        }        
+        }
+        return $this->render(view: self::VIEW);       
     }
 
     #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["GET"])]
@@ -96,19 +97,5 @@ final class ConfigurationController extends AbstractController
             id: $id,
             formType: ConfigurationTypeForm::class
         );       
-    }
-
-    #[Route(path:'/supprimer/{id}', name: self::PREFIX_NAME . "_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
-    #[IsGranted(attribute: "supprimer" . self::PAGE)]
-    public function supprimer(int $id): Response
-    {
-        /**
-         * Cette méthode du controller permet la suppression d'un objet
-         */
-        return $this->controller->supprimer(
-            objetRepo: $this->objetRepository, 
-            em: $this->em,  
-            id: $id,
-        );
     }
 }

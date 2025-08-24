@@ -1,16 +1,15 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}
-Configuration
+	Configuration
 {% endblock %}
 
 {% block body %}
-	<div
-		class="content-wrapper">
-		
+	<div class="content-wrapper">
+
 		<div class="row">
 			<div class="col-sm-6">
-				<h5 class="mb-0 font-weight-bold">Paramètre > Configuration</h5>
+				<h5 class="mb-0 font-weight-bold">Admin > Configuration</h5>
 				<p>Gestion de la configuration</p>
 			</div>
 			<div class="col-sm-6">
@@ -27,8 +26,64 @@ Configuration
 			<div class="col-lg-12 d-flex grid-margin stretch-card">
 				<div class="card">
 					<div class="card-body">
-						
+						<h1 class="text-center">Formulaire de configuration</h1>
+						<div class="mt-5">
+							<form action="" method="post" id="form_type" enctype="multipart/form-data">
 
+								<div class="row justify-content-between">
+									<div class="col-lg-6 form-group">
+										<label class="mp-1">Dénomination*</label>
+										<input type="text" class="form-control" id="denomination" name="denomination" required>
+									</div>
+
+									<div class="col-lg-6 form-group">
+										<label class="mp-1">Contact*</label>
+										<input type="text" class="form-control" id="contact" name="contact" required>
+									</div>
+								</div>
+
+								<div class="row justify-content-between">
+									<div class="col-lg-6 col-sm-12">
+										<div class="form-group">
+											<label for="image" class="drop-container" id="dropcontainer">
+												<span class="drop-title">Déposez le logo ici</span>
+												ou
+												<input type="file" name="image" id="image">
+											</label>
+										</div>
+									</div>
+
+									<div class="col-lg-6 col-sm-12 form-group">
+										<div class="custom-control custom-checkbox small">
+											<input type="checkbox" class="custom-control-input" name="sms" id="sms">
+											<label class="custom-control-label" for="sms">
+												Envoyer des sms aux parents ?
+											</label>
+										</div>
+									</div>
+								</div>
+
+
+								<div class="row justify-content-between">
+
+									<div class="col-lg-6 col-sm-12">
+										<button type="submit" class="btn btn-primary btn-lg btn-block" id="ajouter">
+											<i class="typcn typcn-database"></i>
+											Enregistrer
+										</button>
+									</div>
+
+									<div class="col-lg-6 col-sm-12">
+										<button type="reset" class="btn btn-info btn-lg btn-block" id="annuler">
+											<i class="typcn typcn-times"></i>
+											Annuler
+										</button>
+									</div>
+
+								</div>
+
+							</form>
+						</div>
 					</div>
 				</div>
 			</div>

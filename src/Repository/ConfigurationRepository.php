@@ -25,7 +25,17 @@ class ConfigurationRepository extends ServiceEntityRepository
 
     public function new() : Configuration
     {
-        return new Configuration;
+        // On retourne la configuration en cours ou on crée une nouvelle
+        return $this->getConfiguration() ?: new Configuration;
+    }
+
+    /**
+     * getConfiguration permet de retourner la configuration en cours
+     * @return object|null
+     */
+    public function getConfiguration() : ?Configuration
+    {
+        return $this->findOneBy(criteria: ['id' => 1]);
     }
 
     public function initTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?ServiceEntityRepository $repo = null) : void

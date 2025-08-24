@@ -5,11 +5,15 @@ namespace App\Traitement\Utilitaire;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\Form\FormInterface;
 use App\Entity\User;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 abstract class Utilitaire
 {
     // Déclaration des constantes 
     public const ID_ANNEESCOLAIRE = 'id_anneescolaire';
+    public const EXTENSIONS_IMAGES = ['jpg', 'jpeg', 'png', 'gif', 'tiff'];
+    public const TAILLE_IMAGE = 10000000; // 10Mo
+    public const UPLOAD_ERR_OK = 0; 
 
     /**
      * Résumé de getErreur :
@@ -219,5 +223,71 @@ abstract class Utilitaire
             $objetRepo->getEntityManager()->flush();
         }
     }
+
+    // Gestion des images--------------------------
+    /**
+     * getPathImage permet de retourner le chemin absolue du fichier images qui sert de sauvegarde des images
+     * @return string
+     */
+    public static function getPathImage() : string
+    {
+        return dirname(path: __DIR__,levels: 3) . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'images';
+    }
+
+    /**
+     * verifier_images permet de vérifier et de sauvegarder un fichier
+     * @param UploadedFile $image Fichier à sauvegarder
+     * @param string $path Chemin du repertoir de sauvegarde du fichier
+     * @param array $extensions Liste des extensions autorisées
+     * @param int $taille Taille maximum autorisée
+     * @return string|null Nouveau Nom du fichier à sauvegarder dans la base de données
+     */
+    public static function verifier_images(?UploadedFile $image, string $path, array $extensions,  int $taille) : ?string
+    {
+        if(!$image) return null;
+        $fichier = '';
+        $date = new \DateTime();
+
+        if($image->isValid())
+        {
+            if($image->getError() === static::UPLOAD_ERR_OK)
+            {
+                //Pas d'erreur
+                if($image->getSize() <= $taille)
+                {
+                    $date_i = $date->format(format: 'Ymd_Hisu');
+                    $nom_fichier = pathinfo(path: $image->getClientOriginalName(), flags: PATHINFO_FILENAME);
+                    $nom_extension = pathinfo(path: $image->getClientOriginalName(), flags: PATHINFO_EXTENSION);
+                    if( in_array(needle: strtolower(string: $nom_extension), haystack: $extensions))
+                    {
+                        $fichier = $nom_fichier . '_'. $date_i .'.'. $nom_extension;;
+                        static::sauvegarde_images(nom_fichier: $fichier, image: $image->getPathname(), path: $path);
+                    }
+                }
+            }
+        }
+        
+        return $fichier ?: null;
+    }
+
+    /**
+     * sauvegarde_images permet la sauvegarde physique du fichier
+     * @param string $nom_fichier Nom du fichier à sauvegarder
+     * @param string $image Chemin absolue du ficher temporaire
+     * @param string $path Chemin absolue pour la sauvegarde du fichier
+     * @return void
+     */
+    private static function sauvegarde_images(string $nom_fichier, string $image, string $path) : void
+    {
+        $nom = $path . DIRECTORY_SEPARATOR . $nom_fichier;
+        move_uploaded_file(from: $image, to: $nom);
+    }
+
+    public static function supprime_image(string $path) : void
+    {
+        unlink(filename: $path);
+    }
+
+    //--------------------------------------------
 
 }

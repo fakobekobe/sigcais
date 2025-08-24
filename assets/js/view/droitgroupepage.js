@@ -86,7 +86,6 @@ function action_ajouter(
 
         switch (data.code) {
             case 'SUCCES':
-                //console.log(data.message);
                 traitement_succes();
                 break;
 

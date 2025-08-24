@@ -6,13 +6,20 @@ use App\Entity\Configuration;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+
 
 class ConfigurationTypeForm extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('denomination')
+            ->add(child: 'denomination', type: TextType::class, options:[
+                'trim' => false,
+                'attr' => [
+                    'autocomplete' => 'off',
+                ],
+            ])
             ->add('logo')
             ->add('contact')
             ->add('sms')
