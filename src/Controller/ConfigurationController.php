@@ -6,6 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use App\Repository\ConfigurationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Form\ConfigurationTypeForm;
@@ -63,39 +64,24 @@ final class ConfigurationController extends AbstractController
         return $this->render(view: self::VIEW);       
     }
 
-    #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["GET"])]
+    #[Route(path: '/check', name: self::PREFIX_NAME . '_check', methods: ["GET","POST"])]
     #[IsGranted(attribute: "afficher" . self::PAGE)]
-    public function liste(): Response
+    public function check() : Response
     {
         /**
-         * Cette fonction liste du controller permet la gestion du retour de la liste des objets
+         * Cette méthode check permet le chargement des données pour l'affichage du formulaire
          */
-        return $this->controller->liste(objetRepo: $this->objetRepository);
+        $data = [];
+        $objet = $this->objetRepository->new();
+
+        if($objet->getId())
+        {
+            $data['denomination'] = $objet->getDenomination();
+            $data['contact'] = $objet->getContact();
+            $data['sms'] = $objet->isSms();
+        }
+
+        return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $data]);
     }
 
-    #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['id' => '[0-9]+'])]
-    #[IsGranted(attribute: "afficher" . self::PAGE)]
-    public function check(int $id) : Response
-    {
-        /**
-         * Cette méthode liste du controller permet la gestion du chargement des données de la modification du formulaire
-         */
-        return $this->controller->check(objetRepo: $this->objetRepository, id: $id);
-    }
-
-    #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
-    #[IsGranted(attribute: "modifier" . self::PAGE)]
-    public function modifier(Request $request, int $id) : Response
-    {
-        /**
-         * Cette méthode modifier du controller permet la modification du formulaire
-         */
-        return $this->controller->modifier(
-            objetRepo: $this->objetRepository, 
-            em: $this->em,  
-            request: $request, 
-            id: $id,
-            formType: ConfigurationTypeForm::class
-        );       
-    }
 }
