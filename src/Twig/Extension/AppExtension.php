@@ -24,6 +24,7 @@ class AppExtension extends AbstractExtension
         return [
             new TwigFunction(name: 'app_modal_btn', callable: [AppExtensionRuntime::class, 'app_modal_btn']),
             new TwigFunction(name: 'app_modal_show', callable: [AppExtensionRuntime::class, 'app_modal_show']),
+            new TwigFunction(name: 'app_configuration', callable: [AppExtensionRuntime::class, 'app_configuration']),
         ];
     }
 }

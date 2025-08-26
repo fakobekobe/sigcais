@@ -5,11 +5,18 @@ namespace App\Twig\Runtime;
 use Twig\Extension\RuntimeExtensionInterface;
 use Twig\Environment as TwigE;
 use Symfony\Component\Form\FormView;
+use App\Repository\ConfigurationRepository;
+use App\Repository\AnneescolaireRepository;
+use App\Entity\Configuration;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 class AppExtensionRuntime implements RuntimeExtensionInterface
 {
   public function __construct(
     private TwigE $twig,
+    private ConfigurationRepository $configurationRepository,
+    private AnneescolaireRepository $anneescolaireRepository,
+    private RequestStack $request,
   ) {}
 
   public function app_modal_btn(FormView $form, string $titre, string $nomFormulaire = "form", string $nomModal = 'ajouter'): string
@@ -84,6 +91,19 @@ HTML;
     <!-- Fin Modal -->
 
 HTML;
+  }
+
+  /**
+   * app_configuration permet de retourner la dénomination et l'année scolaire en cours
+   * @return array<string|null>
+   */
+  public function app_configuration() : Array
+  {    
+    $denomination = $this->configurationRepository->new();  
+    $data['denomination'] = $denomination->getId() ? $denomination->getDenomination() : 'ECOLE';
+    $anneescolaire = $this->anneescolaireRepository->getAnneeScolaireEnCours(request: $this->request); 
+    $data['anneescolaire'] = $anneescolaire->getId() ? $anneescolaire->getAnnee() : '0000-0000';
+    return $data;
   }
 
   private function getHTMLGroupe(): string

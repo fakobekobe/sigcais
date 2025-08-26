@@ -2,12 +2,10 @@
 
 namespace App\Traitement\Controller;
 
-use App\Traitement\Abstract\TraitementAbstract;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Traitement\Utilitaire\Utilitaire;
 use Symfony\Component\Security\Core\User\UserInterface;

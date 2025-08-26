@@ -10,12 +10,12 @@
 		<ul class="navbar-nav mr-lg-2">
 			<li class="nav-item  d-none d-lg-flex">
 				<a class="nav-link active" href="#">
-					COLLEGE PRIVE RAMA
+					{{ app_configuration() | first }}
 				</a>
 			</li>
 			<li class="nav-item  d-none d-lg-flex">
 				<a class="nav-link" href="#">
-					Année scolaire : <strong>2025-2026</strong>
+					Année scolaire : <strong>{{ app_configuration() | last }}</strong>
 				</a>
 			</li>
 		</ul>

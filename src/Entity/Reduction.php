@@ -19,7 +19,7 @@ class Reduction
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Montantreduction $montantReduction = null;
+    private ?MontantReduction $montantReduction = null;
 
     public function getId(): ?int
     {
@@ -38,12 +38,12 @@ class Reduction
         return $this;
     }
 
-    public function getMontantReduction(): ?Montantreduction
+    public function getMontantReduction(): ?MontantReduction
     {
         return $this->montantReduction;
     }
 
-    public function setMontantReduction(?Montantreduction $montantReduction): static
+    public function setMontantReduction(?MontantReduction $montantReduction): static
     {
         $this->montantReduction = $montantReduction;
 
