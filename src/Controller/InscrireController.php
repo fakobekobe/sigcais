@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use App\Form\InscrireTypeForm; // A modifier *******
@@ -17,6 +18,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\RequestStack;
+use \DateTime;
+use App\Traitement\Utilitaire\Utilitaire;
 
 #[Route(path: '/versement')]
 final class InscrireController extends AbstractController
@@ -121,5 +124,71 @@ final class InscrireController extends AbstractController
             em: $this->em,  
             id: $id,
         );
+    }
+
+    #[Route(path:'/chargement', name: self::PREFIX_NAME . "_chargement", methods: ["GET", "POST"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
+    public function chargement(): Response
+    {
+        // On récupère la liste des classes et des utilisateurs
+        $data['classe'] = $this->objetRepository->getClasses();
+        $data['utilisateur'] = $this->objetRepository->utilisateurs();
+        $data['date'] = (new \DateTime)->format(format: "Y-m-d");
+
+        if($data['classe'])
+        {
+            $data['classe'] = $this->getOptionsSelect(objet: $data['classe'], label: 'Classe', libelle: 'Classe');
+        }
+
+        if($data['utilisateur'])
+        {
+            $data['utilisateur'] = $this->getOptionsSelect(objet: $data['utilisateur'], label: 'Utilisateur', libelle: 'Nom');
+        }
+
+        return new JsonResponse(data:['code' => 'SUCCES', 'html' => $data]);
+    }
+
+    #[Route(path:'/recherche', name: self::PREFIX_NAME . "_recherche", methods: ["GET", "POST"])]
+    #[IsGranted(attribute: "afficher" . self::PAGE)]
+    public function recherche(Request $request): Response
+    {
+        $data = $request->request->all();
+        $date_debut_r = $data['date_debut_r'] ?: null;
+        $date_fin_r = $data['date_fin_r'] ?: null;
+        $classe_r = $data['classe_r'] ?: null;
+        $utilisateur_r = $data['utilisateur_r'] ?: null;
+
+        if($date_debut_r or $date_fin_r)
+        {
+            $date = new DateTime(datetime: $date_debut_r);
+            $date_debut_r = $date->format(format:'Y-m-d H:i:s');
+
+            $date = new DateTime(datetime: $date_fin_r);
+            $date_fin_r = $date->format(format:'Y-m-d H:i:s');
+        }
+
+        $recherche = $this->objetRepository->getPointDeCaisse(
+        id_utilisateur: $utilisateur_r, 
+        id_classe: $classe_r, 
+        id_anneescolaire: $request->getSession()->get(name: Utilitaire::ID_ANNEESCOLAIRE),
+        date_debut: $date_debut_r,
+        date_fin: $date_fin_r,
+        );
+
+        dd($recherche);
+
+        //return new JsonResponse(data:['code' => 'SUCCES', 'html' => $data]);
+    }
+
+    private function getOptionsSelect(mixed $objet, string $label, string $libelle): string
+    {
+        $libelle = "get". $libelle;
+        $options = "<option value=\"\">--- " . $label . " ---</option>";
+        foreach ($objet as $o) {
+            $value = ucfirst(string: $o->$libelle());
+            $options .= "<option value=\"{$o->getId()}\">$value</option>";
+        }
+
+        return $options;
     }
 }

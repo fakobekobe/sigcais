@@ -42,7 +42,7 @@ abstract class Utilitaire
      * @param mixed $index L'ID de l'option sélectionnée
      * @return string La liste des options
      */
-    public static function getOptionsSelect(mixed $objet, string $label, ?int $index = null): string
+    public static function getOptionsSelect(mixed $objet, string $label, ?int $index = null, ?string $libelle = 'libelle'): string
     {
         $options = "<option value=\"\">--- " . $label . " ---</option>";
         $selected = "";
@@ -50,7 +50,7 @@ abstract class Utilitaire
             $selected = "";
             if ($index) if ($index == $o['id'])
                 $selected = "selected";
-            $value = ucfirst(string: $o['libelle']);
+            $value = ucfirst(string: $o[$libelle]);
             $options .= "<option value=\"{$o['id']}\" $selected>$value</option>";
 
         }

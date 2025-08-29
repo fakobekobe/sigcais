@@ -187,4 +187,49 @@ class VersementRepository extends ServiceEntityRepository
         return $this->getObjetRepo()->getSommeReductionByIdInscrire( id_inscrire: $id_inscrire);
     }
 
+    public function getPointDeCaisse(
+        ?int $id_utilisateur = null, 
+        ?int $id_classe = null, 
+        ?int $id_anneescolaire = null,
+        ?string $date_debut = null,
+        ?string $date_fin = null,
+        ) : array
+    {
+        // Les paramètres
+        $requete = "v.supprimer = 0";
+        $parametres = [];
+
+        if($date_debut)
+        {
+            $requete = " AND v.dateVersement between :date_debut AND :date_fin";
+            $parametres[] = new Parameter(name: 'date_debut', value: $date_debut);
+            $parametres[] = new Parameter(name: 'date_fin', value: $date_fin);
+        }
+
+        if($id_classe and $id_anneescolaire)
+        {
+            $requete .= " AND i.classe = :id_classe AND i.anneescolaire = :id_anneescolaire";
+            $parametres[] = new Parameter(name: 'id_classe', value: $id_classe);
+            $parametres[] = new Parameter(name: 'id_anneescolaire', value: $id_anneescolaire);
+        }
+
+        if($id_utilisateur)
+        {
+            $requete .= " AND v.utilisateur = :id_utilisateur";
+            $parametres[] = new Parameter(name: 'id_utilisateur', value: $id_utilisateur);
+        }
+
+        return $this->createQueryBuilder(alias: 'v')
+            ->select('e.nom, e.prenoms, e.matricule, c.classe, v.montant, v.dateVersement, u.nom')
+            ->leftJoin(join: 'v.user', alias: 'u')
+            ->leftJoin(join: 'v.inscrire', alias: 'i')
+            ->leftJoin(join: 'i.eleve', alias: 'e')
+            ->leftJoin(join: 'i.classe', alias: 'c')
+            ->where($requete)
+            ->setParameters(new ArrayCollection(elements: $parametres))
+            ->getQuery()
+            ->getResult()
+            ;
+    }
+
 }

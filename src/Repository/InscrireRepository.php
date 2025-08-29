@@ -24,7 +24,7 @@ class InscrireRepository extends ServiceEntityRepository
     use TraitementTrait;
     private AnneescolaireRepository $anneeRepo;
 
-    public function __construct(ManagerRegistry $registry, private ?RequestStack $requestStack = null)
+    public function __construct(private ManagerRegistry $registry, private ?RequestStack $requestStack = null)
     {
         parent::__construct(registry: $registry, entityClass: Inscrire::class);
         $this->anneeRepo = new AnneescolaireRepository(registry: $registry);
@@ -79,6 +79,36 @@ class InscrireRepository extends ServiceEntityRepository
             ->getSingleResult()
         ;
 
+    }
+
+    public function getClasses(): array
+    {
+        $this->setObjetRepo(repo: new ClasseRepository(registry: $this->registry));
+        return $this->getObjetRepo()->getClasses();
+    }
+
+    public function utilisateurs() : array
+    {
+        $this->setObjetRepo(repo: new UserRepository(registry: $this->registry));
+        return $this->getObjetRepo()->utilisateurs();
+    }
+
+    public function getPointDeCaisse(
+        ?int $id_utilisateur = null, 
+        ?int $id_classe = null, 
+        ?int $id_anneescolaire = null,
+        ?string $date_debut = null,
+        ?string $date_fin = null,
+        ) : array
+    {
+        $this->setObjetRepo(repo: new VersementRepository(registry: $this->registry));
+        return $this->getObjetRepo()->getPointDeCaisse(
+            id_utilisateur: $id_utilisateur,
+            id_classe: $id_classe,
+            id_anneescolaire: $id_anneescolaire,
+            date_debut: $date_debut,
+            date_fin : $date_fin
+        );
     }
 
 }

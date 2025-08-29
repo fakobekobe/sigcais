@@ -225,7 +225,8 @@
 						</div>
 
 						<!-- REDUCTION -->
-						<div class="tab-pane fade" id="reduction" role="tabpanel" aria-labelledby="reduction-tab">
+						<div
+							class="tab-pane fade" id="reduction" role="tabpanel" aria-labelledby="reduction-tab">
 							<!-- Formulaire -->
 							<div class="row">
 								<div class="col-lg-6 mx-auto">
@@ -310,47 +311,78 @@
 						</div>
 
 						<!-- STATISTIQUE -->
-						<div class="tab-pane fade" id="statistique" role="tabpanel" aria-labelledby="statistique-tab">
-							<!-- Champs des rechreches-->
-							<form action="" method="post" id="form_recherche">
+						<div
+							class="tab-pane fade" id="statistique" role="tabpanel" aria-labelledby="statistique-tab">
+							<form method="post" action="{{ path('app_inscrire_recherche') }}">
+								<!-- Formulaire -->
 								<div class="row">
-									<div class="col-md-6 col-sm-12">
-										<h1>COL 1</h1>
-									</div>
-									<div class="col-md-6 col-sm-12">
-										<h1>COL 2</h1>
+									<div class="col-lg-6 mx-auto">
+										<fieldset class="p-3 bg-info">
+											<legend class="text-center text-white bg-info" id="legendajouter">Effectuer une recherche</legend>
+											<div class="row mb-3">
+												<div class="col-lg-12">
+													<div style="border: 1px solid gray; padding: 5px;" class="mb-2">
+														<div class="text-center">Période</div>
+														<div class="row justify-content-between">
+															<div class="col-md-6">
+																<div class="form-group">
+																	<label for="date_debut_r">Date début</label>
+																	<input type="date" class="form-control" name="date_debut_r" id="date_debut_r">
+																</div>
+															</div>
+															<div class="col-md-6">
+																<div class="form-group">
+																	<label for="date_fin_r">Date fin</label>
+																	<input type="date" class="form-control" name="date_fin_r" id="date_fin_r">
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+
+											<div class="row mb-3">
+												<div class="col-lg-12">
+													<select class="form-control" id="classe_r" name="classe_r">
+														<option value="">--- Sélectionnez une classe ---</option>
+													</select>
+												</div>
+											</div>
+
+											<div class="row mb-3">
+												<div class="col-lg-12">
+													<select class="form-control" id="utilisateur_r" name="utilisateur_r">
+														<option value="">--- Sélectionnez un utilisateur ---</option>
+													</select>
+												</div>
+											</div>
+
+										</fieldset>
 									</div>
 								</div>
 
-								<div class="row mt-3 p-1" style="background-color: gray;">
-									<div class="col-md-4 offset-md-4 col-sm-12">
-										<div class="row form-group m-0 p-0 justify-content-between">
-											<div class="col-">
-												<button type="button" class="btn btn-primary" id="ajouter_recherche_r">Rechercher
-													<i class="fas fa-search"></i>
+								<!-- Bouton valider -->
+								<div class="row my-3">
+									<div class="col-lg-6 mx-auto">
+										<div class="row">
+											<div class="col-lg-6">
+												<button type="submit" class="btn btn-success btn-block" id="ajouter_recherche">
+													<i class="typcn typcn-search"></i>
+													Rechercher
 												</button>
 											</div>
-											<div class="col-">
-												<input type="reset" class="btn btn-danger" id="annuler_recherche_r" value="Annuler X">
+											<div class="col-lg-6">
+												<button type="reset" class="btn btn-primary btn-block" id="annuler_recherche">
+													<i class="typcn typcn-delete"></i>
+													Annuler
+												</button>
 											</div>
 										</div>
+
 									</div>
 								</div>
 							</form>
-
 							<hr>
-
-							<div class="form-row justify-content-end">
-								<div class="col-6 input-group mb-3">
-									<div class="input-group-prepend">
-										<div class="input-group-text">Montant total TTC</div>
-									</div>
-									<input type="text" id="montant_ttc" value="0" class="form-control text-danger text-right font-weight-bold">
-									<div class="input-group-append">
-										<div class="input-group-text">F CFA</div>
-									</div>
-								</div>
-							</div>
 
 							<!-- Tableau des résultats-->
 							<div class="row mt-5">
@@ -364,24 +396,12 @@
 											<thead>
 												<tr>
 													<th>N°</th>
-													<th>Code</th>
-													<th>Utilisateur</th>
-													<th>Client</th>
-													<th>Réduction</th>
-													<th>% réduction</th>
-													<th>TVA</th>
-													<th>Etat facture</th>
-													<th>Date de facturation</th>
-													<th>Lieu de livraison</th>
-													<th>Montant livraison</th>
-													<th>Montant réduction</th>
-													<th>Montant TVA</th>
-													<th>Montant HT</th>
-													<th>Montant TTC</th>
-													<th>Date d'enregistrement</th>
-													<th>Date de livraison</th>
-													<th>Livraison</th>
-													<th>Livrer</th>
+													<th>Nom complet</th>
+													<th>Matricule</th>
+													<th>Classe</th>
+													<th>Montant</th>
+													<th>Date versement</th>
+													<th>Utilisateur</th>													
 												</tr>
 											</thead>
 										</table>
@@ -393,11 +413,10 @@
 					</div>
 				</div>
 			</div>
-		</div>	
+		</div>
 
 	</div>
 {% endblock %}
-
 {% block scripts %}
 	<script src="{{ asset('js/view/inscrire.js') }}"></script>
 {% endblock %}

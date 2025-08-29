@@ -27,6 +27,11 @@ class ClasseRepository extends ServiceEntityRepository
         return new Classe;
     }
 
+    public function getClasses(): array
+    {
+        return $this->findAll();
+    }
+
     public function initTraitement(?FormInterface $formInterface = null, ?EntityManagerInterface $entityManager = null, ?ServiceEntityRepository $repo = null) : void
     {
         $objetT = new ClasseTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);

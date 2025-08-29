@@ -432,3 +432,36 @@ action_ajouter(
 );
 action_supprimer(P_URL_REDUCTION, NOM_TABLE_REDUCTION, NOM_BTN_REDUCTION);
 action_check(P_URL_REDUCTION, NOM_FORM_REDUCTION, "Modifier une réduction", null, NOM_TABLE_REDUCTION, 'legendajouter', BTN_AJOUTER_REDUCTION, "verification"); 
+
+// Gestion du volet Recherche (POINT DE LA CAISSE)--------------------------------------------------------
+// initialisation du champ select
+function Chargement_donnees(URL, select_classe, select_utilisateur, date_debut, date_fin) {
+    const PATH_URL = "/" + URL + "/chargement";
+        let form = new FormData();
+        fetch(PATH_URL, {
+            method: 'POST',
+            body: form
+        })
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json))
+            ;
+
+        // Fonction de gestion du traitement du retour des données jsaon du fetch
+        function traitementJson(data) {
+
+            switch (data.code) {
+                case 'SUCCES':
+                    traitement_succes(data.html);
+                    break;
+            }
+        };
+
+        const traitement_succes = function (html) {
+            $('#' + select_classe).html(html['classe']);
+            $('#' + select_utilisateur).html(html['utilisateur']);
+            $('#' + date_debut).val(html['date']);
+            $('#' + date_fin).val(html['date']);
+        };
+}
+
+Chargement_donnees(P_URL, 'classe_r', 'utilisateur_r', 'date_debut_r', 'date_fin_r')
