@@ -290,4 +290,40 @@ abstract class Utilitaire
 
     //--------------------------------------------
 
+
+    public static function chaine_tableau_js(array $tableau): string
+    {        
+        $tab = "";
+        $i = 0;
+        $separateur = ';x;';
+        $nb = count(value: $tableau);
+
+        foreach($tableau as $data)
+        {
+            $nomComplet = strtoupper(string: htmlspecialchars(string: $data['nomComplet']));
+            $matricule = htmlspecialchars(string: $data['matricule']);
+            $classe = htmlspecialchars(string: $data['classe']);
+            $utilisateur = strtoupper(string: htmlspecialchars(string: $data['utilisateur']));
+            $montant = number_format(
+                    num: $data['montant'], 
+                    decimals:0, 
+                    decimal_separator:'', 
+                    thousands_separator:' '
+                );
+            $date = ($data['dateVersement'])->format(format:'d/m/Y H:i:s');
+
+            $i++;
+            $v = ($i != $nb) ? '!x!':'';
+            $tab .=  $i . $separateur . 
+            $nomComplet . $separateur . 
+            $matricule . $separateur . 
+            $classe . $separateur . 
+            $montant . $separateur . 
+            $date . $separateur . 
+            $utilisateur . $v;
+        }
+
+        return $tab;
+    }
+
 }

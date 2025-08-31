@@ -311,9 +311,9 @@
 						</div>
 
 						<!-- STATISTIQUE -->
-						<div
-							class="tab-pane fade" id="statistique" role="tabpanel" aria-labelledby="statistique-tab">
-							<form method="post" action="{{ path('app_inscrire_recherche') }}">
+						<div class="tab-pane fade" id="statistique" role="tabpanel" aria-labelledby="statistique-tab">
+							<form
+								method="post" action="{{ path('app_inscrire_recherche') }}" id="form_type_recherche">
 								<!-- Formulaire -->
 								<div class="row">
 									<div class="col-lg-6 mx-auto">
@@ -366,7 +366,7 @@
 									<div class="col-lg-6 mx-auto">
 										<div class="row">
 											<div class="col-lg-6">
-												<button type="submit" class="btn btn-success btn-block" id="ajouter_recherche">
+												<button type="button" class="btn btn-success btn-block" id="ajouter_recherche">
 													<i class="typcn typcn-search"></i>
 													Rechercher
 												</button>
@@ -383,6 +383,19 @@
 								</div>
 							</form>
 							<hr>
+
+							<!-- Montant total -->
+							<div class="form-row justify-content-end">
+								<div class="col-5 input-group mb-3">
+									<div class="input-group-prepend">
+										<div class="input-group-text">Montant Total</div>
+									</div>
+									<input type="text" id="montant_ttc" readonly value="0" class="form-control text-danger text-right font-weight-bold">
+									<div class="input-group-append">
+										<div class="input-group-text">F CFA</div>
+									</div>
+								</div>
+							</div>
 
 							<!-- Tableau des résultats-->
 							<div class="row mt-5">
@@ -401,7 +414,7 @@
 													<th>Classe</th>
 													<th>Montant</th>
 													<th>Date versement</th>
-													<th>Utilisateur</th>													
+													<th>Utilisateur</th>
 												</tr>
 											</thead>
 										</table>

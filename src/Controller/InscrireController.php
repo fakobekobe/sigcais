@@ -77,12 +77,16 @@ final class InscrireController extends AbstractController
 
     #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["GET"])]
     #[IsGranted(attribute: "afficher" . self::PAGE)]
-    public function liste(): Response
+    public function liste(Request $request): Response
     {
         /**
          * Cette fonction liste du controller permet la gestion du retour de la liste des objets
          */
-        return $this->controller->liste(objetRepo: $this->objetRepository);
+        // On récupère la liste des inscrits de l'année scolaire en cours
+        $id_anneescolaire = $request->getSession()->get(name: Utilitaire::ID_ANNEESCOLAIRE);
+        $anneescolaire = $this->objetRepository->getAnneescolaire($id_anneescolaire);
+        $critaire = ['anneescolaire' => $anneescolaire];
+        return $this->controller->liste(objetRepo: $this->objetRepository, critaire: $critaire);
     }
 
     #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] ,requirements: ['id' => '[0-9]+'])]
@@ -133,7 +137,7 @@ final class InscrireController extends AbstractController
         // On récupère la liste des classes et des utilisateurs
         $data['classe'] = $this->objetRepository->getClasses();
         $data['utilisateur'] = $this->objetRepository->utilisateurs();
-        $data['date'] = (new \DateTime)->format(format: "Y-m-d");
+        $data['date'] = (new DateTime)->format(format: "Y-m-d");
 
         if($data['classe'])
         {
@@ -158,11 +162,15 @@ final class InscrireController extends AbstractController
         $classe_r = $data['classe_r'] ?: null;
         $utilisateur_r = $data['utilisateur_r'] ?: null;
 
+        $donnees['montant'] = 0;
+        $donnees['versement'] = [];
+
         if($date_debut_r or $date_fin_r)
         {
             $date = new DateTime(datetime: $date_debut_r);
             $date_debut_r = $date->format(format:'Y-m-d H:i:s');
 
+            $date_fin_r .= ' 23:59:59'; // on ajoute les heures sinon ça ne marche pas
             $date = new DateTime(datetime: $date_fin_r);
             $date_fin_r = $date->format(format:'Y-m-d H:i:s');
         }
@@ -175,9 +183,21 @@ final class InscrireController extends AbstractController
         date_fin: $date_fin_r,
         );
 
-        dd($recherche);
+        if($recherche)
+        {
+            $somme = 0;
+            // On effectue la somme des montants
+            foreach($recherche as $versement)
+            {
+                $somme += $versement['montant'];
+            }
 
-        //return new JsonResponse(data:['code' => 'SUCCES', 'html' => $data]);
+            $donnees['montant'] = $somme;
+            $donnees['versement'] = Utilitaire::chaine_tableau_js(tableau: $recherche);
+            return new JsonResponse(data:['code' => 'SUCCES', 'html' => $donnees]);
+        }        
+       
+        return new JsonResponse(data:['code' => 'ECHEC']);
     }
 
     private function getOptionsSelect(mixed $objet, string $label, string $libelle): string

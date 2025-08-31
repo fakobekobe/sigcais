@@ -201,7 +201,7 @@ class VersementRepository extends ServiceEntityRepository
 
         if($date_debut)
         {
-            $requete = " AND v.dateVersement between :date_debut AND :date_fin";
+            $requete .= " AND v.dateVersement between :date_debut AND :date_fin";
             $parametres[] = new Parameter(name: 'date_debut', value: $date_debut);
             $parametres[] = new Parameter(name: 'date_fin', value: $date_fin);
         }
@@ -220,7 +220,7 @@ class VersementRepository extends ServiceEntityRepository
         }
 
         return $this->createQueryBuilder(alias: 'v')
-            ->select('e.nom, e.prenoms, e.matricule, c.classe, v.montant, v.dateVersement, u.nom')
+            ->select("CONCAT(e.nom, ' ', e.prenoms) AS nomComplet, e.matricule, c.classe, v.montant, v.dateVersement, u.nom AS utilisateur")
             ->leftJoin(join: 'v.user', alias: 'u')
             ->leftJoin(join: 'v.inscrire', alias: 'i')
             ->leftJoin(join: 'i.eleve', alias: 'e')

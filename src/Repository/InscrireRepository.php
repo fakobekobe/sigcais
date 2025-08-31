@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Anneescolaire;
 use App\Entity\Inscrire;
 use App\Entity\Reduction;
 use App\Entity\Versement;
@@ -37,6 +38,12 @@ class InscrireRepository extends ServiceEntityRepository
         $objet->setAnneescolaire(anneescolaire: $anneescolaire);
         $objet->setDateInscription(dateInscription: new \DateTime);
         return $objet;
+    }
+
+    public function getAnneescolaire(int $id_anneescolaire) : ?Anneescolaire
+    {
+        $this->setObjetRepo(repo: new AnneeScolaireRepository(registry: $this->registry));
+        return $this->getObjetRepo()->getAnneescolaire(id_anneescolaire: $id_anneescolaire);
     }
 
     public function versement(): Versement

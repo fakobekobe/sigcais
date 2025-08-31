@@ -35,6 +35,11 @@ class AnneescolaireRepository extends ServiceEntityRepository
         return $objet ? $objet[0] : null;
     }
 
+    public function getAnneescolaire(int $id_anneescolaire) : ?Anneescolaire
+    {
+        return $this->findOneBy(criteria: ['id' => $id_anneescolaire]);
+    }
+
     public function getAnneeScolaireEnCours(RequestStack $request) : ?Anneescolaire
     {
         $id_anneescolaire = $request->getCurrentRequest()->getSession()->get(name: Utilitaire::ID_ANNEESCOLAIRE);

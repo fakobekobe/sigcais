@@ -435,7 +435,7 @@ action_check(P_URL_REDUCTION, NOM_FORM_REDUCTION, "Modifier une réduction", nul
 
 // Gestion du volet Recherche (POINT DE LA CAISSE)--------------------------------------------------------
 // initialisation du champ select
-function Chargement_donnees(URL, select_classe, select_utilisateur, date_debut, date_fin) {
+function chargement_donnees(URL, select_classe, select_utilisateur, date_debut, date_fin) {
     const PATH_URL = "/" + URL + "/chargement";
         let form = new FormData();
         fetch(PATH_URL, {
@@ -464,4 +464,63 @@ function Chargement_donnees(URL, select_classe, select_utilisateur, date_debut, 
         };
 }
 
-Chargement_donnees(P_URL, 'classe_r', 'utilisateur_r', 'date_debut_r', 'date_fin_r')
+// Action recherche
+function action_recherche(
+    NOM_FORMULAIRE = 'form_type_recherche',
+    NOM_TABLEAU = 'table_rechercher',
+    NOM_BTN_AJOUTER = 'ajouter_recherche'
+) {
+    // Les variables globales
+    let table = $('#' + NOM_TABLEAU);
+    let loader = $('#bloc-loader');
+    let montant_ttc = $('#montant_ttc');
+
+    let btn = $('#' + NOM_BTN_AJOUTER);
+
+    btn.on('click', function (e) {
+        e.preventDefault();
+        // Affichage du chargement
+        imageChargement(loader, 'flex');
+
+        let form = $('#' + NOM_FORMULAIRE);
+        let URL = form[0].action;
+
+        let data = new FormData(form[0]);
+
+        fetch(URL, {
+            method: 'POST',
+            body: data,
+        })
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json));
+    });
+
+    // Fonction de gestion du traitement du retour des données json du fetch
+    function traitementJson(data) {
+        // Annulation du chargement
+        imageChargement(loader, 'none');
+
+        switch (data.code) {
+            case 'SUCCES':  
+                traitement_succes(data.html);
+                break;
+
+            case 'ECHEC':
+                traitement_echec();
+                break;
+        }
+    };
+
+    const traitement_succes = function (html) {
+        montant_ttc.val(html.montant);
+        tableau_data(table, html.versement);
+    };
+
+    const traitement_echec = function () {
+        montant_ttc.val(0);
+        tableau_vide(NOM_TABLEAU, table)
+    };
+}
+
+chargement_donnees(P_URL, 'classe_r', 'utilisateur_r', 'date_debut_r', 'date_fin_r');
+action_recherche();
