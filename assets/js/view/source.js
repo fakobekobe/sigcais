@@ -284,9 +284,13 @@ function imprime_zone(titre, contenu, largeur = '0', hauteur = '0') {
     f.document.title = titre;
     f.document.body.innerHTML += " " + contenu + " ";
     // Imprime et ferme la fenetre
-    f.window.print();
-    f.window.close();
-    return true;
+    // J'ai englobé les trois lignes dans la fonction pour permettre au logo de charger durant la 1 seconde
+    setTimeout(function(){
+        f.window.print();
+        f.window.close();
+        return true;
+    },1000);
+    
 }
 
 /**

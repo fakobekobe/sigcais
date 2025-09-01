@@ -167,7 +167,8 @@ final class VersementTraitement extends TraitementAbstract
     {
         if($mixe)
         {
-            $data = $this->objetRepository->imprimer_versement(id_versement: $mixe);
+            $data['data'] = $this->objetRepository->imprimer_versement(id_versement: $mixe);
+            $data['configuration'] = $this->objetRepository->getConfiguration();
             return $this->traitementImprimerSucces(mixe: $data);
         }else{
             return $this->traitementImprimerEchec();
@@ -178,7 +179,10 @@ final class VersementTraitement extends TraitementAbstract
     {
         return new JsonResponse(data: [
             'code' => self::SUCCES,
-            'html' => $this->twig->render(name: "_includes/imprimer_versement.html.twig", context: ["data" => $mixe])
+            'html' => $this->twig->render(name: "_includes/imprimer_versement.html.twig", context: [
+                "data" => $mixe['data'], 
+                "configuration" => $mixe['configuration'], 
+                ])
         ]);
     }
 

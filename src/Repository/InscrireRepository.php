@@ -42,7 +42,7 @@ class InscrireRepository extends ServiceEntityRepository
 
     public function getAnneescolaire(int $id_anneescolaire) : ?Anneescolaire
     {
-        $this->setObjetRepo(repo: new AnneeScolaireRepository(registry: $this->registry));
+        $this->setObjetRepo(repo: new AnneescolaireRepository(registry: $this->registry));
         return $this->getObjetRepo()->getAnneescolaire(id_anneescolaire: $id_anneescolaire);
     }
 

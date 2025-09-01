@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Configuration;
 use App\Entity\Inscrire;
 use App\Entity\User;
 use App\Entity\Versement;
@@ -113,6 +114,12 @@ class VersementRepository extends ServiceEntityRepository
         return $this->getObjetRepo()->findOneBy(criteria: ['id'=> 1]);
     }
 
+    public function getConfiguration() : ?Configuration
+    {
+        $this->setObjetRepo(repo: new ConfigurationRepository(registry: $this->registry));
+        return $this->getObjetRepo()->getConfiguration();
+    }
+
     /**
      * findTotalVersementsByIdInscrire permet de récupérer le total des versements d'un inscrire
      * @param int $id_inscrire 
@@ -147,6 +154,7 @@ class VersementRepository extends ServiceEntityRepository
         // On récupère le versement
         $versement = $this->findOneBy(criteria: ['id' => $id_versement]);
 
+        $data['id'] = $id_versement;
         $data['nom'] = $versement->getInscrire()->getEleve()->getNomComplet();
         $data['matricule'] = $versement->getInscrire()->getEleve()->getMatricule();
         $data['classe'] = $versement->getInscrire()->getClasse()->getClasse();
@@ -169,9 +177,16 @@ class VersementRepository extends ServiceEntityRepository
                                         decimal_separator: '', 
                                         thousands_separator: ' ');
         
-        
-        $data['remise'] = 0;
-        $reste = $scolarite  - ($montantverse + $data['remise']);
+        // On récupère la somme de la remise
+        $this->setObjetRepo(repo: new ReductionRepository(registry: $this->registry));
+        $remise = $this->getObjetRepo()->getSommeReductionByIdInscrire($versement->getInscrire()->getId());
+
+        $data['remise'] = number_format(num: $remise,
+                                        decimals: 0, 
+                                        decimal_separator: '', 
+                                        thousands_separator: ' ');
+
+        $reste = $scolarite  - ($montantverse + $remise);
         $data['restepayer'] = number_format(num: $reste,
                                         decimals: 0, 
                                         decimal_separator: '', 

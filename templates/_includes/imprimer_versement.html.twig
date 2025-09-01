@@ -1,5 +1,39 @@
 <div class="row justify-content-center" id="imprimer_versement">
-	<table class="table">
+	<table class="table" style="font-size:12px;">
+		<tr>
+			<td colspan="2">
+				{% set logo = configuration.getLogo() %}
+				<img style="width:60px; height:60px;" src="{{ asset('images/'~ logo) }}" alt="logo"/>
+			</td>
+			<td colspan="3">
+				{{ configuration.getDenomination() }}
+			</td>
+		</tr>
+
+		<tr>
+			<td colspan="2">
+				Contact :
+			</td>
+			<td colspan="3">
+				{{ configuration.getContact() }}
+			</td>
+		</tr>
+
+		<tr>
+			<td colspan="2">
+				Reçu n° :
+			</td>
+			<td colspan="3">
+				{{ data.id }}
+			</td>
+		</tr>
+
+		<tr>
+			<td colspan="5">
+				<hr/>
+			</td>
+		</tr>
+
 		<tr>
 			<td colspan="2">
 				Nom et Prénoms :
@@ -13,7 +47,7 @@
 			<td colspan="2">
 				Matricule :
 			</td>
-			<td  colspan="3">
+			<td colspan="3">
 				{{ data.matricule }}
 			</td>
 		</tr>
@@ -32,16 +66,18 @@
 				Montant versé :
 			</td>
 			<td colspan="3">
-				{{ data.montant }} FCFA
+				{{ data.montant }}
+				FCFA
 			</td>
-		</tr>		
+		</tr>
 
 		<tr>
 			<td colspan="2">
 				Scolarité Total :
 			</td>
 			<td colspan="3">
-				{{ data.scolarite }} FCFA
+				{{ data.scolarite }}
+				FCFA
 			</td>
 		</tr>
 
@@ -50,16 +86,30 @@
 				Total des versements :
 			</td>
 			<td colspan="3">
-				{{ data.montantverse }} FCFA
+				{{ data.montantverse }}
+				FCFA
 			</td>
 		</tr>
+
+		{% if(data.remise) %}
+			<tr>
+				<td colspan="2">
+					Réduction :
+				</td>
+				<td colspan="3">
+					{{ data.remise }}
+					FCFA
+				</td>
+			</tr>
+		{% endif %}
 
 		<tr>
 			<td colspan="2">
 				Reste à payer :
 			</td>
 			<td colspan="3">
-				{{ data.restepayer }} FCFA
+				{{ data.restepayer }}
+				FCFA
 			</td>
 		</tr>
 

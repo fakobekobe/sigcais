@@ -23,7 +23,7 @@ class Inscrire
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotBlank]
-    private ?AnneeScolaire $anneescolaire = null;
+    private ?Anneescolaire $anneescolaire = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
@@ -52,12 +52,12 @@ class Inscrire
         return $this;
     }
 
-    public function getAnneescolaire(): ?AnneeScolaire
+    public function getAnneescolaire(): ?Anneescolaire
     {
         return $this->anneescolaire;
     }
 
-    public function setAnneescolaire(?AnneeScolaire $anneescolaire): static
+    public function setAnneescolaire(?Anneescolaire $anneescolaire): static
     {
         $this->anneescolaire = $anneescolaire;
 
