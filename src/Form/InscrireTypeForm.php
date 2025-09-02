@@ -42,76 +42,82 @@ class InscrireTypeForm extends AbstractType
                 'constraints' => [
                     new NotBlank,
                 ]
-            ])
-            ->add(child: 'nom', type: TextType::class, options: [
-                'label' => false,
-                'trim' => true,
-                'mapped' => false,
-                'empty_data' => '',
-                'attr' => [
-                    'placeholder' => 'Nom',
-                    'autocomplete' => 'off',
-                ],
-                'constraints' => [
-                    new NotBlank,
-                ]
-            ])
-            ->add(child: 'prenoms', type: TextType::class, options: [
-                'label' => false,
-                'trim' => true,
-                'mapped' => false,
-                'empty_data' => '',
-                'attr' => [
-                    'placeholder' => 'Prénoms',
-                    'autocomplete' => 'off',
-                ]
-            ])
-            ->add(child: 'matricule', type: TextType::class, options: [
-                'label' => false,
-                'trim' => true,
-                'mapped' => false,
-                'attr' => [
-                    'placeholder' => 'Matricule',
-                    'autocomplete' => 'off',
-                ],
-                'constraints' => [
-                    new NotBlank,
-                ]
-            ])
-            ->add(child: 'contact', type: TextType::class, options: [
-                'label' => false,
-                'trim' => true,
-                'mapped' => false,
-                'empty_data' => '',
-                'attr' => [
-                    'placeholder' => 'Contact élève',
-                    'autocomplete' => 'off',
-                ]
-            ])
-            ->add(child: 'contactparent', type: TextType::class, options: [
-                'label' => false,
-                'trim' => true,
-                'mapped' => false,
-                'empty_data' => '',
-                'attr' => [
-                    'placeholder' => 'Contact parent',
-                    'autocomplete' => 'off',
-                ]
-            ])
-            ->add(child: 'dateInscription', type: DateTimeType::class, options: [
-                'label' => false,
-                'attr' => [
-                    'placeholder' => "Date et Heure",
-                ]
-            ])
-            //->add(child: 'Envoyer', type: SubmitType::class)
-        ;
+                ]);
+
+            if($options['inscription'])
+            {
+                $builder
+                    ->add(child: 'nom', type: TextType::class, options: [
+                    'label' => false,
+                    'trim' => true,
+                    'mapped' => false,
+                    'empty_data' => '',
+                    'attr' => [
+                        'placeholder' => 'Nom',
+                        'autocomplete' => 'off',
+                    ],
+                    'constraints' => [
+                        new NotBlank,
+                    ]
+                ])
+                ->add(child: 'prenoms', type: TextType::class, options: [
+                    'label' => false,
+                    'trim' => true,
+                    'mapped' => false,
+                    'empty_data' => '',
+                    'attr' => [
+                        'placeholder' => 'Prénoms',
+                        'autocomplete' => 'off',
+                    ]
+                ])
+                ->add(child: 'matricule', type: TextType::class, options: [
+                    'label' => false,
+                    'trim' => true,
+                    'mapped' => false,
+                    'attr' => [
+                        'placeholder' => 'Matricule',
+                        'autocomplete' => 'off',
+                    ],
+                    'constraints' => [
+                        new NotBlank,
+                    ]
+                ])
+                ->add(child: 'contact', type: TextType::class, options: [
+                    'label' => false,
+                    'trim' => true,
+                    'mapped' => false,
+                    'empty_data' => '',
+                    'attr' => [
+                        'placeholder' => 'Contact élève',
+                        'autocomplete' => 'off',
+                    ]
+                ])
+                ->add(child: 'contactparent', type: TextType::class, options: [
+                    'label' => false,
+                    'trim' => true,
+                    'mapped' => false,
+                    'empty_data' => '',
+                    'attr' => [
+                        'placeholder' => 'Contact parent',
+                        'autocomplete' => 'off',
+                    ]
+                ])
+                ->add(child: 'dateInscription', type: DateTimeType::class, options: [
+                    'label' => false,
+                    'attr' => [
+                        'placeholder' => "Date et Heure",
+                    ]
+                ]);
+            }
+            
+        
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Inscrire::class,
+            'inscription' => true,
         ]);
     }
 }

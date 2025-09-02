@@ -70,6 +70,7 @@ final class InscrireController extends AbstractController
                     'form_inscription' => $contenu['form_inscription']->createView(),
                     'form_versement' => $contenu['form_versement']->createView(),
                     'form_reduction' => $contenu['form_reduction']->createView(),
+                    'form_importer_eleve' => $contenu['form_importer_eleve']->createView(),
                 ]
             );
         }        

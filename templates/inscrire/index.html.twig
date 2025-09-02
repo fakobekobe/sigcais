@@ -57,9 +57,14 @@
 												<i class="typcn typcn-plus"></i>
 												Ajouter une inscription
 											</button>
+											<button class="m-0 ml-3 font-weight-bold btn btn-info btn-sm" data-toggle="modal" data-target="#importerBackdrop">
+												<i class="typcn typcn-upload"></i>
+												Importer des élèves
+											</button>
 
 											<!-- Appel de la fonction d'extension de twig , nomFormulaire: "operation"-->
 											{{app_modal_btn(form: form_inscription, titre: 'Ajouter une inscription') | raw }}
+											{{app_modal_btn(form: form_importer_eleve, titre: 'Importer des élèves', nomFormulaire = "form_importer_eleve", nomModal = 'importer') | raw }}
 											<!-- -->
 
 										</div>

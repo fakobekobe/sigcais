@@ -135,6 +135,11 @@ final class TraitementController
             'attr' => ['id' => $nomFormulaireInscription]
         ]);
 
+        $form_importer_eleve = $this->formFactory->create(type: $formTypeInscription,data: $objet_inscription, options: [
+            'inscription' => false,
+            'attr' => ['id' => 'type_form_importer', 'enctype' => 'multipart/form-data']
+        ]);
+
         // Création du formulaire versement
         $objet_versement = $objetRepo->versement();
         $form_versement = $this->formFactory->create(type: $formTypeVersement, data: $objet_versement, options: [
@@ -149,6 +154,7 @@ final class TraitementController
 
         $form_inscription->handleRequest(request: $request);
         $retour['form_inscription'] = $form_inscription;
+        $retour['form_importer_eleve'] = $form_importer_eleve;
         $retour['form_versement'] = $form_versement;
         $retour['form_reduction'] = $form_reduction;
 

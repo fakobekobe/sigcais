@@ -326,4 +326,30 @@ abstract class Utilitaire
         return $tab;
     }
 
+    /**
+     * csv_tableau permet de traitement un fichier csv pour retourner une liste de tableaux 
+     * La première ligne du fichier csv sera supprimer si elle contient le titre
+     * @param string $fichier Chemin du fichier
+     * @param string $separateur Séparateur du csv
+     * @param bool $titre si à true, elle permet la suppression de la première ligne du fichier. 
+     * Par défaut titre = true.
+     * @return string[][] Liste de tableau
+     */
+    public static function csv_tableau(string $fichier, string $separateur = ';', bool $titre = true) : array
+    {
+        $liste = [];
+        $data = file(filename: $fichier);
+        if($data)
+        {
+            // On supprime la première ligne qui contient le titre
+            if($titre) unset($data[0]);
+            foreach($data as $ligne)
+            {
+                $liste[] = explode(separator: $separateur, string: trim(string: $ligne));
+            }
+        }
+        
+        return $liste;
+    }
+
 }
