@@ -52,6 +52,80 @@ fermer_formulaire();
 // On exécute le traitement du bouton de close
 close_formulaire();
 
+// Action Importer
+function action_importer(
+    PREFIX_URL,
+    NOM_FORMULAIRE = 'type_form_importer',
+    NOM_TABLEAU = 'dataTableInscription',
+    NOM_BTN_AJOUTER = 'importer'
+) {
+    // Les variables globales
+    let loader = $('#bloc-loader');
+
+    let btn = $('#' + NOM_BTN_AJOUTER);
+
+    btn.on('click', function (e) {
+        e.preventDefault();
+        // Affichage du chargement
+        imageChargement(loader, 'flex');
+
+        let form = $('#' + NOM_FORMULAIRE);
+        let URL = form[0].action;
+        let data = new FormData(form[0]);
+
+        fetch(URL, {
+            method: 'POST',
+            body: data,
+        })
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json));
+    });
+
+    // Fonction de gestion du traitement du retour des données json du fetch
+    function traitementJson(data) {
+        // Annulation du chargement
+        imageChargement(loader, 'none');
+
+        switch (data.code) {
+            case 'SUCCES':             
+                traitement_succes(data.data);
+                break;
+
+            case 'ECHEC':
+                traitement_echec(data.erreur);
+                break;
+        }
+    };
+
+    const traitement_succes = function (data) {
+        let form = $('#' + NOM_FORMULAIRE);
+        form[0].reset();
+        $('#annulerimporter').trigger('click');
+
+        // On charge les nouvelles données avec la fonction de l'action liste
+        action_liste(PREFIX_URL, NOM_TABLEAU);
+
+        Swal.fire({
+            title: 'Enregistrement !',
+            text: data + ' inscription(s) effectuée(s) avec succès.',
+            icon: "success",
+            timer: 3000
+        });
+
+    };
+
+    const traitement_echec = function (erreur) {
+        Swal.fire({
+                title: "Erreur",
+                text: erreur,
+                icon: "error",
+                timer: 3000
+            });
+    };
+}
+
+action_importer(P_URL);
+
 // Gestion des versements ---------------------------------------------------------
 // Les nouvelles fonctions ---------------------------
 

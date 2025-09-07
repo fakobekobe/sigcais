@@ -12,7 +12,9 @@ abstract class Utilitaire
     // Déclaration des constantes 
     public const ID_ANNEESCOLAIRE = 'id_anneescolaire';
     public const EXTENSIONS_IMAGES = ['jpg', 'jpeg', 'png', 'gif', 'tiff'];
+    public const EXTENSIONS_FICHIERS = ['csv', 'txt'];
     public const TAILLE_IMAGE = 10000000; // 10Mo
+    public const TAILLE_FICHIER = 100000000; // 100Mo
     public const UPLOAD_ERR_OK = 0; 
 
     /**
@@ -260,7 +262,7 @@ abstract class Utilitaire
                     $nom_extension = pathinfo(path: $image->getClientOriginalName(), flags: PATHINFO_EXTENSION);
                     if( in_array(needle: strtolower(string: $nom_extension), haystack: $extensions))
                     {
-                        $fichier = $nom_fichier . '_'. $date_i .'.'. $nom_extension;;
+                        $fichier = $nom_fichier . '_'. $date_i .'.'. $nom_extension;
                         static::sauvegarde_images(nom_fichier: $fichier, image: $image->getPathname(), path: $path);
                     }
                 }
@@ -350,6 +352,30 @@ abstract class Utilitaire
         }
         
         return $liste;
+    }
+
+    public static function verifier_fichier(?UploadedFile $fichier, array $extensions,  int $taille) : ?string
+    {
+        if(!$fichier) return null;
+        $retour = null;
+
+        if($fichier->isValid())
+        {
+            if($fichier->getError() === static::UPLOAD_ERR_OK)
+            {
+                //Pas d'erreur
+                if($fichier->getSize() <= $taille)
+                {
+                    $nom_extension = pathinfo(path: $fichier->getClientOriginalName(), flags: PATHINFO_EXTENSION);
+                    if( in_array(needle: strtolower(string: $nom_extension), haystack: $extensions))
+                    {
+                        $retour = $fichier->getPathname();
+                    }
+                }
+            }
+        }
+        
+        return $retour;
     }
 
 }

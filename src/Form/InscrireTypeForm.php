@@ -7,6 +7,7 @@ use App\Entity\Classe;
 use App\Entity\Inscrire;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -34,6 +35,7 @@ class InscrireTypeForm extends AbstractType
             ->add(child: 'classe', type: EntityType::class, options: [
                 'class' => Classe::class,
                 'choice_label' => 'classe',
+                'required' => false,
                 'label' => false,
                 'placeholder' => '--- Classe ---',
                 'attr' => [
@@ -42,7 +44,9 @@ class InscrireTypeForm extends AbstractType
                 'constraints' => [
                     new NotBlank,
                 ]
-                ]);
+                ])
+                ->add(child:'submit', type:SubmitType::class)
+                ;
 
             if($options['inscription'])
             {

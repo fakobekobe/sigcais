@@ -117,7 +117,6 @@ final class InscrireTraitement extends TraitementAbstract
         ]);
     }
 
-
     /**
      * traitementActionModifier est une méthode héritée de TraitementInterface
      * Elle traite l'action de modification d'un objet
@@ -188,7 +187,7 @@ final class InscrireTraitement extends TraitementAbstract
         $champ = [];
         $erreurs = [];
         $valide = [];
-
+        dd((($form->all())['anneescolaire'])->getData());
         $champ['anneescolaire'] = (($form->all())['anneescolaire'])->getData();
         $valide['anneescolaire'] = $champ['anneescolaire'];
 
