@@ -1,0 +1,221 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+	Elève
+{% endblock %}
+
+{% block body %}
+	<div class="content-wrapper">
+
+		<div class="row">
+			<div class="col-sm-6">
+				<h5 class="mb-0 font-weight-bold">Gestion > Elève</h5>
+				<p>Gestion des élèves</p>
+			</div>
+			<div class="col-sm-6">
+				<div class="d-flex align-items-center justify-content-md-end">
+					<div class="pr-1 mb-3 mr-2 mb-xl-0">
+						<button type="button" class="btn btn-sm bg-white btn-icon-text border">
+							<i class="typcn typcn-arrow-forward-outline mr-2"></i>Exporter</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Les onglets -->
+		<div class="row">
+			<div class="card col-lg-12">
+				<div class="card-header">
+					<ul class="nav nav-tabs card-header-tabs pull-right" id="myTab" role="tablist">
+						<li class="nav-item">
+							<a class="nav-link active" id="reinscription-tab" data-toggle="tab" href="#reinscription" role="tab" aria-controls="reinscription" aria-selected="true">Réinscription</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" id="etat-tab" data-toggle="tab" href="#etat" role="tab" aria-controls="etat" aria-selected="false">Etat des élèves</a>
+						</li>
+					</ul>
+				</div>
+
+				<div class="card-body p-0">
+					<div
+						class="tab-content" id="myTabContent">
+						<!-- REINSCRIPTION -->
+						<div
+							class="tab-pane fade show active" id="reinscription" role="tabpanel" aria-labelledby="reinscription-tab">
+							<!-- Formulaire -->
+							<div class="row justify-content-between">
+								<div class="col-lg-6">
+									<fieldset class="p-3 bg-info">
+										<legend class="text-center text-white bg-info">Déterminer la classe à réinscrire</legend>
+										{{form(form_reinscription)}}
+
+											<!-- Bouton Valider -->
+											<button type="button" class="btn btn-primary btn-block btn-lg" id="classe_eleve">
+												<i class="typcn typcn-archive"></i>
+												Valider
+											</button>
+										</fieldset>
+									</div>
+									<div class="col-lg-6">
+										<fieldset class="p-3 bg-info">
+											<legend class="text-center text-white bg-info">Classe de destination</legend>
+											{{form(form_classe)}}
+
+												<!-- Bouton Réinscrire -->
+												<button type="button" class="btn btn-primary btn-block btn-lg" id="reinscrire">
+													<i class="typcn typcn-refresh"></i>
+													Réinscrire
+												</button>
+											</fieldset>
+										</div>
+									</div>
+
+									<!-- Tableau -->
+									<div class="row">
+										<div
+											class="col-lg-12">
+											<!-- Début du Tableau -->
+											<div class="table-responsive">
+												<table class="table table-bordered table-striped" id="dataTableVersement" width="100%" cellspacing="0">
+													<thead>
+														<tr>
+															<th>N°</th>
+															<th>Nom complet</th>
+															<th>Matricule</th>
+															<th>Classe</th>
+															<th>Montant</th>
+															<th>Date versement</th>
+															<th>Actions</th>
+														</tr>
+													</thead>
+												</table>
+											</div>
+											<!-- FIn du Tableau -->
+										</div>
+									</div>
+								</div>
+
+								<!-- ETAT DES ELEVES -->
+								<div class="tab-pane fade" id="etat" role="tabpanel" aria-labelledby="etat-tab">
+									<form
+										method="post" action="{{ path('app_inscrire_recherche') }}" id="form_type_recherche">
+										<!-- Formulaire -->
+										<div class="row">
+											<div class="col-lg-6 mx-auto">
+												<fieldset class="p-3 bg-info">
+													<legend class="text-center text-white bg-info" id="legendajouter">Effectuer une recherche</legend>
+													<div class="row mb-3">
+														<div class="col-lg-12">
+															<div style="border: 1px solid gray; padding: 5px;" class="mb-2">
+																<div class="text-center">Période</div>
+																<div class="row justify-content-between">
+																	<div class="col-md-6">
+																		<div class="form-group">
+																			<label for="date_debut_r">Date début</label>
+																			<input type="date" class="form-control" name="date_debut_r" id="date_debut_r">
+																		</div>
+																	</div>
+																	<div class="col-md-6">
+																		<div class="form-group">
+																			<label for="date_fin_r">Date fin</label>
+																			<input type="date" class="form-control" name="date_fin_r" id="date_fin_r">
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+
+													<div class="row mb-3">
+														<div class="col-lg-12">
+															<select class="form-control" id="classe_r" name="classe_r">
+																<option value="">--- Sélectionnez une classe ---</option>
+															</select>
+														</div>
+													</div>
+
+													<div class="row mb-3">
+														<div class="col-lg-12">
+															<select class="form-control" id="utilisateur_r" name="utilisateur_r">
+																<option value="">--- Sélectionnez un utilisateur ---</option>
+															</select>
+														</div>
+													</div>
+
+												</fieldset>
+											</div>
+										</div>
+
+										<!-- Bouton valider -->
+										<div class="row my-3">
+											<div class="col-lg-6 mx-auto">
+												<div class="row">
+													<div class="col-lg-6">
+														<button type="button" class="btn btn-success btn-block" id="ajouter_recherche">
+															<i class="typcn typcn-search"></i>
+															Rechercher
+														</button>
+													</div>
+													<div class="col-lg-6">
+														<button type="reset" class="btn btn-primary btn-block" id="annuler_recherche">
+															<i class="typcn typcn-delete"></i>
+															Annuler
+														</button>
+													</div>
+												</div>
+
+											</div>
+										</div>
+									</form>
+									<hr>
+
+									<!-- Montant total -->
+									<div class="form-row justify-content-end">
+
+										<div class="col-5 input-group mb-3">
+											<div class="input-group-prepend">
+												<div class="input-group-text">Montant Total</div>
+											</div>
+											<input type="text" id="montant_ttc" readonly value="0" class="form-control text-danger text-right font-weight-bold">
+											<div class="input-group-append">
+												<div class="input-group-text">F CFA</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Tableau des résultats-->
+									<div class="row mt-5">
+										<div
+											class="col-md-12 col-sm-12"><!-- Imprimer -->
+										</div>
+
+										<div class="col-md-12 col-sm-12">
+											<div class="table-responsive">
+												<table class="table table-bordered table-striped" id="table_rechercher" width="100%" cellspacing="0">
+													<thead>
+														<tr>
+															<th>N°</th>
+															<th>Nom complet</th>
+															<th>Matricule</th>
+															<th>Classe</th>
+															<th>Montant</th>
+															<th>Date versement</th>
+															<th>Utilisateur</th>
+														</tr>
+													</thead>
+												</table>
+											</div>
+										</div>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		{% endblock %}
+		{% block scripts %}
+			<script src="{{ asset('js/view/eleve.js') }}"></script>
+		{% endblock %}

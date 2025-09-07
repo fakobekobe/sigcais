@@ -176,6 +176,47 @@ final class TraitementController
         }
     }
 
+    public function index_reinscription(
+        Request $request,
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+        string $formTypeEleve,
+        string $nomFormulaireEleve,
+        string $nomFormulaireClasse,
+    ): array {
+        $retour = [];
+        // Création du formulaire inscription
+        $form_reinscription = $this->formFactory->create(type: $formTypeEleve, options: [
+            'attr' => ['id' => $nomFormulaireEleve]
+        ]);
+
+        $form_classe = $this->formFactory->create(type: $formTypeEleve, options: [
+            'annee' => false,
+            'attr' => ['id' => $nomFormulaireClasse]
+        ]);
+
+        $form_reinscription->handleRequest(request: $request);
+        $retour['form_reinscription'] = $form_reinscription;
+        $retour['form_classe'] = $form_classe;
+
+        if ($form_reinscription->isSubmitted()) {
+            // La variable de vérification de la validation du formulaire
+            $is_valide = $form_reinscription->isValid();
+            $objet = null;
+
+            // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+            $objetRepo->initTraitement(formInterface: $form_reinscription, entityManager: $em, repo: $objetRepo);
+
+            // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+            // Ensuite on appelle la méthode appropriée pour traiter l'action
+            $retour['reponse'] = ($objetRepo->getTraitement())->traitementActionAjouter(mixe: $is_valide, objet: $objet);
+            return $retour;
+        } else {
+            $retour['reponse'] = null;
+            return $retour;
+        }
+    }
+
     /**
      * index_page est une méthode qui permet la gestion de l'affichage du template et de l'ajout d'un objet
      * @param \Symfony\Component\HttpFoundation\Request $request

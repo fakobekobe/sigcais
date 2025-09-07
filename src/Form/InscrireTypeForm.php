@@ -35,7 +35,6 @@ class InscrireTypeForm extends AbstractType
             ->add(child: 'classe', type: EntityType::class, options: [
                 'class' => Classe::class,
                 'choice_label' => 'classe',
-                'required' => false,
                 'label' => false,
                 'placeholder' => '--- Classe ---',
                 'attr' => [
@@ -44,9 +43,7 @@ class InscrireTypeForm extends AbstractType
                 'constraints' => [
                     new NotBlank,
                 ]
-                ])
-                ->add(child:'submit', type:SubmitType::class)
-                ;
+                ]);
 
             if($options['inscription'])
             {
