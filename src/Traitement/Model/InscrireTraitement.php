@@ -187,7 +187,6 @@ final class InscrireTraitement extends TraitementAbstract
         $champ = [];
         $erreurs = [];
         $valide = [];
-        dd((($form->all())['anneescolaire'])->getData());
         $champ['anneescolaire'] = (($form->all())['anneescolaire'])->getData();
         $valide['anneescolaire'] = $champ['anneescolaire'];
 

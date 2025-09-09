@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Anneescolaire;
+use App\Entity\Classe;
 use App\Entity\Inscrire;
 use App\Entity\Reduction;
 use App\Entity\Versement;
@@ -116,6 +117,11 @@ class InscrireRepository extends ServiceEntityRepository
             date_debut: $date_debut,
             date_fin : $date_fin
         );
+    }
+
+    public function getListeInscrits_Annee_Classe(Anneescolaire $anneescolaire, Classe $classe) : array
+    {
+        return $this->findBy(criteria: ['anneescolaire' => $anneescolaire, 'classe' => $classe]);
     }
 
 }
