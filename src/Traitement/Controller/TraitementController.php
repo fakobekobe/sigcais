@@ -192,7 +192,7 @@ final class TraitementController
 
         $form_classe = $this->formFactory->create(type: $formTypeEleve, options: [
             'annee' => false,
-            'attr' => ['id' => $nomFormulaireClasse]
+            'attr' => ['id' => $nomFormulaireClasse, 'action' => "eleve/reinscrire"]
         ]);
 
         $form_reinscription->handleRequest(request: $request);

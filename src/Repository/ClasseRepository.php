@@ -37,4 +37,9 @@ class ClasseRepository extends ServiceEntityRepository
         $objetT = new ClasseTraitement(form: $formInterface, entityManager: $entityManager, objetRepository: $repo);
         $this->setTraitement(traitement: $objetT);
     }
+
+    public function recherche_classe(int $id_classe) : ?Classe
+    {
+        return $this->findOneBy(criteria: ['id' => $id_classe]);
+    }
 }

@@ -89,10 +89,22 @@ final class EleveTraitement extends TraitementAbstract
 
     public function traitementAjouterSucces(mixed $objet): JsonResponse
     {
-        dd($this->objetRepository->getListeInscrits_Annee_Classe(anneescolaire: $objet['anneescolaire'], classe: $objet['classe']));
-
+        $liste = $this->objetRepository->getListeInscrits_Annee_Classe(anneescolaire: $objet['anneescolaire'], classe: $objet['classe']);
+        $data = [];
+        if($liste)
+        {
+            $cpt = 0;
+            foreach($liste as $inscrire)
+            {
+                $data[$cpt]['id'] = $inscrire->getEleve()->getId();
+                $data[$cpt]['matricule'] = $inscrire->getEleve()->getMatricule();
+                $data[$cpt]['nomComplet'] = $inscrire->getEleve()->getNomComplet();
+                $cpt++;
+            }
+        }
         return new JsonResponse(data: [
             'code' => self::SUCCES,
+            'data' => $data,
         ]);
     }
 

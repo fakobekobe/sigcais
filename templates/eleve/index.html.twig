@@ -44,9 +44,10 @@
 							class="tab-pane fade show active" id="reinscription" role="tabpanel" aria-labelledby="reinscription-tab">
 							<!-- Formulaire -->
 							<div class="row justify-content-between">
-								<div class="col-lg-6">
+								<div
+									class="col-lg-6">
 
-                                    <!-- Classe à réinscrire -->
+									<!-- Classe à réinscrire -->
 									<fieldset class="p-3 bg-info">
 										<legend class="text-center text-white bg-info">Déterminer la classe à réinscrire</legend>
 										{{form(form_reinscription)}}
@@ -59,7 +60,7 @@
 										</fieldset>
 									</div>
 
-                                    <!-- Classe cible -->
+									<!-- Classe cible -->
 									<div class="col-lg-6">
 										<fieldset class="p-3 bg-info">
 											<legend class="text-center text-white bg-info">Classe de destination</legend>
@@ -80,14 +81,21 @@
 											class="col-lg-12">
 											<!-- Début du Tableau -->
 											<div class="table-responsive">
-												<table class="table table-bordered table-striped" id="dataTableReinscrire" width="100%" cellspacing="0">
+												<table class="table table-bordered table-striped mt-5" id="dataTableReinscrire" width="100%" cellspacing="0">
 													<thead>
 														<tr>
+															<th>
+																<div class="custom-control custom-checkbox small">
+																	<input type="checkbox" class="custom-control-input" name="check" id="check" title="Cocher">
+																	<label class="custom-control-label" for="check"></label>
+																</div>
+															</th>
 															<th>N°</th>
+															<th>Matricule</th>
 															<th>Nom complet</th>
-															<th>Matricule</th>								
 														</tr>
 													</thead>
+													<tbody id="bodyReinscrire"></tbody>
 												</table>
 											</div>
 											<!-- FIn du Tableau -->

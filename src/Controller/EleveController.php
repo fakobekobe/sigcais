@@ -16,7 +16,8 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Form\EleveTypeForm;
 use \DateTime;
-use App\Traitement\Utilitaire;
+use App\Traitement\Utilitaire\Utilitaire;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 #[Route(path: '/eleve')]
 final class EleveController extends AbstractController
@@ -32,8 +33,9 @@ final class EleveController extends AbstractController
         private EntityManagerInterface $em,
         private ManagerRegistry $registry,
         private FormFactoryInterface $formFactoryInterface,
+        private RequestStack $requestStack
     ) {
-        $this->objetRepository = new EleveRepository(registry: $registry); // A modifier *******
+        $this->objetRepository = new EleveRepository(registry: $registry, requestStack: $requestStack); // A modifier *******
         $this->controller = new TraitementController(formFactory: $formFactoryInterface);
     }
 
@@ -66,14 +68,57 @@ final class EleveController extends AbstractController
         }
     }
 
-    #[Route(path: '/liste', name: self::PREFIX_NAME . "_liste", methods: ["GET"])]
+    #[Route(path:'/reinscrire', name: self::PREFIX_NAME . "_reinscrire", methods: ["GET", "POST"])]
     #[IsGranted(attribute: "afficher" . self::PAGE)]
-    public function liste(Request $request): Response
+    public function reinscrire(Request $request) : Response
     {
-        /**
-         * Cette fonction liste du controller permet la gestion du retour de la liste des objets
-         */
-        return $this->controller->liste(objetRepo: $this->objetRepository);
+        $id_classe = (int) ($request->request->all())['eleve_type_form']['classe'];
+        $eleves = ($request->request->all())['choix']; // On récupère la liste des choix (id eleve)
+        $cpt = 0;
+        $code = 'ECHEC';
+        $data = 'Elève(s) déjà inscrit(s) cette année scolaire.';
+
+
+        if($id_classe)
+        {
+            $classe = $this->objetRepository->recherche_classe(id_classe: $id_classe);
+            $objet_inscrire = $this->objetRepository->inscrire();
+
+            // On inscrit chaque élève
+            foreach($eleves as $id_eleve)
+            {
+                $eleve = $this->objetRepository->recherche_eleve(id_eleve: $id_eleve);
+                if($eleve)
+                {
+                    // Si l'élève n'est pas encore inscrit on l'inscrit
+                    if(!$this->objetRepository->inscrire_existe(eleve: $id_eleve))
+                    {
+                        $objet_inscrire = $this->objetRepository->inscrire();
+                        $objet_inscrire->setClasse($classe);
+                        $objet_inscrire->setEleve($eleve);
+
+                        $this->em->persist(object: $objet_inscrire);
+                        $this->em->flush();
+
+                        $cpt++;
+
+                        $code = 'SUCCES';
+                        $data = $cpt;
+                    }                    
+                }
+                
+            }
+
+        }else{
+            $code = 'ECHEC';
+            $data = "Veuillez renseigner la classe de destination.";
+        }
+
+        return new JsonResponse(data: [
+            'code' => $code,
+            'data' => $data,
+        ]);
+        
     }
 
     #[Route(path: '/recherche', name: self::PREFIX_NAME . "_recherche", methods: ["GET", "POST"])]

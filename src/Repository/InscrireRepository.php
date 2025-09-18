@@ -124,4 +124,13 @@ class InscrireRepository extends ServiceEntityRepository
         return $this->findBy(criteria: ['anneescolaire' => $anneescolaire, 'classe' => $classe]);
     }
 
+    public function inscrire_existe(int $eleve) : bool
+    {
+        $anneescolaire = $this->anneeRepo->getAnneeScolaireEnCours(request: $this->requestStack);
+        return $this->findOneBy(criteria: [
+            'anneescolaire' => $anneescolaire->getId(),
+            'eleve' => $eleve,
+        ]) ? true : false;
+    }
+
 }
